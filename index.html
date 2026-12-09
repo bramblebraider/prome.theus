@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>* THRESHOLD *</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1f14;
+    --red: #e23b3b;
+    --red-dk: #8e1c1c;
+    --green: #3fbf5a;
+    --green-dk: #1d6b2e;
+    --cream: #f6edd5;
+    --gold: #f2c14e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: "Press Start 2P", "Courier New", monospace;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    image-rendering: pixelated;
+  }
+  #snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  main {
+    position: relative; z-index: 1; text-align: center;
+    padding: 2.5rem clamp(1rem, 4vw, 3rem);
+    background: var(--bg);
+    border: 6px solid var(--red);
+    box-shadow:
+      0 0 0 6px var(--green),
+      0 0 0 12px var(--red),
+      8px 8px 0 12px rgba(0,0,0,.5);
+  }
+  /* blinking bulb string along the top edge */
+  .lights {
+    position: absolute; top: -22px; left: 0; right: 0;
+    display: flex; justify-content: space-around;
+  }
+  .lights i {
+    width: 12px; height: 16px; display: block;
+    animation: bulb 1.2s steps(1) infinite;
+  }
+  .lights i:nth-child(4n+1) { background: var(--red);   animation-delay: 0s; }
+  .lights i:nth-child(4n+2) { background: var(--green); animation-delay: .3s; }
+  .lights i:nth-child(4n+3) { background: var(--gold);  animation-delay: .6s; }
+  .lights i:nth-child(4n+4) { background: var(--cream); animation-delay: .9s; }
+  @keyframes bulb { 50% { opacity: .2; } }
+
+  .label {
+    font-size: clamp(.55rem, 1.6vw, .8rem); color: var(--gold);
+    margin-bottom: 2rem; letter-spacing: .15em;
+  }
+  .clock { display: flex; gap: clamp(.5rem, 2vw, 1.5rem); justify-content: center; align-items: flex-start; }
+  .unit { display: flex; flex-direction: column; align-items: center; }
+  .num {
+    font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1;
+    padding: .9rem .7rem .7rem;
+    background: var(--red); color: var(--cream);
+    box-shadow: inset -6px -6px 0 var(--red-dk), 6px 6px 0 var(--green-dk);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit:nth-child(3) .num { background: var(--green); box-shadow: inset -6px -6px 0 var(--green-dk), 6px 6px 0 var(--red-dk); }
+  .cap { font-size: .55rem; margin-top: 1rem; color: var(--green); }
+  .sep { font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1.6; color: var(--gold); animation: bulb 1s steps(1) infinite; }
+
+  .log { margin-top: 2.5rem; min-height: 1.4em; font-size: clamp(.5rem, 1.4vw, .7rem); color: var(--cream); }
+  .cursor { animation: bulb 1s steps(1) infinite; }
+
+  #enter {
+    display: none; margin-top: 2rem; text-decoration: none;
+    font-family: inherit; font-size: .9rem; color: var(--cream);
+    background: var(--green); padding: 1rem 1.6rem;
+    box-shadow: inset -5px -5px 0 var(--green-dk), 5px 5px 0 var(--red-dk);
+  }
+  #enter:hover { background: var(--red); box-shadow: inset -5px -5px 0 var(--red-dk), 5px 5px 0 var(--green-dk); }
+
+  #sound {
+    position: fixed; bottom: 1rem; right: 1rem; z-index: 2;
+    font-family: inherit; font-size: .6rem; cursor: pointer;
+    color: var(--cream); background: var(--red); border: none;
+    padding: .7rem .9rem;
+    box-shadow: inset -4px -4px 0 var(--red-dk), 4px 4px 0 var(--green-dk);
+  }
+  #sound.on { background: var(--green); box-shadow: inset -4px -4px 0 var(--green-dk), 4px 4px 0 var(--red-dk); }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<main>
+  <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div class="label" id="label">* CONNECTION PENDING *</div>
+
+  <div class="clock">
+    <div class="unit"><span class="num" id="h">--</span><span class="cap">HRS</span></div>
+    <span class="sep">:</span>
+    <div class="unit"><span class="num" id="m">--</span><span class="cap">MIN</span></div>
+    <span class="sep">:</span>
+    <div class="unit"><span class="num" id="s">--</span><span class="cap">SEC</span></div>
+  </div>
+
+  <div class="log"><span id="msg"></span><span class="cursor">_</span></div>
+
+  <!-- Point this at the first room when you build it -->
+  <a id="enter" href="room1.html">ENTER</a>
+</main>
+
+<button id="sound" aria-pressed="false">&#9834; SOUND OFF</button>
+
+<script>
+/* ---------- countdown ---------- */
+// 07:30 Prague time, 10 Dec 2026 (CET, UTC+1). For UTC+2 use "+02:00".
+const TARGET = new Date("2026-12-10T07:30:00+01:00").getTime();
+
+const lines = [
+  "HANDSHAKE ........ OK",
+  "LOCATING DOOR .... OK",
+  "DOOR IS SEALED",
+  "WAITING",
+];
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+let tick = 0;
+
+function update() {
+  const diff = TARGET - Date.now();
+  if (diff <= 0) {
+    $("h").textContent = $("m").textContent = $("s").textContent = "00";
+    $("label").textContent = "* CONNECTION ESTABLISHED *";
+    $("msg").textContent = "THE DOOR IS OPEN";
+    $("enter").style.display = "inline-block";
+    clearInterval(timer);
+    return;
+  }
+  const total = Math.floor(diff / 1000);
+  $("h").textContent = pad(Math.floor(total / 3600));
+  $("m").textContent = pad(Math.floor((total % 3600) / 60));
+  $("s").textContent = pad(total % 60);
+  if (tick % 4 === 0) $("msg").textContent = lines[(tick / 4) % lines.length];
+  tick++;
+}
+update();
+const timer = setInterval(update, 1000);
+
+/* ---------- pixel snow ---------- */
+const cv = $("snow"), cx = cv.getContext("2d");
+const PX = 3; // snow pixel size
+let W, H, flakes = [];
+function resize() {
+  W = cv.width = Math.ceil(innerWidth / PX);
+  H = cv.height = Math.ceil(innerHeight / PX);
+  cv.style.width = innerWidth + "px";
+  cv.style.height = innerHeight + "px";
+  cv.style.imageRendering = "pixelated";
+  const n = Math.round(W * H / 900);
+  flakes = Array.from({ length: n }, () => newFlake(true));
+}
+function newFlake(anyY) {
+  return {
+    x: Math.random() * W,
+    y: anyY ? Math.random() * H : -2,
+    v: .15 + Math.random() * .35,
+    s: Math.random() < .2 ? 2 : 1,
+    p: Math.random() * Math.PI * 2,
+  };
+}
+function snow() {
+  cx.clearRect(0, 0, W, H);
+  cx.fillStyle = "#f6edd5";
+  for (const f of flakes) {
+    f.y += f.v;
+    f.p += .02;
+    const x = Math.round(f.x + Math.sin(f.p) * 1.5);
+    cx.fillRect(x, Math.round(f.y), f.s, f.s);
+    if (f.y > H) Object.assign(f, newFlake(false));
+  }
+  requestAnimationFrame(snow);
+}
+addEventListener("resize", resize);
+resize(); snow();
+
+/* ---------- 8-bit Jingle Bells (Pierpont, 1857 — public domain) ---------- */
+// [note, beats]; "R" = rest
+const MELODY = [
+  ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["G5",1],["C5",1.5],["D5",.5],
+  ["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5],
+  ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+  ["E5",1],["D5",1],["D5",1],["E5",1],
+  ["D5",2],["G5",2],
+  ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["G5",1],["C5",1.5],["D5",.5],
+  ["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5],
+  ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+  ["G5",1],["G5",1],["F5",1],["D5",1],
+  ["C5",4],
+];
+// one bass note per bar (4 beats), oom-pah style
+const BASS = ["C3","C3","C3","C3","F3","C3","G3","G3",
+              "C3","C3","C3","C3","F3","C3","G3","C3"];
+
+const SEMI = { C:-9, D:-7, E:-5, F:-4, G:-2, A:0, B:2 };
+const freq = n => 440 * Math.pow(2, (SEMI[n[0]] + (n[1] === "#" ? 1 : 0) + 12 * (parseInt(n.slice(-1)) - 4)) / 12);
+
+const BPM = 160, BEAT = 60 / BPM;
+let ac, master, playing = false, loopTimer = null;
+
+function blip(type, f, start, dur, vol) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(vol, start);
+  g.gain.setValueAtTime(vol, start + dur * .75);
+  g.gain.linearRampToValueAtTime(0, start + dur * .95);
+  o.connect(g).connect(master);
+  o.start(start); o.stop(start + dur);
+}
+
+function scheduleLoop() {
+  let t = ac.currentTime + .1;
+  const t0 = t;
+  for (const [n, b] of MELODY) {
+    if (n !== "R") blip("square", freq(n), t, b * BEAT, .18);
+    t += b * BEAT;
+  }
+  BASS.forEach((n, bar) => {
+    const bt = t0 + bar * 4 * BEAT;
+    const f = freq(n);
+    blip("triangle", f,       bt,            BEAT, .35);
+    blip("triangle", f * 1.5, bt + BEAT,     BEAT, .25);
+    blip("triangle", f,       bt + 2 * BEAT, BEAT, .35);
+    blip("triangle", f * 1.5, bt + 3 * BEAT, BEAT, .25);
+  });
+  const len = (t - t0) * 1000;
+  loopTimer = setTimeout(() => { if (playing) scheduleLoop(); }, len - 50);
+}
+
+$("sound").addEventListener("click", async () => {
+  // Browsers block audio until the visitor interacts, hence the button.
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  playing = !playing;
+  if (playing) {
+    // fresh output bus each time, so notes queued before "off" never play
+    master = ac.createGain();
+    master.gain.value = .25;
+    master.connect(ac.destination);
+  } else {
+    master.disconnect();
+  }
+  const btn = $("sound");
+  btn.classList.toggle("on", playing);
+  btn.setAttribute("aria-pressed", playing);
+  btn.innerHTML = playing ? "&#9834; SOUND ON" : "&#9834; SOUND OFF";
+  if (playing) { await ac.resume(); scheduleLoop(); }
+  else { clearTimeout(loopTimer); }
+});
+</script>
+</body>
+</html>
