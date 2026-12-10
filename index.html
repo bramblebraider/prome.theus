@@ -737,6 +737,14 @@ const INV_COLS = 4, INV_ROWS = 2; // inventory grid: 8 slots
 const CRAWL_DELAY = 3;    // seconds of driving before the text starts
 const CRAWL_FADE = 8;     // seconds
 const CRAWL_BOOST = 6;    // speed multiplier while the mouse moves
+// Story voice (file tts/mespeak.js). Original froggy computer voice, very low bitrate.
+const VOICE_WPM = 90;          // base reading speed, matched to the base scroll
+const VOICE_FAST = 1.8;        // playback speed while the mouse moves (the scroll is faster)
+const VOICE_PITCH_TTS = 72;    // 0-99
+const VOICE_HZ = 4800;         // effective sample rate after crushing
+const VOICE_BITS = 5;          // bits per sample after crushing
+const VOICE_VOLUME = .85;
+const READ_LINE = .9;          // a sentence is read when it rises past this height (0 top, 1 bottom)
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
@@ -1003,6 +1011,7 @@ function startRoad() {
 
   $("radio").classList.add("on");
   buildCrawl();
+  loadReader();
   watchForLeaving();
   last = performance.now();
   requestAnimationFrame(loop);
@@ -1132,9 +1141,12 @@ let crawlY = 1, crawlDone = false, crawlOut = false, crawlOp = 0, lastMove = -1e
 function buildCrawl() {
   const txt = id => $(id).textContent.trim();
   $("storytext").innerHTML = txt("story").split(/\n\s*\n/)
-    .map(p => `<p>${esc(p.replace(/\s*\n\s*/g, " "))}</p>`).join("");
+    .map(p => `<p>${(p.replace(/\s*\n\s*/g, " ").match(/[^.!?…]+(?:[.!?…]+["”’')]*\s*|$)/g) || [])
+      .map(t => `<span data-say>${esc(t)}</span>`).join("")}</p>`).join("");
   $("storycredit").innerHTML = esc(txt("story-credit")).replace(/\n/g, "<br>");
   $("storytitle").textContent = txt("story-title");
+  $("storycredit").setAttribute("data-say", ""); $("storytitle").setAttribute("data-say", "");
+  if (reader.ready) measureReader();
 }
 function updateCrawl(dt) {
   const el = $("crawl"), sh = $("screen").clientHeight, frac = el.offsetHeight / sh;
@@ -1144,9 +1156,68 @@ function updateCrawl(dt) {
     crawlY -= dt / 64 * (moving ? CRAWL_BOOST : 1);          // in screen-heights per second
     if (crawlY + frac <= .5) { crawlY = .5 - frac; crawlDone = true; $("token").classList.add("show"); }
   }
+  updateReader(sh, !crawlDone && performance.now() - lastMove < 120);
   crawlOp = crawlOut ? Math.max(0, crawlOp - dt / 1.2) : Math.min(1, (T - CRAWL_DELAY) / CRAWL_FADE);
   el.style.opacity = crawlOp;
   el.style.transform = `translateY(${(crawlY * sh).toFixed(1)}px)`;
+}
+
+/* ---- the story read aloud: an original reedy, croaking computer voice, crushed to a very low bitrate ----
+   Each sentence starts when it scrolls past the reading line; faster scrolling speeds the voice up. */
+const reader = { ready: false, items: [], crossed: -1, next: 0, playing: false, src: null, rate: 1, cache: new Map(), off: false };
+function loadReader() {
+  const s = document.createElement("script"); s.src = "tts/mespeak.js"; s.async = true;
+  s.onload = () => { reader.ready = !!window.meSpeak; measureReader(); };
+  document.head.appendChild(s);
+}
+function measureReader() {
+  reader.items = [...$("crawl").querySelectorAll("[data-say]")].map(el => ({ el, top: el.offsetTop, text: el.textContent.trim() }))
+    .filter(it => it.text);
+}
+addEventListener("resize", () => { if (reader.ready) measureReader(); });
+async function voiceBuffer(i) {
+  if (reader.cache.has(i)) return reader.cache.get(i);
+  const p = (async () => {
+    const wav = meSpeak.speak(reader.items[i].text, { rawdata: "arraybuffer", pitch: VOICE_PITCH_TTS, speed: VOICE_WPM, variant: "croak", wordgap: 1 });
+    if (!wav) return null;
+    const buf = await ac.decodeAudioData(wav);
+    const d = buf.getChannelData(0), hold = Math.max(1, Math.round(buf.sampleRate / VOICE_HZ)), q = Math.pow(2, VOICE_BITS - 1);
+    let peak = 0; for (let k = 0; k < d.length; k++) peak = Math.max(peak, Math.abs(d[k]));
+    const norm = peak > 0 ? .95 / peak : 1;
+    for (let k = 0; k < d.length; k += hold) {                                     // sample-and-hold + few bits = very low bitrate
+      const v = Math.round(d[k] * norm * q) / q;
+      for (let j = k; j < Math.min(k + hold, d.length); j++) d[j] = v;
+    }
+    return buf;
+  })();
+  reader.cache.set(i, p);
+  return p;
+}
+async function speakItem(i) {
+  reader.playing = true;
+  const buf = await voiceBuffer(i).catch(() => null);
+  if (!buf || reader.off) { reader.playing = false; return; }
+  const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = reader.rate;
+  const reed = ac.createBiquadFilter(); reed.type = "peaking"; reed.frequency.value = 1500; reed.Q.value = 1.4; reed.gain.value = 9;   // nasal, reedy
+  const g = ac.createGain(); g.gain.value = VOICE_VOLUME;
+  src.connect(reed).connect(g).connect(fxOut());
+  src.onended = () => { if (reader.src === src) { reader.src = null; reader.playing = false; } };
+  reader.src = src; src.start();
+  if (i + 1 < reader.items.length) (window.requestIdleCallback || setTimeout)(() => voiceBuffer(i + 1));   // prepare the next sentence
+}
+function updateReader(sh, fast) {
+  if (!reader.ready || reader.off || !reader.items.length) return;
+  if (crawlOut) { reader.off = true; if (reader.src) try { reader.src.stop(); } catch (e) {} return; }
+  const top = crawlY * sh;
+  while (reader.crossed + 1 < reader.items.length && top + reader.items[reader.crossed + 1].top <= READ_LINE * sh) reader.crossed++;
+  if (!reader.playing && reader.next <= reader.crossed) {
+    if (reader.crossed - reader.next > 1) reader.next = reader.crossed;            // skip what has already scrolled away
+    speakItem(reader.next++);
+  }
+  const behind = Math.max(0, reader.crossed - (reader.next - 1));
+  const target = Math.min(2.6, (fast ? VOICE_FAST : 1) + behind * .25);
+  reader.rate += (target - reader.rate) * .08;
+  if (reader.src) reader.src.playbackRate.value = reader.rate;
 }
 
 /* ---- dashboard radio: two synced layers per track (distorted .wav + clean .mp3) ---- */
