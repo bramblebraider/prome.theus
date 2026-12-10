@@ -1155,24 +1155,15 @@ function makeStag() {
 
 /* ---- silver-gold pixel antlers ---- */
 function antlerSVG() {
-  const rows = [
-    "#.#.#...........#.#.#",
-    "#####.#.......#.#####",
-    ".####.#.......#.####.",
-    ".#######.....#######.",
-    "..######.....######..",
-    "...####.......####...",
-    "....###.......###....",
-    ".....###.....###.....",
-    "......##.....##......",
-    ".......##...##.......",
-    "........#####........",
-    "........#####........",
-    ".........###.........",
+  const half = [                         // left half + centre column; the right half mirrors it
+    ["#..#..#.....", "."], ["#..#..#..#..", "."], ["##.#..#..#..", "."], [".####.##.#..", "."],
+    ["##########..", "."], ["##########..", "."], ["#..#######..", "."], ["#.....#####.", "."],
+    [".#.......###", "#"], ["..........#.", "#"], ["...........#", "#"], ["............", "#"], ["...........#", "."],
   ];
+  const rows = half.map(([l, c]) => l + c + [...l].reverse().join(""));
   let rects = "";
   rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
-  return `<svg viewBox="-1 -1 23 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="-1 -1 27 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f4f4fa"/><stop offset=".45" stop-color="#c9cbd6"/>
       <stop offset=".7" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8922e"/>
@@ -1700,7 +1691,7 @@ async function smallVictory() {
   fly.getBoundingClientRect();                                   // commit start position before moving
   const w = slot.width * .72;
   Object.assign(fly.style, { left: slot.left - base.left + (slot.width - w) / 2 + "px",
-                             top: slot.top - base.top + (slot.height - w * 15 / 23) / 2 + "px", width: w + "px" });
+                             top: slot.top - base.top + (slot.height - w * 15 / 27) / 2 + "px", width: w + "px" });
   $("victory").classList.remove("show");
   await wait(950);
   fly.remove();
@@ -1772,17 +1763,26 @@ function panBuild() {
   g.quadraticCurveTo(59, 63, 56, 76); g.quadraticCurveTo(48, 86, 40, 76); g.quadraticCurveTo(37, 63, 34, 50); g.closePath(); g.fill();
   for (const s of [-1, 1]) {
     g.save(); g.translate(48 + s * 21, 45); g.rotate(s * -.35); g.beginPath(); g.ellipse(0, 0, 9, 3.6, 0, 0, 7); g.fill(); g.restore();
-    // elk/moose hybrid: a heavy elk beam with an elk brow tine, opening into a moose palm fringed with points
+    // giant-deer (Irish elk) form: beams sweep out from a small skull into wide, rising palms,
+    // long slender points along the palms' upper edge, hooked points curling down, brow points beside the skull
     g.save(); if (s === 1) { g.translate(PAN_W, 0); g.scale(-1, 1); }                 // draw the left antler; mirror for the right
-    g.lineWidth = 4.5; g.beginPath(); g.moveTo(42, 39); g.quadraticCurveTo(33, 38, 27, 31); g.stroke();          // beam
-    g.lineWidth = 2.2; g.beginPath(); g.moveTo(37, 37); g.quadraticCurveTo(34, 33, 35, 27); g.stroke();          // brow tine
-    g.beginPath(); g.moveTo(29, 34); g.quadraticCurveTo(20, 35, 10, 30); g.lineTo(6, 22);                         // palm
-    g.quadraticCurveTo(6, 12, 14, 7); g.quadraticCurveTo(22, 9, 27, 16); g.quadraticCurveTo(28, 25, 29, 34); g.closePath(); g.fill();
-    for (const [px, py, dx, dy, len] of [[10, 30, -1, .3, 4], [7, 25, -1, 0, 5], [6, 19, -1, -.4, 5], [8, 13, -.7, -.8, 5],
-                                         [12, 8, -.3, -1, 5], [17, 7, 0, -1, 6], [22, 9, .3, -1, 5], [26, 13, .5, -1, 8]]) {
-      const n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;                        // points along the palm's rim
-      g.beginPath(); g.moveTo(px - uy * 1.4, py + ux * 1.4); g.lineTo(px + ux * len, py + uy * len); g.lineTo(px + uy * 1.4, py - ux * 1.4); g.closePath(); g.fill();
-    }
+    g.lineWidth = 4; g.beginPath(); g.moveTo(44, 40); g.quadraticCurveTo(36, 35, 28, 31); g.stroke();             // beam
+    g.lineWidth = 2; g.beginPath(); g.moveTo(40, 39); g.quadraticCurveTo(35, 42, 36, 49); g.stroke();             // brow point, curling down
+    g.beginPath(); g.moveTo(32, 35); g.quadraticCurveTo(17, 35, 5, 30); g.quadraticCurveTo(0, 28, 1, 22);        // palm: a broad wing, rising outward
+    g.lineTo(1, 15); g.quadraticCurveTo(9, 13, 17, 16); g.quadraticCurveTo(26, 19, 32, 27); g.closePath(); g.fill();
+    const taper = (x0, y0, cx, cy, x1, y1, w0) => {                                    // a slender, curving point
+      for (let k = 0; k <= 12; k++) {
+        const u = k / 12, x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
+        g.beginPath(); g.arc(x, y, w0 * (1 - u * .8) / 2, 0, 7); g.fill();
+      }
+    };
+    taper(2, 17, 0, 9, 2, 1, 3.2);        // outermost, longest
+    taper(7, 15, 6, 8, 8, 1, 3);
+    taper(13, 16, 13, 10, 15, 3, 2.9);
+    taper(19, 18, 20, 12, 23, 7, 2.7);
+    taper(25, 21, 27, 16, 30, 12, 2.5);   // inner, shortest
+    taper(2, 28, -1, 34, 4, 40, 3);       // hook curling down from the palm's outer end
+    taper(16, 34, 15, 38, 17, 42, 2.6);   // point hanging below the palm
     g.restore();
   }
   const a = g.getImageData(0, 0, PAN_W, PAN_H).data, N = PAN_W * PAN_H;
