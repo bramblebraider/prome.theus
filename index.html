@@ -106,8 +106,14 @@
   #screen > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
   #crawl {
     position: absolute; left: 9%; right: 9%; top: 0; text-align: left;
-    color: #d6d8dc; font-size: 2.1cqw; line-height: 2.1; opacity: 0;
-    text-shadow: .35cqw .35cqw 0 #000; will-change: transform, opacity; pointer-events: none;
+    color: #fff3cf; font-size: 2.8cqw; line-height: 2.05; opacity: 0;
+    will-change: transform, opacity; pointer-events: none;
+    text-shadow: .3cqw .3cqw 0 #000, 0 0 .7cqw rgba(255,206,92,.5), 0 0 1.8cqw rgba(255,176,52,.22);
+    animation: glimmer 3.4s ease-in-out infinite;
+  }
+  @keyframes glimmer {
+    0%, 100% { text-shadow: .3cqw .3cqw 0 #000, 0 0 .7cqw rgba(255,206,92,.45), 0 0 1.8cqw rgba(255,176,52,.18); }
+    50%      { text-shadow: .3cqw .3cqw 0 #000, 0 0 1cqw rgba(255,222,120,.75), 0 0 2.4cqw rgba(255,186,60,.34); }
   }
   #crawl p { margin: 0 0 2.4em; }
   #crawl .credit { color: #a6a9b0; font-size: .8em; }
@@ -712,11 +718,11 @@ const DOOR_AT = new Date("2026-12-10T07:35:00+01:00").getTime(); // red door app
 const PREVIEW = new URLSearchParams(location.search).has("preview");
 
 // Dashboard radio. Each track has two layers that play together:
-//   audio/01.wav  (distorted)   +   audio/01.mp3  (clean)   ... up to 12
+//   audio/01-hard.mp3  (distorted)   +   audio/01.mp3  (clean)   ... up to 12
 const TRACK_NAMES = ["W ANALYSIS", "EAGLEMIND", "CLROFIRE", "TELEPHASE", "▲◆", "ten",
   "THex Sun", "KainIn", "BocuBocu", "Roygbiv", "AoA", "SecondCircle"];
 const DRIVE_TRACK = 1;              // loops through the Blue Drive
-const AFTER_CRASH_TRACK = 3;        // loops after the crash sequence
+const AFTER_CRASH_TRACK = 3;        // starts at the crash and loops from then on
 const AVAILABLE_TRACKS = [1, 3, 5, 7];   // tracks with audio files; the others show MISSING on the radio
 const SUN_TRACK = 7, MOON_TRACK = 5;     // Chapter 2: right majority -> Sun, left majority -> Moon
 const MIX = {                       // layer volumes per mode
@@ -742,7 +748,7 @@ const T_OPEN = AT_DOOR ? LOADED_AT - 1000 : PREVIEW ? LOADED_AT + PREVIEW_COUNTD
 const T_DOOR = AT_DOOR ? LOADED_AT - 1000 : PREVIEW ? T_OPEN + PREVIEW_DOOR_DELAY * 1000 : DOOR_AT;
 const now = () => Date.now();
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const PLAYLIST = TRACK_NAMES.map((name, i) => ({ name, wav: `audio/${pad(i + 1)}.wav`, mp3: `audio/${pad(i + 1)}.mp3`,
+const PLAYLIST = TRACK_NAMES.map((name, i) => ({ name, wav: `audio/${pad(i + 1)}-hard.mp3`, mp3: `audio/${pad(i + 1)}.mp3`,
   missing: !AVAILABLE_TRACKS.includes(i + 1) }));
 
 /* =====================================================================
@@ -1096,15 +1102,24 @@ function makeStag() {
 
 /* ---- silver-gold pixel antlers ---- */
 function antlerSVG() {
-  const left = [[7,12],[7,11],[6,11],[6,10],[5,9],[5,8],[4,7],[3,6],[3,5],[2,4],[2,3],[1,2],[1,1],[1,0],
-                [5,6],[5,5],[5,4],[6,3], [4,4],[4,3],[4,2],[4,1],[5,0], [4,9],[3,9],[2,8]];
-  const px = new Set();
-  for (const [x, y] of left) { px.add(x + "," + y); px.add((16 - x) + "," + y); }
-  for (let x = 6; x <= 10; x++) px.add(x + ",12");
-  px.add("8,11");
+  const rows = [
+    "#.#.#...........#.#.#",
+    "#####.#.......#.#####",
+    ".####.#.......#.####.",
+    ".#######.....#######.",
+    "..######.....######..",
+    "...####.......####...",
+    "....###.......###....",
+    ".....###.....###.....",
+    "......##.....##......",
+    ".......##...##.......",
+    "........#####........",
+    "........#####........",
+    ".........###.........",
+  ];
   let rects = "";
-  for (const k of px) { const [x, y] = k.split(","); rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
-  return `<svg viewBox="-1 -1 19 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="-1 -1 23 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
     <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f4f4fa"/><stop offset=".45" stop-color="#c9cbd6"/>
       <stop offset=".7" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8922e"/>
@@ -1126,7 +1141,7 @@ function updateCrawl(dt) {
   if (T < CRAWL_DELAY) { el.style.opacity = 0; el.style.transform = `translateY(${sh}px)`; return; }
   if (!crawlDone) {
     const moving = performance.now() - lastMove < 120;
-    crawlY -= dt / 16 * (moving ? CRAWL_BOOST : 1);          // in screen-heights per second
+    crawlY -= dt / 64 * (moving ? CRAWL_BOOST : 1);          // in screen-heights per second
     if (crawlY + frac <= .5) { crawlY = .5 - frac; crawlDone = true; $("token").classList.add("show"); }
   }
   crawlOp = crawlOut ? Math.max(0, crawlOp - dt / 1.2) : Math.min(1, (T - CRAWL_DELAY) / CRAWL_FADE);
@@ -1141,7 +1156,11 @@ const radio = { wav: new Audio(), mp3: new Audio(), mode: "HARD", vol: 0, i: 0, 
 for (const k of LAYERS) radio[k].preload = "auto";
 const ref = () => radio.mp3.error && !radio.wav.error ? radio.wav : radio.mp3;   // clock both layers follow
 
-const radioSrc = (k, i) => PLAYLIST[i][k];   // audio/NN.wav and audio/NN.mp3
+// Where each layer may be found, tried in order: the audio folder first, then the original
+// file name at the top of the site (e.g. "Track 1 - W ANALYSIS.mp3").
+const radioSrcs = (k, i) => k === "mp3"
+  ? [PLAYLIST[i].mp3, encodeURI(`Track ${i + 1} - ${PLAYLIST[i].name}.mp3`)]
+  : [PLAYLIST[i].wav, encodeURI(`Track ${i + 1} - ${PLAYLIST[i].name} (hard).mp3`)];
 
 // Route both layers through Web Audio (mix + EQ bars). Opened straight from disk (file://)
 // browsers silence routed audio, so there the element volumes are faded instead.
@@ -1209,14 +1228,29 @@ function radioStart() {
   radioPlay(DRIVE_TRACK - 1);
   radioVolume(.9, 1.5);
 }
+// if one layer is missing or broken, the other plays at full volume
+for (const k of LAYERS) radio[k].addEventListener("error", () => {
+  if (!radio[k].getAttribute("src")) return;
+  const list = radioSrcs(k, radio.i), next = (radio[k]._try || 0) + 1;
+  if (next < list.length) {                                   // not there: try the next place
+    radio[k]._try = next; radio[k].src = list[next];
+    if (radio.on) radio[k].play().catch(() => {});
+    return;
+  }
+  const o = k === "wav" ? "mp3" : "wav";
+  if (radio[o].error) return;
+  if (radio.gains) { ramp(radio.gains[o].gain, 1, .3); ramp(radio.gains[k].gain, 0, .3); }
+  else radio[o].volume = Math.min(1, radio.vol * settings.music);
+});
 function radioPlay(i) {
+  if (radio.gains) for (const k of LAYERS) ramp(radio.gains[k].gain, MIX[radio.mode][k], .3);   // restore the mix
   radio.i = (i + PLAYLIST.length) % PLAYLIST.length;
   radio.scroll = 0;
   if (PLAYLIST[radio.i].missing) {                     // nothing to play: radio shows MISSING
     for (const k of LAYERS) { radio[k].pause(); radio[k].removeAttribute("src"); radio[k].load(); }
     return;
   }
-  for (const k of LAYERS) { radio[k].src = radioSrc(k, radio.i); }
+  for (const k of LAYERS) { radio[k]._try = 0; radio[k].src = radioSrcs(k, radio.i)[0]; }
   for (const k of LAYERS) radio[k].play().catch(() => {});
 }
 // keep the two layers locked together
@@ -1399,6 +1433,7 @@ function updateCrash(dt) {
   // impact
   at(IMPACT, "impact", () => {
     radioKill(); sfxCrash(); drawCracks();
+    setTimeout(() => radioScore(AFTER_CRASH_TRACK - 1), 1000);   // Track 3 rises out of the static
     encounterDone = encounter();
     $("flash").style.transition = "none"; $("flash").style.opacity = 1;
     requestAnimationFrame(() => { $("flash").style.transition = "opacity .7s steps(5)"; $("flash").style.opacity = 0; });
@@ -1529,7 +1564,7 @@ async function smallVictory() {
   fly.getBoundingClientRect();                                   // commit start position before moving
   const w = slot.width * .72;
   Object.assign(fly.style, { left: slot.left - base.left + (slot.width - w) / 2 + "px",
-                             top: slot.top - base.top + (slot.height - w * 15 / 19) / 2 + "px", width: w + "px" });
+                             top: slot.top - base.top + (slot.height - w * 15 / 23) / 2 + "px", width: w + "px" });
   $("victory").classList.remove("show");
   await wait(950);
   fly.remove();
@@ -1549,10 +1584,10 @@ async function smallVictory() {
 async function onCrashEnd() {
   done = true;
   $("radio").classList.remove("on");
-  $("bagicon").innerHTML = bagSVG();
-  $("hud").classList.add("on");
   await encounterDone;              // the animal speaks before the Small Victory
-  await wait(800);
+  $("bagicon").innerHTML = bagSVG();
+  $("hud").classList.add("on");     // frame and INV flicker in right before the token
+  await wait(1600);
   await smallVictory();
   await afterVictory();
   if (matchMedia("(hover: none)").matches) askRemember();   // touch screens have no cursor to leave the page
@@ -1598,21 +1633,21 @@ function panBuild() {
   g.fillStyle = g.strokeStyle = "#fff"; g.lineCap = g.lineJoin = "round";
   g.beginPath(); g.moveTo(37, 72); g.lineTo(59, 72); g.lineTo(74, 96); g.lineTo(22, 96); g.closePath(); g.fill();       // neck
   g.beginPath(); g.moveTo(35, 40); g.quadraticCurveTo(48, 32, 61, 40); g.lineTo(62, 50);
-  g.quadraticCurveTo(58, 63, 54, 75); g.quadraticCurveTo(48, 83, 42, 75); g.quadraticCurveTo(38, 63, 34, 50); g.closePath(); g.fill();
+  g.quadraticCurveTo(59, 63, 56, 76); g.quadraticCurveTo(48, 86, 40, 76); g.quadraticCurveTo(37, 63, 34, 50); g.closePath(); g.fill();
   for (const s of [-1, 1]) {
     g.save(); g.translate(48 + s * 21, 45); g.rotate(s * -.35); g.beginPath(); g.ellipse(0, 0, 9, 3.6, 0, 0, 7); g.fill(); g.restore();
-    let x = 48 + s * 7, y = 38, ang = -Math.PI / 2 + s * .95, w = 4.2;
-    const tines = [9, 11, 11, 9, 7, 0];
-    for (let i = 0; i < 6; i++) {
-      const x2 = x + Math.cos(ang) * 7.5, y2 = y + Math.sin(ang) * 7.5;
-      g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
-      if (tines[i]) {
-        const ta = ang - s * .85, tl = tines[i];
-        g.lineWidth = Math.max(1.3, w * .6); g.beginPath(); g.moveTo(x2, y2);
-        g.quadraticCurveTo(x2 + Math.cos(ta) * tl * .6 + s * 1.5, y2 + Math.sin(ta) * tl * .6, x2 + Math.cos(ta) * tl, y2 + Math.sin(ta) * tl); g.stroke();
-      }
-      x = x2; y = y2; ang -= s * .17; w = Math.max(1.4, w - .5);
+    // elk/moose hybrid: a heavy elk beam with an elk brow tine, opening into a moose palm fringed with points
+    g.save(); if (s === 1) { g.translate(PAN_W, 0); g.scale(-1, 1); }                 // draw the left antler; mirror for the right
+    g.lineWidth = 4.5; g.beginPath(); g.moveTo(42, 39); g.quadraticCurveTo(33, 38, 27, 31); g.stroke();          // beam
+    g.lineWidth = 2.2; g.beginPath(); g.moveTo(37, 37); g.quadraticCurveTo(34, 33, 35, 27); g.stroke();          // brow tine
+    g.beginPath(); g.moveTo(29, 34); g.quadraticCurveTo(20, 35, 10, 30); g.lineTo(6, 22);                         // palm
+    g.quadraticCurveTo(6, 12, 14, 7); g.quadraticCurveTo(22, 9, 27, 16); g.quadraticCurveTo(28, 25, 29, 34); g.closePath(); g.fill();
+    for (const [px, py, dx, dy, len] of [[10, 30, -1, .3, 4], [7, 25, -1, 0, 5], [6, 19, -1, -.4, 5], [8, 13, -.7, -.8, 5],
+                                         [12, 8, -.3, -1, 5], [17, 7, 0, -1, 6], [22, 9, .3, -1, 5], [26, 13, .5, -1, 8]]) {
+      const n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;                        // points along the palm's rim
+      g.beginPath(); g.moveTo(px - uy * 1.4, py + ux * 1.4); g.lineTo(px + ux * len, py + uy * len); g.lineTo(px + uy * 1.4, py - ux * 1.4); g.closePath(); g.fill();
     }
+    g.restore();
   }
   const a = g.getImageData(0, 0, PAN_W, PAN_H).data, N = PAN_W * PAN_H;
   pan.mask = new Uint8Array(N); pan.rim = new Uint8Array(N); pan.dn = new Float32Array(N); pan.feat = new Uint8Array(N);
@@ -1626,6 +1661,8 @@ function panBuild() {
   mark(46, 75, 50, 77, 2);                                           // nose
   mark(44, 66, 52, 67, 3);                                           // mouth (Green Man onwards)
   for (let k = 0; k < 6; k++) { mark(38 + k, 48 - (k >> 1), 38 + k, 48 - (k >> 1), 4); mark(58 - k, 48 - (k >> 1), 58 - k, 48 - (k >> 1), 4); }   // brows
+  pan.edgeR = [];                                                    // outline of the right half: the sun's rays leave from all of it
+  for (let i = 0; i < N; i++) { const x = i % PAN_W, y = i / PAN_W | 0; if (x >= 48 && pan.rim[i] && (x * 7 + y * 3) % 4 === 0) pan.edgeR.push([x, y, hash2(x, y) * 6.3]); }
   pan.edgeL = [];                                                    // left-facing edge points for the creeping tendrils
   for (let y = 4; y < 90; y += 5) for (let x = 1; x < 44; x++) if (pan.mask[y * PAN_W + x] && !pan.mask[y * PAN_W + x - 1]) { pan.edgeL.push([x, y, hash2(x, y) * 6.3]); break; }
 }
@@ -1694,19 +1731,20 @@ function panRender() {
 
   const gl = pan.gl, gr = pan.gr;
   gl.clearRect(0, 0, 80, 128); gr.clearRect(0, 0, 80, 128);
-  if (splitK > 0) {                                                                  // sun rays toward the north-east
-    gr.save(); gr.globalAlpha = splitK; gr.globalCompositeOperation = "lighter";
-    const ox = 22, oy = PAN_TOP + 40;
-    for (let k = -3; k <= 3; k++) {
-      const a = -Math.PI / 4 + k * .17 + .06 * Math.sin(pan.tR * 1.3 + k), len = 36 + 12 * Math.sin(pan.tR * 2 + k * 1.7);
-      const ex = ox + Math.cos(a) * len, ey = oy + Math.sin(a) * len, gd = gr.createLinearGradient(ox, oy, ex, ey);
-      gd.addColorStop(0, "rgba(255,226,120,.55)"); gd.addColorStop(1, "rgba(255,160,40,0)");
-      gr.strokeStyle = gd; gr.lineWidth = 2 + (k === 0 ? 1 : 0); gr.beginPath(); gr.moveTo(ox, oy); gr.lineTo(ex, ey); gr.stroke();
+  if (splitK > 0) {                                                                  // rays north-east from the whole right half
+    gr.save(); gr.globalAlpha = splitK; gr.globalCompositeOperation = "lighter"; gr.lineWidth = 1;
+    for (const [x, y, ph] of pan.edgeR) {
+      const a = -Math.PI / 4 + .12 * Math.sin(pan.tR * 1.1 + ph), len = 4 + 13 * (.5 + .5 * Math.sin(pan.tR * 2.2 + ph * 3));
+      const ox = x - 48 + .5, oy = y + PAN_TOP + .5;
+      gr.strokeStyle = `rgba(255,${200 + (ph * 9 | 0)},96,${.22 + .2 * Math.sin(pan.tR * 3 + ph)})`;
+      gr.beginPath(); gr.moveTo(ox, oy); gr.lineTo(ox + Math.cos(a) * len, oy + Math.sin(a) * len); gr.stroke();
     }
     gr.restore();
   }
   gl.drawImage(pan.spr, 0, 0, 48, PAN_H, PAN_PAD, PAN_TOP, 48, PAN_H);
+  if (splitK > 0) { gr.save(); gr.shadowColor = `rgba(255,190,70,${.7 * splitK})`; gr.shadowBlur = 7; }   // warm halo round the whole half
   gr.drawImage(pan.spr, 48, 0, 48, PAN_H, 0, PAN_TOP, 48, PAN_H);
+  if (splitK > 0) gr.restore();
   if (splitK > .5) {                                                                 // tendrils growing and withering
     for (const [x, y, ph] of pan.edgeL) {
       const len = Math.max(0, Math.sin(pan.tL * .55 + ph)) * 6;
@@ -2340,6 +2378,14 @@ $("setmenu").addEventListener("click", e => {
 });
 
 /* ---- after the Small Victory: SET wheel, music returns on Track 3 ---- */
+// plays a track as score while the (broken) radio display stays dark
+function radioScore(i) {
+  radio.on = true;
+  if (radio.master) { const t = ac.currentTime; radio.master.gain.cancelScheduledValues(t); radio.master.gain.setValueAtTime(0, t); }
+  else for (const k of LAYERS) radio[k].volume = 0;
+  radioPlay(i);
+  radioVolume(.9, 2);
+}
 function radioResume(i) {
   radio.dead = false; radio.on = true;
   $("lcd").classList.remove("dead");
@@ -2352,7 +2398,7 @@ async function afterVictory() {
   $("gearicon").innerHTML = gearSVG();
   $("setwrap").classList.add("on");
   await wait(1200);
-  radioResume(AFTER_CRASH_TRACK - 1);
+  if (!radio.on || radio.i !== AFTER_CRASH_TRACK - 1) radioResume(AFTER_CRASH_TRACK - 1);   // already playing since the crash
 }
 
 
