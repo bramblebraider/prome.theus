@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>* THRESHOLD *</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Uncial+Antiqua&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0d1f14;
@@ -245,6 +245,130 @@
   #victory .it svg { width: 4.5cqw; display: block; }
   .flyer { position: absolute; pointer-events: none; transition: left .9s steps(9), top .9s steps(9), width .9s steps(9); }
   .flyer svg { width: 100%; display: block; }
+
+  /* ---- after the crash: snow, breath, stone textbox ---- */
+  #snow2, #screen > #breath { pointer-events: none; }
+  #snow2 { opacity: 0; transition: opacity 1.5s steps(6); }
+  #snow2.on { opacity: 1; }
+  #screen > #breath { inset: auto; left: 50%; top: 42%; width: 36cqw; height: auto; transform: translate(-50%, -50%);
+    opacity: 0; transition: opacity .9s steps(5); }
+  #screen > #breath.on { opacity: 1; }
+  #dialog {
+    position: absolute; left: 6%; right: 6%; bottom: 5%; min-height: 19%; z-index: 6; display: none; cursor: pointer;
+    padding: 2.4cqw 3.2cqw 3.4cqw; color: #fff; font-family: "Uncial Antiqua", "Press Start 2P", serif;
+    font-size: 3.1cqw; line-height: 1.45; text-shadow: .25cqw .25cqw 0 #000;
+    background-color: #353431; background-size: 26cqw auto; image-rendering: pixelated;
+    box-shadow: inset .7cqw .7cqw 0 rgba(255,255,255,.07), inset -.7cqw -.7cqw 0 rgba(0,0,0,.45),
+      0 0 0 .5cqw #66625c, 0 0 0 1cqw #1d1c1b, .8cqw .8cqw 0 1cqw rgba(0,0,0,.6);
+  }
+  #dialog.show { display: block; animation: dlgin .4s steps(4) both; }
+  @keyframes dlgin { from { transform: scaleY(.1); } to { transform: scaleY(1); } }
+  #dnext { position: absolute; right: 2.4cqw; bottom: 1.6cqw; width: 2.2cqw; height: 1.6cqw; background: #fff;
+    clip-path: polygon(0 0, 100% 0, 50% 100%); display: none; animation: bob .9s steps(2) infinite; }
+  #dnext.on { display: block; }
+  @keyframes bob { 50% { transform: translateY(-.6cqw); } }
+
+  /* ---- Pan ---- */
+  #namebox .warn { font-size: 1.2cqw; color: #7d818a; margin-top: -2cqw; }
+  #searchlights { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none;
+    opacity: 0; transition: opacity 2s steps(6); }
+  #searchlights.on { opacity: 1; }
+  #pan { position: absolute; left: 50%; top: 2%; width: 48cqw; height: 38.4cqw; transform: translateX(-50%); pointer-events: none;
+    opacity: 0; transition: opacity 2s steps(6), top 1.6s steps(8), transform 1.6s steps(8); }
+  #pan.on { opacity: 1; }
+  #pan.chora { top: 14%; transform: translateX(-50%) scale(.55); transform-origin: 50% 0; }
+  #pan.choosing canvas { pointer-events: auto; cursor: pointer; }
+  #paninner { position: absolute; inset: 0; transform-origin: 50% 80%; }
+  #panL, #panR { position: absolute; top: 0; width: 24cqw; height: 38.4cqw; image-rendering: pixelated; }
+  #panL { left: 0; transform-origin: 100% 55%; }
+  #panR { left: 24cqw; transform-origin: 0 55%; }
+  #bolt { position: absolute; inset: 0; background: #dfeaff; opacity: 0; pointer-events: none; z-index: 8; }
+  #dtext { white-space: pre-line; }
+  #dtext.big { font-size: 5.4cqw; text-align: center; }
+  #dtext.left { text-align: left; }
+  #dtext.right { text-align: right; }
+  #dtext.tremble span { display: inline-block; white-space: pre; animation: tremble .14s steps(2) infinite; }
+  @keyframes tremble { 0% { transform: translate(0, 0); } 50% { transform: translate(.18cqw, -.16cqw); } 100% { transform: translate(-.16cqw, .12cqw); } }
+  #choices { position: absolute; right: 8%; bottom: calc(5% + 21% + 3cqw); z-index: 7; display: none; flex-direction: column; gap: 1.6cqw;
+    transition: opacity 1.2s steps(5); }
+  #choices.show { display: flex; }
+  #choices.fade { opacity: 0; }
+  #choices button {
+    min-width: 24cqw; min-height: 5.6cqw; padding: 1cqw 2.2cqw; border: none; cursor: pointer; text-align: left;
+    font-family: "Uncial Antiqua", serif; font-size: 2.7cqw; color: #fff; text-shadow: .2cqw .2cqw 0 #000;
+    background-color: #353431; background-size: 26cqw auto; image-rendering: pixelated;
+    box-shadow: inset .5cqw .5cqw 0 rgba(255,255,255,.08), inset -.5cqw -.5cqw 0 rgba(0,0,0,.45), 0 0 0 .4cqw #66625c, 0 0 0 .8cqw #1d1c1b;
+  }
+  #choices button:hover, #choices button:focus-visible { outline: none;
+    box-shadow: inset .5cqw .5cqw 0 rgba(255,255,255,.14), inset -.5cqw -.5cqw 0 rgba(0,0,0,.45), 0 0 0 .4cqw #ece6d8, 0 0 0 .8cqw #1d1c1b; }
+  #antlerpick { position: absolute; left: 50%; top: 47%; transform: translateX(-50%); z-index: 6; display: flex; gap: 12cqw;
+    opacity: 0; pointer-events: none; transition: opacity 1.5s steps(6); }
+  #antlerpick.show { opacity: 1; pointer-events: auto; }
+  #antlerpick button { font-family: "Uncial Antiqua", serif; font-size: 2.4cqw; color: #fff; text-shadow: .2cqw .2cqw 0 #000; cursor: pointer;
+    background: rgba(20,22,30,.85); border: none; padding: .9cqw 1.8cqw; box-shadow: 0 0 0 .35cqw #8a8a92; }
+  #antlerpick button:hover, #antlerpick button:focus-visible { outline: none; box-shadow: 0 0 0 .35cqw #fff; }
+  #remember { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9; display: none; text-align: center;
+    background: #000; color: #d6d8dc; padding: 3cqw 4cqw; font-size: 1.8cqw; line-height: 1.8; box-shadow: 0 0 0 .5cqw #d6d8dc, 0 0 0 1cqw #000; }
+  #remember.show { display: block; animation: flickin .8s steps(1) both; }
+  #remember small { display: block; margin-top: 1cqw; font-size: 1.1cqw; color: #8a8d94; }
+  #remember .btns { display: flex; justify-content: center; gap: 3cqw; margin-top: 2cqw; }
+  #remember button { font-family: inherit; font-size: 1.6cqw; color: #000; background: #d6d8dc; border: none; cursor: pointer;
+    padding: 1cqw 2cqw; box-shadow: inset -.4cqw -.4cqw 0 #8a8a90; }
+  #remember button:hover { background: #fff; }
+  .forgetrow { justify-content: flex-end; margin-top: 2.2cqw; }
+  #forget { display: flex; align-items: flex-end; gap: .7cqw; font-family: inherit; font-size: 1.05cqw; color: #e05a5a; cursor: pointer;
+    background: none !important; box-shadow: none !important; border: none; padding: .3cqw .4cqw; }
+  #forget:hover, #forget:focus-visible { color: #ff8a8a; outline: none; }
+  #forget .phial { display: block; width: 2.2cqw; transition: transform .3s steps(3); }
+  #forget .phial svg { width: 100%; display: block; overflow: visible; }
+  #forget:hover .phial, #forget:focus-visible .phial { transform: translateY(-.9cqw); animation: phialsway 1.2s steps(6) infinite; }
+  #forget .swirl { transform-origin: 4.5px 9.5px; transform-box: view-box; }
+  #forget:hover .swirl, #forget:focus-visible .swirl { animation: swirl 1s steps(8) infinite; }
+  @keyframes phialsway { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
+  @keyframes swirl { to { transform: rotate(360deg); } }
+
+  /* ---- The Chora: chiselled Doric lettering, marble, sea-coloured light ---- */
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeout { from { opacity: 1; } to { opacity: 0; } }
+  .doric { font-family: "Press Start 2P", monospace; font-weight: normal; text-transform: uppercase; letter-spacing: .14em; color: transparent;
+    background: linear-gradient(90deg, #f2f7fb, #b8cddd, #ffffff, #8fb0cc, #dfe8f0, #6f97bd, #cddbe7, #f2f7fb);
+    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text;
+    animation: waves 7s ease-in-out infinite alternate;
+    filter: drop-shadow(0 .35cqw 0 #070d18) drop-shadow(0 -.15cqw 0 rgba(255,255,255,.35)); }
+  @keyframes waves { 0% { background-position: 0% 50%; } 35% { background-position: 45% 50%; } 70% { background-position: 70% 50%; } 100% { background-position: 100% 50%; } }
+  #chorabg { position: absolute; inset: 0; background-size: 36cqw auto; image-rendering: pixelated; pointer-events: none; opacity: 0; }
+  #chorabg.show { animation: fadein 4s steps(12) forwards; }
+  #chorabg.show.out, #chora.show.out { animation: fadeout 4s steps(12) forwards; }
+  #chora { position: absolute; inset: 0; display: none; pointer-events: none; text-align: center; }
+  #chora.show { display: block; animation: fadein 4s steps(12) both; }
+  #chora .col { position: absolute; top: 18%; width: 6cqw; height: 50cqw; }
+  #chora .col svg { width: 100%; height: 100%; display: block; }
+  #colL { left: 6%; } #colR { right: 6%; }
+  .chtitle { position: absolute; top: 5%; left: 0; right: 0; font-size: 4.6cqw; }
+  .chpct { position: absolute; top: 44.5%; left: 0; right: 0; font-size: 2.2cqw; }
+  #choraskull { position: absolute; top: 50%; left: 50%; width: 22cqw; transform: translateX(-50%); }
+  #choraskull svg { width: 100%; display: block; }
+  .tokrow { position: absolute; left: 15%; right: 15%; display: flex; align-items: center; gap: 1.5cqw; font-size: 1.6cqw; color: #e4ecf3; text-shadow: .2cqw .2cqw 0 #000; }
+  .tokrow.r1 { top: 63%; } .tokrow.r2 { top: 70.5%; }
+  .tokrow .tlab { width: 11ch; text-align: left; }
+  .tokrow .toks { display: flex; flex-wrap: wrap; gap: .4cqw; align-items: center; }
+  .tokrow .toks svg { width: 3cqw; display: block; }
+  .chcount { position: absolute; top: 79%; left: 0; right: 0; font-size: 2cqw; }
+  .chmore { position: absolute; top: 85.5%; left: 0; right: 0; font-size: 2cqw; }
+  #ch2 { position: absolute; inset: 0; display: none; }
+  #ch2.show { display: block; animation: fadein 2.4s steps(8) both; }
+  #scene2 { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #ch2 h2 { position: absolute; top: 8%; left: 0; right: 0; text-align: center; font-size: 6cqw; }
+  #phase { position: absolute; top: 63%; left: 0; right: 0; text-align: center; font-size: 1.5cqw; color: #c9d1ea; text-shadow: .2cqw .2cqw 0 #000; display: none; }
+  #ch2.moon #phase { display: block; }
+  #ucwrap { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); text-align: center; }
+  #uc { width: 16cqw; image-rendering: pixelated; display: block; margin: 0 auto; }
+  #ch2 .ucl { font-size: 1.1cqw; color: #f2c14e; margin-top: .6cqw; text-shadow: .2cqw .2cqw 0 #000; animation: bulb 1s steps(1) infinite; }
+  #screen > #justice { position: absolute; inset: auto; left: 50%; top: 44%; width: 30cqw; height: auto; transform: translateX(-50%); image-rendering: pixelated; pointer-events: none;
+    opacity: 0; transition: opacity 1.2s steps(5); }
+  #screen > #justice.show { opacity: 1; }
+  #chora.tie #choraskull, #chora.tie .chpct, #chora.tie .tokrow, #chora.tie .chcount, #chora.tie .chmore { visibility: hidden; }
+  #antlerpick.justice { top: 79%; }
 </style>
 </head>
 <body>
@@ -252,7 +376,213 @@
      Paste the text between the script tags. Blank lines start new paragraphs; single line
      breaks inside a paragraph are joined into one line. -->
 <script type="text/plain" id="story">
-PLACEHOLDER TEXT
+BEFORE THERE WAS ANYTHING,
+before the great flood had covered the earth and receded, before the animals walked the earth or the trees covered the land
+or the birds flew between the trees, even before the fish and
+the whales and seals swam in the sea, an old man lived in a
+house on the bank of a river with his only child, a daughter.
+
+Whether she was as beautiful as hemlock fronds against the
+spring sky at sunrise or as ugly as a sea slug doesn't really matter very much to this story, which takes place mainly in the dark.
+
+Because at that time the whole world was dark. Inky,
+pitchy, all-consuming dark, blacker than a thousand stormy
+winter midnights, blacker than anything anywhere has been since.
+
+The reason for all this blackness has to do with the old man
+in the house by the river, who had a box which contained a box
+which contained a box which contained an infinite number of
+boxes each nestled in a box slightly larger than itself until
+finally there was a box so small all it could contain was all the
+light in the universe.
+
+The Raven, who of course existed at that time, because he
+had always existed and always would, was somewhat less than 
+
+satisfied with this state of affairs, since it led to an awful lot of
+blundering around and bumping into things. It slowed him
+down a good deal in his pursuit of food and other fleshly pleasures, and in his constant effort to interfere and to change
+things.
+
+Eventually, his bumbling around in the dark took him close
+to the home of the old man. He first heard a little singsong
+voice muttering away. When he followed the voice, he soon
+came to the wall of the house, and there, placing his ear
+against the planking, he could just make out the words, “I
+have a box and inside the box is another box and inside it are
+many more boxes, and in the smallest box of all is all the light
+in the world, and it is all mine and Ill never give any of it to
+anyone, not even to my daughter, because, who knows, she
+may be as homely as a sea slug, and neither she nor I would
+like to know that.”
+
+It took only an instant for the Raven to decide to steal the
+light for himself, but it took a lot longer for him to invent a
+way to do so.
+
+First he had to find a door into the house. But no matter
+how many times he circled it or how carefully he felt the
+planking, it remained a smooth, unbroken barrier. Sometimes
+he heard either the old man or his daughter leave the house to
+get water or for some other reason, but they always departed
+from the side of the house opposite to him, and when he ran
+around to the other side the wall seemed as unbroken as ever.
+Finally, the Raven retired a little way upstream and thought
+and thought about how he could enter the house. As he did so,
+he began to think more and more of the young girl who lived
+there, and thinking of her began to stir more than just the
+Raven's imagination.
+
+“It's probable that she’s as homely as a sea slug,” he said to
+himself, “but on the other hand, she may be as beautiful as the
+fronds of the hemlock would be against a bright spring sunrise, if only there were light enough to make one.” And in that
+idle speculation, he found the solution to his problem.
+He waited until the young woman, whose footsteps he
+could distinguish by now from those of her father, came to the
+river to gather water. Then he changed himself into a single
+hemlock needle, dropped himself into the river and floated
+down just in time to be caught in the basket which the girl was
+dipping in the river.
+
+Even in his much diminished form, the Raven was able to
+make at least a very small magic — enough to make the girl so
+thirsty she took a deep drink from the basket, and in doing so,
+~- swallowed the needle.
+
+The Raven slithered down deep into her warm insides and
+found a soft, comfortable spot, where he transformed himself
+once more, this time into a very small human being, and went
+to sleep for a long while. And as he slept he grew.
+The young girl didn’t have any idea what was happening to
+her, and of course she didn’t tell her father, who noticed nothing unusual because it was so dark — until suddenly he became
+very aware indeed of a new presence in the house, as the
+~ Raven at last emerged triumphantly in the shape of a human
+boychild.
+
+He was — or would have been, if anyone could have seen
+him — a strange-looking boy, with a long, beaklike nose and a
+few feathers here and there. In addition, he had the shining eyes
+of the Raven, which would have given his face a bright, inquisitive appearance — if anyone could have seen these features then.
+And he was noisy. He had a cry that contained all the noises
+of a spoiled child and an angry raven — yet he could sometimes
+speak as softly as the wind in the hemlock boughs, with an
+echo of that beautiful other sound, like an organic bell, which
+is also part of every raven’s speech.
+
+The
+Raven
+Steals
+the
+Light
+21
+22
+
+At times like that his grandfather grew to love this strange
+new member of his household and spent many hours playing
+with him, making him toys and inventing games for him.
+As he gained more and more of the affection and confidence of the old man, the Raven felt more intently around the
+house, trying to find where the light was hidden. After much
+exploration, he was convinced it was kept in the big box which
+stood in the corner of the house. One day he cautiously lifted
+the lid, but of course could see nothing, and all he could feel
+was another box. His grandfather, however, heard his precious
+treasure chest being disturbed, and he dealt very harshly with
+the would-be thief, threatening dire punishment if the Ravenchild ever touched the box again.
+
+This triggered a tidal wave of noisy protests, followed by
+tender importuning, in which the Raven never mentioned the
+light, but only pleaded for the largest box. That box, said the
+Ravenchild, was the one thing he needed to make him completely happy.
+
+As most if not all grandfathers have done since the beginning, the old man finally yielded and gave his grandchild the
+outermost box. This contented the boy for a short time — but
+as most if not all grandchildren have done since the beginning,
+the Raven soon demanded the next box.
+
+It took many days and much cajoling, carefully balanced
+with well-planned tantrums, but one by one the boxes were
+removed. When only a few were left, a strange radiance, never
+before seen, began to infuse the darkness of the house, disclosing vague shapes and their shadows, still too dim to have
+definite form. The Ravenchild then begged in his most pitiful
+voice to be allowed to hold the light for just a moment.
+His request was instantly refused, but of course in time his
+grandfather yielded. The old man lifted the light, in the form
+of a beautiful, incandescent ball, from the final box and tossed
+it to his grandson.
+
+He had only a glimpse of the child on whom he had lavished such love and affection, for even as the light was travelling toward him, the child changed from his human form to a
+huge, shining black shadow, wings spread and beak open,
+waiting. The Raven snapped up the light in his jaws, thrust his
+great wings downward and shot through the smokehole of the
+house into the huge darkness of the world.
+
+That world was at once transformed. Mountains and valleys were starkly silhouetted, the river sparkled with broken
+reflections, and everywhere life began to stir. And from far
+away, another great winged shape launched itself into the air,
+as light struck the eyes of the Eagle for the first time and
+showed him his target.
+
+The Raven flew on, rejoicing in his wonderful new possession, admiring the effect it had on the world below, revelling in
+the experience of being able to see where he was going, instead of flying blind and hoping for the best. He was having
+such a good time that he never saw the Eagle until the Eagle
+was almost upon him. In a panic he swerved to escape the sav-
+~ age outstretched claws, and in doing so he dropped a good half
+of the light he was carrying. It fell to the rocky ground below
+and there broke into pieces — one large piece and too many
+small ones to count. They bounced back into the sky and remain there even today as the moon and the stars that glorify
+the night.
+
+The Eagle pursued the Raven beyond the rim of the world,
+and there, exhausted by the long chase, the Raven finally let go
+of his last piece of light. Out beyond the rim of the world, it
+floated gently on the clouds and started up over the mountains
+lying to the east.
+
+23
+The
+Raven
+Steals
+the
+Light
+24
+
+Its first rays caught the smokehole of the house by the
+river, where the old man sat weeping bitterly over the loss of
+his precious light and the treachery of his grandchild. But as
+the light reached in, he looked up and for the first time saw his
+daughter, who had been quietly sitting during all this time,
+completely bewildered by the rush of events.
+The old man saw that she was as beautiful as the fronds of
+a hemlock against a spring sky at sunrise, and he began to feel
+a little better.
+
+-- The Raven Steals the Light,
+Telling of traditional Haida-Gwaii Creation Myth
+
+Stories by Bill Reid and John Bringhurst
+In: 
+
+__**The Raven Steals The Light**__ 
+
+available for free on
+
+archive.org
+
+
+.
+
+.
+
+.
+
+
+
+
+
+
+
+
+
 </script>
 <script type="text/plain" id="story-credit"></script>
 <script type="text/plain" id="story-title">The Raven Steals The Light</script>
@@ -297,6 +627,7 @@ PLACEHOLDER TEXT
     <button id="token" aria-label="Antler token"></button>
     <div id="namebox">
       <div class="prompt">INSERT PLAYER NAME</div>
+      <div class="warn">CONTAINS FLASHING LIGHTS</div>
       <form id="nameform" autocomplete="off">
         <input id="pname" maxlength="12" spellcheck="false" autocapitalize="characters" aria-label="Player name">
         <button type="submit">ENTER</button>
@@ -316,6 +647,24 @@ PLACEHOLDER TEXT
     <div id="roadfade"></div>
     <div id="flash"></div>
     <div id="black"></div>
+    <div id="chorabg"></div>
+    <canvas id="searchlights" width="256" height="192"></canvas>
+    <div id="pan"><div id="paninner"><canvas id="panL" width="80" height="128"></canvas><canvas id="panR" width="80" height="128"></canvas></div></div>
+    <canvas id="snow2" width="256" height="192"></canvas>
+    <canvas id="breath" width="64" height="40"></canvas>
+    <div id="chora">
+      <div class="col" id="colL"></div><div class="col" id="colR"></div>
+      <h2 class="doric chtitle">The Chora</h2>
+      <div class="doric chpct" id="chorapct"></div>
+      <div id="choraskull"></div>
+      <div class="tokrow r1"><span class="tlab">LEFT <b id="countL"></b></span><span class="toks" id="coinsL"></span></div>
+      <div class="tokrow r2"><span class="tlab">RIGHT <b id="countR"></b></span><span class="toks" id="grapesR"></span></div>
+      <div class="doric chcount" id="choracount"></div>
+      <div class="doric chmore" id="choramore"></div>
+    </div>
+    <canvas id="justice" width="96" height="72"></canvas>
+    <div id="ch2"><canvas id="scene2" width="256" height="192"></canvas><h2 class="doric">Chapter 2</h2><div id="phase"></div>
+      <div id="ucwrap"><canvas id="uc" width="64" height="40"></canvas><div class="ucl">UNDER CONSTRUCTION</div></div></div>
     <div id="hud">
       <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
       <button id="inv" aria-label="Inventory"><span id="bagicon"></span>INV.</button>
@@ -324,6 +673,7 @@ PLACEHOLDER TEXT
         <h2>SETTINGS <button id="setclose" aria-label="Close settings">X</button></h2>
         <div class="setrow"><span>MUSIC</span><button data-v="music" data-d="-1" aria-label="Music quieter">-</button><div class="meter" id="m-music"></div><button data-v="music" data-d="1" aria-label="Music louder">+</button></div>
         <div class="setrow"><span>SFX</span><button data-v="sfx" data-d="-1" aria-label="Effects quieter">-</button><div class="meter" id="m-sfx"></div><button data-v="sfx" data-d="1" aria-label="Effects louder">+</button></div>
+        <div class="setrow forgetrow"><button id="forget"><span class="phial"></span>FORGET ME</button></div>
       </div>
       <div id="victory">
         <div class="hd">* SMALL VICTORY *</div>
@@ -336,6 +686,15 @@ PLACEHOLDER TEXT
         <div class="grid" id="grid"></div>
         <div id="invname"></div>
       </div>
+    </div>
+    <div id="dialog" role="dialog" aria-live="polite"><div id="dtext"></div><div id="dnext" aria-hidden="true"></div></div>
+    <div id="choices"></div>
+    <div id="antlerpick"><button id="pickL">Left Antler</button><button id="pickR">Right Antler</button></div>
+    <div id="bolt"></div>
+    <div id="remember" role="dialog" aria-label="Remember me">
+      MAY THIS SITE<br>REMEMBER YOU?
+      <small>Your name and progress stay in this browser.</small>
+      <div class="btns"><button id="remYes">YES</button><button id="remNo">NO</button></div>
     </div>
   </div>
 </div>
@@ -356,7 +715,10 @@ const PREVIEW = new URLSearchParams(location.search).has("preview");
 //   audio/01.wav  (distorted)   +   audio/01.mp3  (clean)   ... up to 12
 const TRACK_NAMES = ["W ANALYSIS", "EAGLEMIND", "CLROFIRE", "TELEPHASE", "▲◆", "ten",
   "THex Sun", "KainIn", "BocuBocu", "Roygbiv", "AoA", "SecondCircle"];
-const AFTER_CRASH_TRACK = 3;        // music that returns after the Small Victory
+const DRIVE_TRACK = 1;              // loops through the Blue Drive
+const AFTER_CRASH_TRACK = 3;        // loops after the crash sequence
+const AVAILABLE_TRACKS = [1, 3, 5, 7];   // tracks with audio files; the others show MISSING on the radio
+const SUN_TRACK = 7, MOON_TRACK = 5;     // Chapter 2: right majority -> Sun, left majority -> Moon
 const MIX = {                       // layer volumes per mode
   HARD: { wav: .75, mp3: .25 },
   SOFT: { wav: .25, mp3: .75 },
@@ -375,11 +737,13 @@ const pad = n => String(n).padStart(2, "0");
 // Preview runs its own short countdown instead of the real one.
 const PREVIEW_COUNTDOWN = 10, PREVIEW_DOOR_DELAY = 3;   // seconds
 const LOADED_AT = Date.now();
-const T_OPEN = PREVIEW ? LOADED_AT + PREVIEW_COUNTDOWN * 1000 : OPEN_AT;
-const T_DOOR = PREVIEW ? T_OPEN + PREVIEW_DOOR_DELAY * 1000 : DOOR_AT;
+const AT_DOOR = (() => { try { const v = sessionStorage.getItem("threshold.atdoor"); sessionStorage.removeItem("threshold.atdoor"); return !!v; } catch (e) { return false; } })();
+const T_OPEN = AT_DOOR ? LOADED_AT - 1000 : PREVIEW ? LOADED_AT + PREVIEW_COUNTDOWN * 1000 : OPEN_AT;
+const T_DOOR = AT_DOOR ? LOADED_AT - 1000 : PREVIEW ? T_OPEN + PREVIEW_DOOR_DELAY * 1000 : DOOR_AT;
 const now = () => Date.now();
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const PLAYLIST = TRACK_NAMES.map((name, i) => ({ name, wav: `audio/${pad(i + 1)}.wav`, mp3: `audio/${pad(i + 1)}.mp3` }));
+const PLAYLIST = TRACK_NAMES.map((name, i) => ({ name, wav: `audio/${pad(i + 1)}.wav`, mp3: `audio/${pad(i + 1)}.mp3`,
+  missing: !AVAILABLE_TRACKS.includes(i + 1) }));
 
 /* =====================================================================
    COUNTDOWN — never negative: remaining time is clamped at 0
@@ -543,7 +907,8 @@ $("door").addEventListener("click", () => {
     setTimeout(() => {
       $("landing").style.display = "none"; $("sound").style.display = "none";
       snowOn = false; cv.style.display = "none";
-      askName().then(startRoad);
+      const back = recall("threshold.stage") === "chora" && recall("threshold.side");
+      back ? resumeAtChora(back) : askName().then(startRoad);
     }, 1500);
   }, 1000);
 }, { once: true });
@@ -632,6 +997,7 @@ function startRoad() {
 
   $("radio").classList.add("on");
   buildCrawl();
+  watchForLeaving();
   last = performance.now();
   requestAnimationFrame(loop);
 }
@@ -771,7 +1137,7 @@ function updateCrawl(dt) {
 /* ---- dashboard radio: two synced layers per track (distorted .wav + clean .mp3) ---- */
 const LAYERS = ["wav", "mp3"];
 const radio = { wav: new Audio(), mp3: new Audio(), mode: "HARD", vol: 0, i: 0, on: false, dead: false,
-                master: null, gains: null, an: null, data: null, tick: 0, scroll: 0, advancedFrom: -1 };
+                master: null, gains: null, an: null, data: null, tick: 0, scroll: 0, lastLoop: 0 };
 for (const k of LAYERS) radio[k].preload = "auto";
 const ref = () => radio.mp3.error && !radio.wav.error ? radio.wav : radio.mp3;   // clock both layers follow
 
@@ -840,12 +1206,16 @@ function radioStart() {
   buildEq(); setInterval(lcdTick, 100); setInterval(radioSync, 500);
   radio.on = true;
   setMix("HARD");
-  radioPlay(0);
+  radioPlay(DRIVE_TRACK - 1);
   radioVolume(.9, 1.5);
 }
 function radioPlay(i) {
   radio.i = (i + PLAYLIST.length) % PLAYLIST.length;
   radio.scroll = 0;
+  if (PLAYLIST[radio.i].missing) {                     // nothing to play: radio shows MISSING
+    for (const k of LAYERS) { radio[k].pause(); radio[k].removeAttribute("src"); radio[k].load(); }
+    return;
+  }
   for (const k of LAYERS) { radio[k].src = radioSrc(k, radio.i); }
   for (const k of LAYERS) radio[k].play().catch(() => {});
 }
@@ -855,10 +1225,11 @@ function radioSync() {
   const target = radio.mp3.currentTime + LAYER_OFFSET;
   if (Math.abs(radio.wav.currentTime - target) > .05) radio.wav.currentTime = target;
 }
+// tracks loop: the first layer to finish restarts both together
 for (const k of LAYERS) radio[k].addEventListener("ended", () => {
-  if (!radio.on || radio.advancedFrom === radio.i) return;
-  radio.advancedFrom = radio.i;                 // first layer to finish moves both on
-  radioPlay(radio.i + 1);
+  if (!radio.on || performance.now() - radio.lastLoop < 1000) return;
+  radio.lastLoop = performance.now();
+  for (const j of LAYERS) { radio[j].currentTime = 0; radio[j].play().catch(() => {}); }
 });
 function radioSkip(d) {
   if (!radio.on) return;
@@ -904,6 +1275,12 @@ function lcdTick() {
   $("rfreq").textContent = RADIO_FREQ;
   $("rtrk").textContent = "TRK " + pad(radio.i + 1) + "/" + pad(total);
   const name = PLAYLIST[radio.i].name, W = 22;
+  if (PLAYLIST[radio.i].missing) {
+    $("rtitle").textContent = radio.tick % 10 < 6 ? "MISSING" : " ";
+    $("rtime").textContent = "--:--";
+    for (const b of bars) b.style.height = "8%";
+    return;
+  }
   if (radio.wav.error && radio.mp3.error) $("rtitle").textContent = "NO SIGNAL";
   else if (name.length <= W) setTitle(name);
   else {                                                  // character-step marquee
@@ -928,7 +1305,7 @@ $("pname").addEventListener("input", e => { const v = cleanName(e.target.value);
 function askName() {
   const nb = $("namebox");
   let saved = "";
-  try { saved = localStorage.getItem("threshold.player") || ""; } catch (e) {}
+  saved = recall("threshold.player") || "";
   $("pname").value = saved;
   nb.classList.add("show");
   setTimeout(() => $("pname").focus(), 50);
@@ -939,7 +1316,7 @@ function askName() {
       if (!name) { sfxClick(180); $("pname").focus(); return; }
       $("nameform").removeEventListener("submit", submit);
       player.name = name;
-      try { localStorage.setItem("threshold.player", name); } catch (e) {}
+      remember("threshold.player", name);
       registerPlayer(name);
       sfxClick(880);
       $("pname").blur();
@@ -1022,6 +1399,7 @@ function updateCrash(dt) {
   // impact
   at(IMPACT, "impact", () => {
     radioKill(); sfxCrash(); drawCracks();
+    encounterDone = encounter();
     $("flash").style.transition = "none"; $("flash").style.opacity = 1;
     requestAnimationFrame(() => { $("flash").style.transition = "opacity .7s steps(5)"; $("flash").style.opacity = 0; });
     hlR.intensity = 0;
@@ -1044,7 +1422,7 @@ function updateCrash(dt) {
   hlL.intensity = HL * hlPower;
 
   // fade to black
-  at(IMPACT + 2.3, "black", () => { $("black").style.transition = "opacity 2.6s steps(10)"; $("black").style.opacity = 1; });
+  at(IMPACT + 2.3, "black", () => { $("black").style.transition = "opacity 2.6s steps(10)"; $("black").style.opacity = 1; startSnow2(); });
   at(IMPACT + 5.3, "end", onCrashEnd);
 }
 
@@ -1173,16 +1551,759 @@ async function onCrashEnd() {
   $("radio").classList.remove("on");
   $("bagicon").innerHTML = bagSVG();
   $("hud").classList.add("on");
-  await wait(1600);
+  await encounterDone;              // the animal speaks before the Small Victory
+  await wait(800);
   await smallVictory();
   await afterVictory();
-  // next room: location.href = "room2.html";
+  if (matchMedia("(hover: none)").matches) askRemember();   // touch screens have no cursor to leave the page
+  await (progress.vote || Promise.resolve());
+  await enterChora(progress.side || "L");
 }
+
+/* =====================================================================
+   PAN: the divided god. Runs after the first line in the dark.
+   ===================================================================== */
+const PAN_W = 96, PAN_H = 96, PAN_PAD = 32, PAN_TOP = 16;     // sprite pixels; each half-canvas is 80x128
+const pan = { on: false, from: "grey", to: "grey", p: 1, dur: .67, mask: null, rim: null, dn: null, feat: null, edgeL: [],
+  t: 0, tL: 0, tR: 0, eL: .5, eR: .5, tgtL: .5, tgtR: .5, animL: 1, animR: 1, heave: 0, heaveTgt: 0,
+  pulse: false, choosing: false, img: null, spr: null, sg: null, gl: null, gr: null, last: 0 };
+let ptrX = -1, ptrY = -1;
+addEventListener("mousemove", e => { ptrX = e.clientX; ptrY = e.clientY; });
+addEventListener("touchmove", e => { ptrX = e.touches[0].clientX; ptrY = e.touches[0].clientY; }, { passive: true });
+
+function hash2(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fbm = (x, y) => .65 * vnoise(x, y) + .35 * vnoise(x * 2.1 + 17, y * 2.1 + 5);
+const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const PAL = {
+  grey:   ["#0b1428", "#1a2742", "#3a4560", "#66708a", "#a3acbe", "#e4e9f2"].map(hexRGB),          // navy -> white
+  green:  ["#07140a", "#103516", "#215a26", "#3b8433", "#73b54b", "#c2e38a"].map(hexRGB),
+  purple: ["#12061c", "#2d0f44", "#55207a", "#8a3fb6", "#c08ae6"].map(hexRGB),
+  jungle: ["#123a1c", "#1f5a2e", "#3f8f3c", "#7cc95a"].map(hexRGB),
+  sun:    ["#4e0c07", "#a8241a", "#d9461b", "#f07c1a", "#f6ac22", "#ffd84a", "#fff3b8"].map(hexRGB),
+};
+function pick(pal, s, x, y) {
+  const v = s * (pal.length - 1) + (BAYER4[(y & 3) * 4 + (x & 3)] - .5) * .9;
+  return pal[Math.max(0, Math.min(pal.length - 1, Math.round(v)))];
+}
+
+// The silhouette: stag head, front view, with large branching antlers. One pixel map for every stage.
+function panBuild() {
+  const c = document.createElement("canvas"); c.width = PAN_W; c.height = PAN_H;
+  const g = c.getContext("2d");
+  g.fillStyle = g.strokeStyle = "#fff"; g.lineCap = g.lineJoin = "round";
+  g.beginPath(); g.moveTo(37, 72); g.lineTo(59, 72); g.lineTo(74, 96); g.lineTo(22, 96); g.closePath(); g.fill();       // neck
+  g.beginPath(); g.moveTo(35, 40); g.quadraticCurveTo(48, 32, 61, 40); g.lineTo(62, 50);
+  g.quadraticCurveTo(58, 63, 54, 75); g.quadraticCurveTo(48, 83, 42, 75); g.quadraticCurveTo(38, 63, 34, 50); g.closePath(); g.fill();
+  for (const s of [-1, 1]) {
+    g.save(); g.translate(48 + s * 21, 45); g.rotate(s * -.35); g.beginPath(); g.ellipse(0, 0, 9, 3.6, 0, 0, 7); g.fill(); g.restore();
+    let x = 48 + s * 7, y = 38, ang = -Math.PI / 2 + s * .95, w = 4.2;
+    const tines = [9, 11, 11, 9, 7, 0];
+    for (let i = 0; i < 6; i++) {
+      const x2 = x + Math.cos(ang) * 7.5, y2 = y + Math.sin(ang) * 7.5;
+      g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+      if (tines[i]) {
+        const ta = ang - s * .85, tl = tines[i];
+        g.lineWidth = Math.max(1.3, w * .6); g.beginPath(); g.moveTo(x2, y2);
+        g.quadraticCurveTo(x2 + Math.cos(ta) * tl * .6 + s * 1.5, y2 + Math.sin(ta) * tl * .6, x2 + Math.cos(ta) * tl, y2 + Math.sin(ta) * tl); g.stroke();
+      }
+      x = x2; y = y2; ang -= s * .17; w = Math.max(1.4, w - .5);
+    }
+  }
+  const a = g.getImageData(0, 0, PAN_W, PAN_H).data, N = PAN_W * PAN_H;
+  pan.mask = new Uint8Array(N); pan.rim = new Uint8Array(N); pan.dn = new Float32Array(N); pan.feat = new Uint8Array(N);
+  for (let i = 0; i < N; i++) { pan.mask[i] = a[i * 4 + 3] > 90 ? 1 : 0; pan.dn[i] = hash2(i % PAN_W + 311, (i / PAN_W | 0) + 97); }
+  for (let y = 0; y < PAN_H; y++) for (let x = 0; x < PAN_W; x++) {
+    const i = y * PAN_W + x;
+    if (pan.mask[i] && (y === 0 || !pan.mask[i - PAN_W] || x === 0 || !pan.mask[i - 1] || x === PAN_W - 1 || !pan.mask[i + 1])) pan.rim[i] = 1;
+  }
+  const mark = (x0, y0, x1, y1, f) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) pan.feat[y * PAN_W + x] = f; };
+  mark(41, 50, 43, 51, 1); mark(53, 50, 55, 51, 1);                 // eyes
+  mark(46, 75, 50, 77, 2);                                           // nose
+  mark(44, 66, 52, 67, 3);                                           // mouth (Green Man onwards)
+  for (let k = 0; k < 6; k++) { mark(38 + k, 48 - (k >> 1), 38 + k, 48 - (k >> 1), 4); mark(58 - k, 48 - (k >> 1), 58 - k, 48 - (k >> 1), 4); }   // brows
+  pan.edgeL = [];                                                    // left-facing edge points for the creeping tendrils
+  for (let y = 4; y < 90; y += 5) for (let x = 1; x < 44; x++) if (pan.mask[y * PAN_W + x] && !pan.mask[y * PAN_W + x - 1]) { pan.edgeL.push([x, y, hash2(x, y) * 6.3]); break; }
+}
+
+function stageColor(stage, x, y, i, t) {
+  const f = pan.feat[i], rim = pan.rim[i] ? 1 : 0;
+  if (stage === "grey") {
+    if (f === 1 || f === 2) return PAL.grey[0];
+    return pick(PAL.grey, .78 - y / PAN_H * .62 + rim * .3 + (fbm(x * .15, y * .15) - .5) * .18, x, y);
+  }
+  if (stage === "green") {
+    if (f === 1) return (x === 41 || x === 53) && y === 50 ? [242, 210, 107] : PAL.green[0];
+    if (f === 3) return PAL.green[0];
+    if (f === 4) return PAL.green[5];
+    const leaf = fbm(x * .22, y * .22), vein = Math.abs(Math.sin((x + y * .6) * .9 + leaf * 4)) < .12 ? -.22 : 0;
+    return pick(PAL.green, .18 + .6 * leaf + .18 * (1 - y / PAN_H) + rim * .25 + vein + (f === 2 ? .15 : 0), x, y);
+  }
+  // split: left half Nether Jungle, right half sun
+  if (x < 48) {
+    if (f === 1) return (x === 41 && y === 50) ? [220, 255, 170] : PAL.jungle[3];
+    if (f === 3) return PAL.purple[0];
+    if (f === 4) return PAL.purple[4];
+    const shadow = .72 + .28 * Math.sin(pan.tL * 1.7);                               // shadow pulsation
+    const n = fbm(x * .13 + pan.tL * .15, y * .13 - pan.tL * .1), m = fbm(x * .3 - pan.tL * .2, y * .3 + 7);
+    if (m > .6) return pick(PAL.jungle, n * shadow + rim * .2, x, y);
+    return pick(PAL.purple, (.15 + .7 * n) * shadow + rim * .25, x, y);
+  }
+  if (f === 1) return PAL.sun[6];
+  if (f === 3) return PAL.sun[1];
+  if (f === 4) return PAL.sun[6];
+  const n = fbm(x * .14, y * .14 + pan.tR * .9), rad = Math.max(0, ((x - 48) / 48 + (1 - y / PAN_H)) / 2);
+  return pick(PAL.sun, .2 + .45 * n + .3 * rad + rim * .2 + .1 * Math.sin(pan.tR * 3 + x * .2), x, y);
+}
+
+function panRender() {
+  const d = pan.img.data, t = pan.t;
+  const blend = pan.p < 1, ripple = pan.pulse ? 2 * Math.PI * t / .8 : 0;
+  for (let y = 0; y < PAN_H; y++) {
+    const off = pan.pulse ? Math.round(1.3 * Math.sin(ripple - y * .28)) : 0;      // rippling rows
+    for (let x = 0; x < PAN_W; x++) {
+      const o = (y * PAN_W + x) * 4, sx = x - off;
+      if (sx < 0 || sx >= PAN_W || !pan.mask[y * PAN_W + sx]) { d[o + 3] = 0; continue; }
+      const i = y * PAN_W + sx;
+      let c = stageColor(pan.to, sx, y, i, t);
+      if (blend) {
+        const a = stageColor(pan.from, sx, y, i, t), k = Math.max(0, Math.min(1, pan.p * 1.6 - pan.dn[i] * .6));   // smooth diffusion
+        c = [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k];
+      }
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  const splitK = pan.to === "split" ? (blend ? pan.p : 1) : 0;
+  if (splitK > .5) {                                                                 // 3D worms in the jungle half
+    for (const [cx, cy, ax, ay, fx, fy, ph] of [[22, 40, 9, 14, .9, 1.3, 0], [30, 62, 7, 9, 1.2, .8, 2], [16, 24, 6, 10, .7, 1.1, 4]]) {
+      for (let j = 7; j >= 0; j--) {
+        const tt = pan.tL * .9 - j * .18, px = Math.round(cx + ax * Math.sin(fx * tt + ph)), py = Math.round(cy + ay * Math.sin(fy * tt + ph * 1.3));
+        const cols = j === 0 ? [[240, 214, 255], [205, 160, 240], [120, 50, 160]] : [[214, 178, 245], [170, 110, 215], [80, 26, 112]];
+        [[0, 0, 0], [1, 0, 1], [0, 1, 1], [1, 1, 2]].forEach(([dx, dy, k]) => {
+          const X = px + dx, Y = py + dy;
+          if (X >= 0 && X < 47 && Y >= 0 && Y < PAN_H && pan.mask[Y * PAN_W + X]) { const o = (Y * PAN_W + X) * 4; d[o] = cols[k][0]; d[o + 1] = cols[k][1]; d[o + 2] = cols[k][2]; }
+        });
+      }
+    }
+  }
+  pan.sg.putImageData(pan.img, 0, 0);
+
+  const gl = pan.gl, gr = pan.gr;
+  gl.clearRect(0, 0, 80, 128); gr.clearRect(0, 0, 80, 128);
+  if (splitK > 0) {                                                                  // sun rays toward the north-east
+    gr.save(); gr.globalAlpha = splitK; gr.globalCompositeOperation = "lighter";
+    const ox = 22, oy = PAN_TOP + 40;
+    for (let k = -3; k <= 3; k++) {
+      const a = -Math.PI / 4 + k * .17 + .06 * Math.sin(pan.tR * 1.3 + k), len = 36 + 12 * Math.sin(pan.tR * 2 + k * 1.7);
+      const ex = ox + Math.cos(a) * len, ey = oy + Math.sin(a) * len, gd = gr.createLinearGradient(ox, oy, ex, ey);
+      gd.addColorStop(0, "rgba(255,226,120,.55)"); gd.addColorStop(1, "rgba(255,160,40,0)");
+      gr.strokeStyle = gd; gr.lineWidth = 2 + (k === 0 ? 1 : 0); gr.beginPath(); gr.moveTo(ox, oy); gr.lineTo(ex, ey); gr.stroke();
+    }
+    gr.restore();
+  }
+  gl.drawImage(pan.spr, 0, 0, 48, PAN_H, PAN_PAD, PAN_TOP, 48, PAN_H);
+  gr.drawImage(pan.spr, 48, 0, 48, PAN_H, 0, PAN_TOP, 48, PAN_H);
+  if (splitK > .5) {                                                                 // tendrils growing and withering
+    for (const [x, y, ph] of pan.edgeL) {
+      const len = Math.max(0, Math.sin(pan.tL * .55 + ph)) * 6;
+      for (let k = 1; k <= len; k++) {
+        const px = PAN_PAD + x - k, py = PAN_TOP + y + Math.round(Math.sin(k * .8 + ph) * 1.2 - k * .35);
+        gl.fillStyle = k >= len - 1 ? "#7cc95a" : (k % 2 ? "#3f8f3c" : "#55207a"); gl.fillRect(px, py, 1, 1);
+      }
+    }
+  }
+}
+
+function panFrame(now) {
+  if (!pan.on) return;
+  const dt = Math.min(.05, (now - pan.last) / 1000); pan.last = now;
+  pan.t += dt; pan.tL += dt * pan.animL; pan.tR += dt * pan.animR;
+  if (pan.p < 1) { pan.p = Math.min(1, pan.p + dt / pan.dur); if (pan.p >= 1) pan.from = pan.to; }
+  if (pan.choosing) panPointerEmphasis();
+  pan.eL += (pan.tgtL - pan.eL) * Math.min(1, dt * 4); pan.eR += (pan.tgtR - pan.eR) * Math.min(1, dt * 4);
+  pan.heave += (pan.heaveTgt - pan.heave) * Math.min(1, dt * 6);
+  const pulse = pan.pulse ? Math.sin(2 * Math.PI * pan.t / .8) : 0;               // slow pulse: 0.8 s per cycle
+  $("paninner").style.transform = `translateY(${(-pan.heave * .35).toFixed(2)}cqw) scale(${(1 + .045 * pulse).toFixed(4)}, ${(1 + pan.heave * .008 + .045 * pulse).toFixed(4)})`;
+  for (const [id, e] of [["panL", pan.eL], ["panR", pan.eR]]) {
+    const el = $(id);
+    el.style.transform = `scale(${(1 + .2 * (e - .5)).toFixed(3)})`;
+    el.style.filter = `brightness(${(1 + (e - .5)).toFixed(3)}) contrast(${(1 + .8 * (e - .5)).toFixed(3)})`;
+  }
+  panRender();
+  requestAnimationFrame(panFrame);
+}
+function panShow() {
+  if (!pan.mask) panBuild();
+  pan.spr = document.createElement("canvas"); pan.spr.width = PAN_W; pan.spr.height = PAN_H;
+  pan.sg = pan.spr.getContext("2d"); pan.img = pan.sg.createImageData(PAN_W, PAN_H);
+  pan.gl = $("panL").getContext("2d"); pan.gr = $("panR").getContext("2d");
+  pan.on = true; pan.last = performance.now(); $("pan").classList.add("on");
+  requestAnimationFrame(panFrame);
+}
+function panHeave(k) { pan.heaveTgt = [0, 1, 2, 1, 0][k] || 0; }               // called on each breath frame
+function panMorph(to, dur) { pan.from = pan.p < 1 ? pan.to : pan.from; pan.to = to; pan.p = 0; pan.dur = dur; return wait(dur * 1000); }
+function panHide() { $("pan").classList.remove("on"); setTimeout(() => { pan.on = false; }, 2200); }
+
+function panPointerEmphasis() {
+  const sr = $("screen").getBoundingClientRect(), r = $("pan").getBoundingClientRect(), mid = r.left + r.width / 2;
+  if (ptrX < 0) { pan.tgtL = pan.tgtR = .5; return; }
+  const cL = [r.left + r.width * .3, r.top + r.height * .45], cR = [r.left + r.width * .7, r.top + r.height * .45];
+  const prox = c => Math.max(0, 1 - Math.hypot(ptrX - c[0], ptrY - c[1]) / (sr.width * .6));
+  pan.tgtL = .5 * (ptrX < mid ? 1 : 0) + .5 * prox(cL);
+  pan.tgtR = .5 * (ptrX >= mid ? 1 : 0) + .5 * prox(cR);
+  const inside = id => { const b = $(id).getBoundingClientRect(); return ptrX >= b.left && ptrX <= b.right && ptrY >= b.top && ptrY <= b.bottom; };
+  pan.animL = inside("panL") ? 1.5 : 1; pan.animR = inside("panR") ? 1.5 : 1;   // +50% animation when hovered
+}
+
+/* ---- sounds ---- */
+function sfxBell() {
+  audio(); const t = ac.currentTime;
+  [1, 2.01, 2.76, 4.07, 5.4].forEach((m, k) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 660 * m;
+    g.gain.setValueAtTime(.28 / (k + 1), t); g.gain.exponentialRampToValueAtTime(.0005, t + 2.4 / (1 + k * .4));
+    o.connect(g).connect(fxOut()); o.start(t); o.stop(t + 2.5);
+  });
+}
+function sfxHelicopter(dur) {
+  audio(); const t = ac.currentTime;
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(2); n.loop = true;
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1100, t + dur * .5); lp.frequency.linearRampToValueAtTime(400, t + dur);
+  const chop = ac.createGain(); chop.gain.value = .55;
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.type = "square"; lfo.frequency.value = 12.5; lg.gain.value = .45; lfo.connect(lg).connect(chop.gain);
+  const thr = ac.createOscillator(), tg = ac.createGain(); thr.type = "triangle"; thr.frequency.value = 50; tg.gain.value = .5;
+  const env = ac.createGain();
+  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.55, t + 1.6); env.gain.setValueAtTime(.55, t + dur - 2); env.gain.linearRampToValueAtTime(0, t + dur);
+  n.connect(lp).connect(chop); thr.connect(tg).connect(chop); chop.connect(env).connect(fxOut());
+  [n, lfo, thr].forEach(s => { s.start(t); s.stop(t + dur + .1); });
+}
+function sfxThunder(level = 1) {
+  audio(); const t = ac.currentTime, out = ac.createGain(); out.gain.value = level; out.connect(fxOut());
+  const c = ac.createBufferSource(), hp = ac.createBiquadFilter(), cg = ac.createGain();   // crack
+  c.buffer = noiseBuffer(.4); hp.type = "highpass"; hp.frequency.value = 1400;
+  cg.gain.setValueAtTime(.8, t); cg.gain.exponentialRampToValueAtTime(.001, t + .3);
+  c.connect(hp).connect(cg).connect(out); c.start(t);
+  const r = ac.createBufferSource(), lp = ac.createBiquadFilter(), rg = ac.createGain();  // rumble
+  const len = 1.6 + 2.6 * level; r.buffer = noiseBuffer(len + .2); lp.type = "lowpass"; lp.frequency.value = 190;
+  rg.gain.setValueAtTime(0, t + .05);
+  for (let s = .1; s < len; s += .3) rg.gain.linearRampToValueAtTime((.4 + Math.random() * .6) * (1 - s / len) * 1.6, t + s);
+  rg.gain.linearRampToValueAtTime(0, t + len);
+  r.connect(lp).connect(rg).connect(out); r.start(t + .05);
+}
+// homebrew watermelon tear: rind crack, wet ripping fibres, a juicy squelch and two drips
+function sfxWatermelonTear() {
+  audio(); const t = ac.currentTime, out = ac.createGain(); out.gain.value = .9; out.connect(fxOut());
+  const grain = (at, len, f, q, vol, type = "bandpass") => {
+    const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuffer(len + .02); b.type = type; b.frequency.value = f; b.Q.value = q;
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len);
+    s.connect(b).connect(g).connect(out); s.start(at); s.stop(at + len + .02);
+  };
+  for (let i = 0; i < 6; i++) grain(t + i * .022 + Math.random() * .01, .04, 3200, 1.2, .6, "highpass");     // rind crack
+  for (let i = 0; i < 46; i++) { const u = i / 46; grain(t + .08 + .5 * Math.sqrt(u) + Math.random() * .02, .015 + Math.random() * .02, 600 + Math.random() * 1800, 4 + Math.random() * 6, .35 + .3 * u); }
+  const sq = ac.createOscillator(), sg = ac.createGain(), wob = ac.createOscillator(), wg = ac.createGain();    // squelch
+  sq.type = "sine"; sq.frequency.setValueAtTime(150, t + .3); sq.frequency.exponentialRampToValueAtTime(42, t + .7);
+  wob.frequency.value = 23; wg.gain.value = .25; wob.connect(wg).connect(sg.gain);
+  sg.gain.setValueAtTime(0, t + .3); sg.gain.linearRampToValueAtTime(.5, t + .34); sg.gain.exponentialRampToValueAtTime(.001, t + .75);
+  sq.connect(sg).connect(out); sq.start(t + .3); sq.stop(t + .8); wob.start(t + .3); wob.stop(t + .8);
+  grain(t + .32, .5, 500, .7, .35, "lowpass");                                                                // juice splash
+  for (const at of [.85, 1.05]) {                                                                             // drips
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(800, t + at); o.frequency.exponentialRampToValueAtTime(1500, t + at + .05);
+    g.gain.setValueAtTime(.18, t + at); g.gain.exponentialRampToValueAtTime(.001, t + at + .08);
+    o.connect(g).connect(out); o.start(t + at); o.stop(t + at + .1);
+  }
+}
+function lightning(times = 2, strength = .8) {
+  const b = $("bolt");
+  for (let k = 0; k < times; k++) setTimeout(() => {
+    b.style.transition = "none"; b.style.opacity = strength;
+    requestAnimationFrame(() => { b.style.transition = "opacity .5s steps(4)"; b.style.opacity = 0; });
+  }, k * 380);                                                                                                // under 3 flashes a second
+}
+
+/* ---- search-party flashlights sweeping the forest ---- */
+let lights = null;
+function startFlashlights(dur) {
+  const c = $("searchlights"), g = c.getContext("2d"), R = rng(23);
+  const trees = Array.from({ length: 26 }, (_, k) => ({ x: k * 10 + R() * 8 - 4, w: 2 + R() * 4, h: 70 + R() * 90 }));
+  const beams = [[30, 210], [118, 215], [214, 208], [-30, 130], [290, 120]].map(([ox, oy], k) => ({ ox, oy, ph: R() * 6.3, sp: .3 + R() * .35, k }));
+  const t0 = performance.now();
+  lights = { on: true };
+  c.classList.add("on");
+  (function f(now) {
+    if (!lights.on) return;
+    const t = (now - t0) / 1000;
+    g.clearRect(0, 0, 256, 192);
+    g.globalCompositeOperation = "lighter";
+    const catchK = Math.max(0, Math.sin((t % 4.2) / 4.2 * Math.PI * 2 - 1.2)) ** 6;       // every ~4 s a beam finds you
+    for (const b of beams) {
+      let tx = 128 + 115 * Math.sin(t * b.sp + b.ph) * Math.cos(t * .13 + b.ph), ty = 80 + 45 * Math.sin(t * b.sp * .8 + b.ph * 2);
+      if (b.k === 1) { tx += (128 - tx) * catchK; ty += (80 - ty) * catchK; }
+      const dx = tx - b.ox, dy = ty - b.oy, len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, w = len * .17;
+      const gd = g.createLinearGradient(b.ox, b.oy, tx, ty);
+      gd.addColorStop(0, "rgba(190,215,255,.06)"); gd.addColorStop(1, "rgba(220,236,255,.46)");
+      g.fillStyle = gd; g.beginPath(); g.moveTo(b.ox, b.oy); g.lineTo(tx + nx * w, ty + ny * w); g.lineTo(tx - nx * w, ty - ny * w); g.closePath(); g.fill();
+      const r = 20 + (b.k === 1 ? 120 * catchK : 0), hg = g.createRadialGradient(tx, ty, 0, tx, ty, r);
+      hg.addColorStop(0, `rgba(242,249,255,${.7 + .3 * catchK * (b.k === 1)})`); hg.addColorStop(1, "rgba(160,200,255,0)");
+      g.fillStyle = hg; g.fillRect(tx - r, ty - r, r * 2, r * 2);
+    }
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#03060c";                                                       // pine trunks and crowns in silhouette
+    for (const tr of trees) { g.fillRect(tr.x, 192 - tr.h, tr.w, tr.h); g.beginPath(); g.moveTo(tr.x - 9, 192 - tr.h * .55); g.lineTo(tr.x + tr.w / 2, 192 - tr.h - 14); g.lineTo(tr.x + tr.w + 9, 192 - tr.h * .55); g.fill(); }
+    requestAnimationFrame(f);
+  })(t0);
+  sfxHelicopter(dur);
+  setTimeout(stopFlashlights, (dur - 2) * 1000);
+}
+function stopFlashlights() { $("searchlights").classList.remove("on"); setTimeout(() => { if (lights) lights.on = false; }, 2100); }
+
+/* ---- dialogue with options: big/tremble, left/right alignment, or no continue triangle ---- */
+function say(text, o = {}) {
+  return new Promise(resolve => {
+    const box = $("dialog"), out = $("dtext"), next = $("dnext");
+    if (!box.style.backgroundImage) box.style.backgroundImage = `url(${stoneTexture()})`;
+    out.className = o.cls || ""; out.textContent = ""; next.classList.remove("on"); box.classList.add("show");
+    const spans = [...text].map(ch => {
+      const s = document.createElement("span"); s.textContent = ch; s.style.visibility = "hidden";
+      if (o.cls && o.cls.includes("tremble")) s.style.animationDelay = (-Math.random()).toFixed(2) + "s";
+      out.appendChild(s); return s;
+    });
+    let i = 0, typing = true, timer = null;
+    const finish = () => {
+      typing = false; clearTimeout(timer); spans.forEach(s => s.style.visibility = "");
+      if (o.noAdvance) { cleanup(); resolve(); } else next.classList.add("on");
+    };
+    const type = () => {
+      const s = spans[i++]; s.style.visibility = "";
+      const ch = text[i - 1]; if (/[A-Za-z0-9]/.test(ch)) sfxAuh(i);
+      if (i >= spans.length) return finish();
+      timer = setTimeout(type, ch === "." ? 260 : ch === "," || ch === ";" ? 190 : ch === " " ? 45 : 58);
+    };
+    const cleanup = () => { box.removeEventListener("click", advance); removeEventListener("keydown", advance); };
+    const advance = e => {
+      if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
+      if (e.type === "keydown") e.preventDefault();
+      if (typing) return finish();
+      cleanup(); sfxClick(520); next.classList.remove("on");
+      if (o.last) box.classList.remove("show");
+      resolve();
+    };
+    setTimeout(() => { box.addEventListener("click", advance); addEventListener("keydown", advance); type(); }, 300);
+  });
+}
+function closeDialog() { $("dialog").classList.remove("show"); $("dnext").classList.remove("on"); }
+
+// stone option buttons; resolves with the chosen index, or -1 after the timeout (the options fade)
+function choose(options, timeoutMs) {
+  return new Promise(resolve => {
+    const box = $("choices");
+    box.innerHTML = options.map((o, k) => `<button data-k="${k}" aria-label="${esc(o.trim() || "Say nothing")}">${esc(o) || "&nbsp;"}</button>`).join("");
+    box.querySelectorAll("button").forEach(b => b.style.backgroundImage = `url(${stoneTexture()})`);
+    box.classList.remove("fade"); box.classList.add("show");
+    setTimeout(() => box.querySelector("button").focus(), 50);
+    let done = false;
+    const end = k => {
+      if (done) return; done = true; clearTimeout(tm); removeEventListener("keydown", keys);
+      box.classList.add("fade"); setTimeout(() => box.classList.remove("show", "fade"), 1200);
+      resolve(k);
+    };
+    const keys = e => {
+      const bs = [...box.querySelectorAll("button")], at = bs.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[(at + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length].focus(); }
+    };
+    box.onclick = e => { const b = e.target.closest("button"); if (b) { e.stopPropagation(); end(+b.dataset.k); } };
+    addEventListener("keydown", keys);
+    const tm = setTimeout(() => end(-1), timeoutMs);
+  });
+}
+
+// Left or right antler. Emphasis follows the cursor; after the timeout the side the cursor rests on wins.
+function chooseAntler(timeoutMs) {
+  return new Promise(resolve => {
+    pan.choosing = true;
+    const pick = $("antlerpick"); pick.classList.add("show");
+    $("pan").classList.add("choosing");
+    let done = false;
+    const end = side => {
+      if (done) return; done = true; clearTimeout(tm);
+      pan.choosing = false; pan.animL = pan.animR = 1;
+      pan.tgtL = side === "L" ? 1 : .15; pan.tgtR = side === "R" ? 1 : .15;
+      pick.classList.remove("show"); $("pan").classList.remove("choosing");
+      sfxBell();
+      resolve(side);
+    };
+    $("panL").onclick = $("pickL").onclick = () => end("L");
+    $("panR").onclick = $("pickR").onclick = () => end("R");
+    const tm = setTimeout(() => {
+      const r = $("pan").getBoundingClientRect();
+      end(ptrX < 0 ? (Math.random() < .5 ? "L" : "R") : ptrX < r.left + r.width / 2 ? "L" : "R");
+    }, timeoutMs);
+  });
+}
+
+async function panSequence() {
+  await say(PAN_LINES.before, { noAdvance: true });
+  const k = await choose([PAN_LINES.optionA, PAN_LINES.optionB], CHOICE_TIMEOUT * 1000);
+  if (k === 0) {
+    sfxBell();
+    await wait(700);
+    startFlashlights(14);
+    await wait(1500);
+    await say(PAN_LINES.they);
+  }
+  await say(PAN_LINES.took);
+  await say(PAN_LINES.flute);
+  closeDialog();
+
+  // the storm, and the god changes
+  sfxThunder(1); lightning(2, .85);
+  await wait(900);
+  await panMorph("green", .67);
+  await wait(1200);
+  sfxThunder(.45); lightning(1, .45);
+  await panMorph("split", .67);
+  sfxWatermelonTear();
+  await wait(1100);
+
+  await say(PAN_LINES.divided, { cls: "big tremble" });
+  pan.pulse = true;                                                     // slow pulse from here on
+  await say(PAN_LINES.lower);
+  pan.tgtL = 1; pan.tgtR = .2;
+  await say(PAN_LINES.first, { cls: "left" });
+  pan.tgtL = .2; pan.tgtR = 1;
+  await say(PAN_LINES.second, { cls: "right", last: true });
+  pan.tgtL = pan.tgtR = .5;
+  await wait(600);
+  return chooseAntler(ANTLER_TIMEOUT * 1000);
+}
+
+/* ---- remembering the player (only with permission) ---- */
+const memory = { allowed: false, asked: false };
+try { memory.allowed = localStorage.getItem("threshold.remember") === "yes"; } catch (e) {}
+function remember(key, val) { if (!memory.allowed) return; try { localStorage.setItem(key, val); } catch (e) {} }
+function recall(key) { if (!memory.allowed) return null; try { return localStorage.getItem(key); } catch (e) { return null; } }
+function askRemember() {
+  if (memory.asked || memory.allowed) return;
+  memory.asked = true;
+  const m = $("remember"); m.classList.add("show");
+  $("remYes").onclick = () => {
+    memory.allowed = true;
+    try { localStorage.setItem("threshold.remember", "yes"); } catch (e) {}
+    remember("threshold.player", player.name); saveSettings();
+    if (progress.side) { remember("threshold.side", progress.side); remember("threshold.stage", "chora"); }
+    m.classList.remove("show"); sfxClick(880);
+  };
+  $("remNo").onclick = () => { m.classList.remove("show"); sfxClick(300); };
+}
+const progress = { side: null };
+// asked the first time the cursor leaves the page after the drive has begun
+function watchForLeaving() { document.documentElement.addEventListener("mouseleave", askRemember); }
+
+/* ---- votes: a shared counter if VOTES_API is set, otherwise kept in this browser ---- */
+const Votes = {
+  local() { try { return JSON.parse(localStorage.getItem("threshold.votes") || "[]"); } catch (e) { return []; } },
+  async cast(side) {
+    if (VOTES_API) {
+      try { const r = await fetch(VOTES_API + "/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: player.name, side }) });
+            if (r.ok) return await r.json(); } catch (e) {}
+    }
+    const all = this.local(); all.push({ name: player.name, side, time: new Date().toISOString() });
+    try { localStorage.setItem("threshold.votes", JSON.stringify(all)); } catch (e) {}
+    return this.stats();
+  },
+  async stats() {
+    if (VOTES_API) { try { const r = await fetch(VOTES_API + "/stats"); if (r.ok) return await r.json(); } catch (e) {} }
+    const all = this.local(), s = { L: all.filter(v => v.side === "L").length, R: all.filter(v => v.side === "R").length };
+    if (PREVIEW) { s.L += PREVIEW_SEED.L; s.R += PREVIEW_SEED.R; }
+    s.total = s.L + s.R; return s;
+  },
+};
+
+/* ---- The Chora ---- */
+const pix = (rows, pal) => {
+  let r = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`; }));
+  return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+};
+const COIN = pix(["..####..", ".#yyyy#.", "#ywyyyo#", "#wyyyyo#", "#yyyyoo#", "#yyyooo#", ".#oooo#.", "..####.."], { "#": "#7a4a08", y: "#f2c14e", w: "#fff6c8", o: "#c98a1c" });
+const GRAPE = pix(["....gg..", "...g....", ".pp.pp..", "plpppppp", ".pplppp.", "..ppppp.", "...pdp..", "....p..."], { g: "#4f9a3a", p: "#7a3aa0", l: "#c79ae8", d: "#3e1458" });
+const SKULL = pix([
+  "ww..............................ww",
+  ".ww............................ww.",
+  "..www........................www..",
+  "...wwww....................wwww...",
+  ".....wwwww......bbbb......wwwww...",
+  ".......wwwwwwwwbbbbbbwwwwwwww.....",
+  ".........wwwwwbbbbbbbbwwwww.......",
+  "..............bkkbbkkb............",
+  "..............bkkbbkkb............",
+  "..............bbbbbbbb............",
+  "...............bbbbbb.............",
+  "...............bbkkbb.............",
+  "................bbbb..............",
+  "................bkkb..............",
+].map(r => r.padEnd(34, ".")), { w: "#e9e2cf", b: "#d6cfbc", k: "#1b2338" });
+const COLUMN = pix([
+  "############", ".##########.", "..wwwwwwww..", "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..",
+  "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..",
+  "..wgwgwgwg..", "..wgwgwgwg..", "..wgwgwgwg..", "..wwwwwwww..", ".##########.", "############",
+].map(r => r.replace(/#/g, "c")), { c: "#cfd9e4", w: "#eef3f8", g: "#8fa3b8" }).replace("<svg ", '<svg preserveAspectRatio="none" ');
+
+let choraPoll = null, ch2Started = false, choraClicks = 0, choraTotal = 0, moonNow = null;
+function choraGate() { if (!ch2Started && choraTotal >= PEOPLE_NEEDED && choraClicks >= CHORA_CLICKS) chapter2(); }
+async function enterChora(side) {
+  Moon.get().then(m => { moonNow = m; });                     // the moon as it is right now, for this visit
+  addEventListener("pointerdown", () => { if (!ch2Started) { choraClicks++; choraGate(); } });
+  $("pan").classList.add("chora");
+  $("chorabg").style.backgroundImage = `url(${marbleTexture()})`;
+  $("chorabg").classList.add("show"); $("chora").classList.add("show");
+  $("choraskull").innerHTML = SKULL;
+  $("colL").innerHTML = $("colR").innerHTML = COLUMN;
+  const refresh = async () => {
+    const s = await Votes.stats(); renderChora(s, side);
+    choraTotal = s.total; choraGate();
+  };
+  await refresh();
+  choraPoll = setInterval(refresh, 10000);
+}
+function renderChora(s, side) {
+  const mine = side === "L" ? s.L : s.R, pct = s.total ? Math.round(100 * mine / s.total) : 100;
+  $("chorapct").textContent = `You were among the "${pct}%"`;
+  const row = (n, svg) => svg.repeat(Math.min(n, 24)) + (n > 24 ? `<span>+${n - 24}</span>` : "");
+  $("coinsL").innerHTML = row(s.L, COIN); $("grapesR").innerHTML = row(s.R, GRAPE);
+  $("countL").textContent = s.L; $("countR").textContent = s.R;
+  $("choracount").textContent = `${s.total} people have come.`;
+  $("choramore").textContent = `${Math.max(0, PEOPLE_NEEDED - s.total)} more must to proceed.`;
+}
+function marbleTexture() {
+  const c = document.createElement("canvas"); c.width = 96; c.height = 72;
+  const g = c.getContext("2d"), cols = ["#0b1322", "#0e182b", "#121e34", "#16243d", "#1b2b47"];
+  for (let y = 0; y < 72; y++) for (let x = 0; x < 96; x++) {
+    const n = fbm(x * .08, y * .08), vein = Math.abs(Math.sin((x * .5 + y * .9) * .18 + n * 7));
+    g.fillStyle = vein < .05 ? "#5e7394" : vein < .1 ? "#2c3d5c" : cols[Math.min(4, n * 5 | 0)];
+    g.fillRect(x, y, 1, 1);
+  }
+  return c.toDataURL();
+}
+
+/* ---- Chapter 2 ---- */
+/* ---- Crossroads: the majority decides Chapter 2; a level vote summons the Justice Table ---- */
+async function chapter2() {
+  if (ch2Started) return; ch2Started = true;
+  clearInterval(choraPoll);
+  const s = await Votes.stats();
+  const side = s.R > s.L ? "R" : s.L > s.R ? "L" : await justice();     // tie: this player breaks it
+  $("chora").classList.add("out"); $("chorabg").classList.add("out");             // 4 s fade-out, fixed
+  $("pan").style.transition = "opacity 4s steps(12)"; $("pan").classList.remove("on");
+  $("snow2").style.transition = "opacity 4s steps(12)"; $("snow2").classList.remove("on");
+  radioVolume(0, 4);
+  await wait(4000);
+  pan.on = false; snow2On = false; radio.on = false; for (const k of LAYERS) radio[k].pause();
+  await waitScaled(2.5, BREATH_SPEEDUP);
+  $("ch2").classList.add("show", side === "R" ? "sun" : "moon");
+  if (side === "R") sunScene(); else moonScene();
+  radioResume((side === "R" ? SUN_TRACK : MOON_TRACK) - 1);
+  underConstruction();
+}
+
+// the Justice Table: marble table, golden balance whose beam settles level; the player must choose
+function justice() {
+  return new Promise(resolve => {
+    $("chora").classList.add("tie");
+    const c = $("justice"), g = c.getContext("2d"), t0 = performance.now();
+    c.classList.add("show");
+    sfxThunder(.35);
+    let live = true;
+    (function draw(now) {
+      if (!live) return;
+      const t = (now - t0) / 1000, a = .22 * Math.exp(-t * .45) * Math.sin(t * 2.2);   // swings, then hangs level
+      g.clearRect(0, 0, 96, 72);
+      g.fillStyle = "#dfe6ee"; g.fillRect(10, 52, 76, 4); g.fillStyle = "#97a6b8"; g.fillRect(10, 56, 76, 1);       // table top
+      for (const x of [18, 72]) {                                                                                     // Doric legs
+        g.fillStyle = "#cfd8e2"; g.fillRect(x, 57, 7, 13); g.fillStyle = "#8fa0b4"; g.fillRect(x + 2, 58, 1, 11); g.fillRect(x + 4, 58, 1, 11);
+      }
+      g.fillStyle = "#e9eef3"; g.fillRect(8, 70, 80, 2);
+      g.fillStyle = "#8a6a16"; g.fillRect(41, 49, 14, 3); g.fillStyle = "#c9a227"; g.fillRect(46, 14, 4, 36);        // pillar
+      g.fillStyle = "#f2d36b"; g.fillRect(46, 14, 1, 36);
+      const ends = [-1, 1].map(s => [48 + s * 26 * Math.cos(a), 16 + s * 26 * Math.sin(a)]);
+      g.strokeStyle = "#c9a227"; g.lineWidth = 2; g.beginPath(); g.moveTo(...ends[0]); g.lineTo(...ends[1]); g.stroke();
+      g.fillStyle = "#f2d36b"; g.fillRect(46, 13, 4, 4);
+      for (const [x, y] of ends) {
+        g.strokeStyle = "#b9a46a"; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - 7, y + 17); g.moveTo(x, y); g.lineTo(x + 7, y + 17); g.stroke();     // chains
+        g.fillStyle = "#c9a227"; g.beginPath(); g.ellipse(x, y + 18, 8, 2.5, 0, 0, Math.PI); g.fill();                  // pan
+        g.fillStyle = "#f2d36b"; g.fillRect(x - 7, y + 17, 14, 1);
+      }
+      requestAnimationFrame(draw);
+    })(t0);
+    const pick = $("antlerpick"); pick.classList.add("show", "justice");
+    const done = side => {
+      live = false; sfxBell();
+      c.classList.remove("show"); pick.classList.remove("show", "justice"); $("chora").classList.remove("tie");
+      $("pickL").onclick = $("pickR").onclick = null;
+      setTimeout(() => resolve(side), 600);
+    };
+    $("pickL").onclick = () => done("L");
+    $("pickR").onclick = () => done("R");
+  });
+}
+
+// dithered sky bands
+function skyBands(g, cols, y0, y1) {
+  for (let y = y0; y < y1; y++) for (let x = 0; x < 256; x++) {
+    const v = (y - y0) / (y1 - y0) * (cols.length - 1) + (BAYER4[(y & 3) * 4 + (x & 3)] - .5);
+    g.fillStyle = cols[Math.max(0, Math.min(cols.length - 1, Math.round(v)))]; g.fillRect(x, y, 1, 1);
+  }
+}
+function pineRow(g, col, base, seed) {
+  const R = rng(seed); g.fillStyle = col;
+  for (let x = -6; x < 262; x += 7 + R() * 6) {
+    const h = 18 + R() * 26; g.beginPath(); g.moveTo(x - 7, base); g.lineTo(x, base - h); g.lineTo(x + 7, base); g.fill();
+  }
+  g.fillRect(0, base, 256, 192 - base);
+}
+
+// Sun Scene: Apollo's side
+function sunScene() {
+  const c = $("scene2"), g = c.getContext("2d");
+  const sky = document.createElement("canvas"); sky.width = 256; sky.height = 192;
+  const sg = sky.getContext("2d");
+  skyBands(sg, ["#4e0c07", "#7a1610", "#a8241a", "#d9461b", "#f07c1a", "#f6ac22", "#ffd84a"], 0, 150);
+  const t0 = performance.now();
+  (function draw(now) {
+    const t = (now - t0) / 1000;
+    g.drawImage(sky, 0, 0);
+    const cx = 128, cy = 112;
+    for (let k = 0; k < 16; k++) {                                                    // turning rays
+      const a = t * .12 + k * Math.PI / 8, len = (k % 2 ? 58 : 78) + 6 * Math.sin(t * 2 + k);
+      g.strokeStyle = k % 2 ? "rgba(246,172,34,.75)" : "rgba(255,216,74,.85)"; g.lineWidth = k % 2 ? 2 : 3;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * 34, cy + Math.sin(a) * 34); g.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len); g.stroke();
+    }
+    for (let y = -30; y <= 30; y++) for (let x = -30; x <= 30; x++) {             // the sun, in hard rings
+      const d = Math.hypot(x, y); if (d > 30) continue;
+      g.fillStyle = d < 18 ? "#fff3b8" : d < 25 ? "#ffd84a" : "#f6ac22"; g.fillRect(cx + x, cy + y, 1, 1);
+    }
+    pineRow(g, "#3a0a06", 160, 31); pineRow(g, "#1e0503", 176, 37);
+    requestAnimationFrame(draw);
+  })(t0);
+}
+
+// Moon Scene: Dionysus's side; the moon shows tonight's real phase
+function moonPhase(date = new Date()) {
+  const synodic = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14);               // a known new moon
+  const p = (((date - ref) / 864e5) % synodic + synodic) % synodic / synodic;   // 0 new .. .5 full .. 1 new
+  const names = [[.03, "NEW MOON"], [.22, "WAXING CRESCENT"], [.28, "FIRST QUARTER"], [.47, "WAXING GIBBOUS"], [.53, "FULL MOON"],
+                 [.72, "WANING GIBBOUS"], [.78, "LAST QUARTER"], [.97, "WANING CRESCENT"], [1.01, "NEW MOON"]];
+  return { p, lit: (1 - Math.cos(2 * Math.PI * p)) / 2, name: names.find(([lim]) => p < lim)[1] };
+}
+const Moon = {
+  async get() {
+    if (VOTES_API) {
+      try {
+        const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+        const r = await fetch(VOTES_API + "/moon", { signal: ctl.signal });
+        if (r.ok) { const m = await r.json(); if (typeof m.p === "number") return m; }
+      } catch (e) {}
+    }
+    return moonPhase();
+  },
+};
+function moonScene() {
+  const c = $("scene2"), g = c.getContext("2d"), m = moonNow || moonPhase(), k = Math.cos(2 * Math.PI * m.p);
+  $("phase").textContent = `${m.name} · ${Math.round(m.lit * 100)}% LIT`;
+  const sky = document.createElement("canvas"); sky.width = 256; sky.height = 192;
+  const sg = sky.getContext("2d");
+  skyBands(sg, ["#03040b", "#070a18", "#0c1226", "#141a36", "#1f1a42", "#2a1f4a"], 0, 160);
+  const R = rng(41), stars = Array.from({ length: 70 }, () => [R() * 256 | 0, R() * 140 | 0, R() * 6.3]);
+  const cx = 128, cy = 84, r = 34, moon = document.createElement("canvas"); moon.width = moon.height = 2 * r + 1;
+  const mg = moon.getContext("2d");
+  for (let y = -r; y <= r; y++) {
+    const w = Math.sqrt(r * r - y * y);
+    for (let x = -r; x <= r; x++) {
+      if (x * x + y * y > r * r) continue;
+      const lit = m.p < .5 ? x > k * w : x < -k * w;                               // terminator for the northern sky
+      const n = fbm((x + 40) * .18, (y + 40) * .18), crater = n < .38;
+      mg.fillStyle = lit ? (crater ? "#a9b0bd" : n > .62 ? "#f4f6fa" : "#d7dce5") : (crater ? "#0b0f20" : "#131a30");   // faint earthshine
+      mg.fillRect(x + r, y + r, 1, 1);
+    }
+  }
+  const t0 = performance.now();
+  (function draw(now) {
+    const t = (now - t0) / 1000;
+    g.drawImage(sky, 0, 0);
+    for (const [x, y, ph] of stars) { g.fillStyle = `rgba(220,228,255,${.35 + .65 * Math.abs(Math.sin(t * .8 + ph))})`; g.fillRect(x, y, 1, 1); }
+    const glow = g.createRadialGradient(cx, cy, r, cx, cy, r + 26);
+    glow.addColorStop(0, `rgba(170,180,230,${.18 * m.lit + .03})`); glow.addColorStop(1, "rgba(170,180,230,0)");
+    g.fillStyle = glow; g.fillRect(cx - r - 30, cy - r - 30, 2 * r + 60, 2 * r + 60);
+    g.drawImage(moon, cx - r, cy - r);
+    pineRow(g, "#0a0718", 160, 31); pineRow(g, "#03030a", 176, 37);
+    requestAnimationFrame(draw);
+  })(t0);
+}
+
+function underConstruction() {
+  const c = $("uc"), g = c.getContext("2d"); let f = 0;
+  setInterval(() => {
+    f++; g.clearRect(0, 0, 64, 40);
+    for (let x = 0; x < 64; x += 8) { g.fillStyle = "#f2c14e"; g.fillRect(x, 24, 4, 5); g.fillStyle = "#151515"; g.fillRect(x + 4, 24, 4, 5); }  // barrier
+    g.fillStyle = "#d8d8d8"; g.fillRect(4, 29, 2, 10); g.fillRect(58, 29, 2, 10);
+    g.fillStyle = f % 4 < 2 ? "#ff8a1c" : "#5a2a08"; g.fillRect(3, 20, 4, 3); g.fillRect(57, 20, 4, 3);              // blinking lamps
+    const b = f % 6 < 3 ? 0 : 1, arm = f % 8 < 4 ? 0 : 3;                                                          // a small digger at work
+    g.fillStyle = "#e7b416"; g.fillRect(24, 11 + b, 14, 7); g.fillRect(32, 6 + b, 6, 6);
+    g.fillStyle = "#9fd4ff"; g.fillRect(33, 7 + b, 4, 3);
+    g.fillStyle = "#333"; g.fillRect(24, 18, 16, 3); g.fillStyle = "#777"; g.fillRect(25, 19, 14, 1);
+    g.strokeStyle = "#e7b416"; g.lineWidth = 2; g.beginPath(); g.moveTo(26, 12 + b); g.lineTo(18, 6 + arm); g.lineTo(13, 15); g.stroke();
+    g.fillStyle = "#8a6a3a"; g.fillRect(8 + (f % 3), 21, 3, 2);                                                    // dirt
+  }, 160);
+}
+
+async function resumeAtChora(side) {
+  memory.asked = true;
+  player.name = recall("threshold.player") || "";
+  progress.side = side;
+  $("bagicon").innerHTML = bagSVG(); $("hud").classList.add("on");
+  inventory.push("antler");
+  $("gearicon").innerHTML = gearSVG(); $("setwrap").classList.add("on");
+  startSnow2();
+  radioResume(AFTER_CRASH_TRACK - 1);
+  panShow(); pan.from = pan.to = "split"; pan.p = 1; pan.pulse = true;
+  pan.tgtL = side === "L" ? 1 : .15; pan.tgtR = side === "R" ? 1 : .15;
+  await enterChora(side);
+}
+
+/* ---- FORGET ME: removes this player's data here and on the vote server, back to the first door ---- */
+function phialSVG() {
+  const glass = ["...cc....", "...cc....", "...gg....", "...gg....", "..gggg...", ".grrrrg..", "grrrrrrg.", "grrrrrrg.", "grrrrrrg.", "grrrrrrg.", "grrrrrrg.", ".grrrrg..", "..gggg..."];
+  const pal = { c: "#8a5a2b", g: "#cfe3ef", r: "#b8202a" };
+  let r = "";
+  glass.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`; }));
+  const wind = [[2, 7], [3, 6], [4, 6], [5, 7], [5, 8], [4, 9], [3, 9], [2, 10], [3, 11], [4, 11], [6, 10]]   // a windy curl
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#ffd9d9"/>`).join("");
+  return `<svg viewBox="0 0 9 13" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}<g class="swirl">${wind}</g><rect x="1" y="6" width="1" height="2" fill="#ff8f8f"/></svg>`;
+}
+async function forgetMe() {
+  sfxClick(220);
+  if (VOTES_API) { try { await fetch(VOTES_API + "/forget", { method: "POST" }); } catch (e) {} }
+  try {
+    const kept = JSON.parse(localStorage.getItem("threshold.votes") || "[]").filter(v => v.name !== player.name);
+    localStorage.setItem("threshold.votes", JSON.stringify(kept));
+    for (const k of Object.keys(localStorage)) if (k.startsWith("threshold.") && k !== "threshold.votes") localStorage.removeItem(k);
+    sessionStorage.setItem("threshold.atdoor", "1");
+  } catch (e) {}
+  const b = $("black"); b.style.transition = "opacity 1.2s steps(5)"; b.style.opacity = 1; b.style.zIndex = 20;
+  setTimeout(() => location.reload(), 1300);
+}
+$("forget").querySelector(".phial").innerHTML = phialSVG();
+$("forget").addEventListener("click", forgetMe);
 
 /* ---- settings (SET wheel) ---- */
 const settings = { music: 1, sfx: 1 };
-try { Object.assign(settings, JSON.parse(localStorage.getItem("threshold.settings") || "{}")); } catch (e) {}
-const saveSettings = () => { try { localStorage.setItem("threshold.settings", JSON.stringify(settings)); } catch (e) {} };
+if (memory.allowed) try { Object.assign(settings, JSON.parse(localStorage.getItem("threshold.settings") || "{}")); } catch (e) {}
+const saveSettings = () => remember("threshold.settings", JSON.stringify(settings));
 let fxBus = null;
 function fxOut() {                                   // all sound effects run through here (SFX volume)
   audio();
@@ -1220,7 +2341,7 @@ $("setmenu").addEventListener("click", e => {
 
 /* ---- after the Small Victory: SET wheel, music returns on Track 3 ---- */
 function radioResume(i) {
-  radio.dead = false; radio.on = true; radio.advancedFrom = -1;
+  radio.dead = false; radio.on = true;
   $("lcd").classList.remove("dead");
   if (radio.master) { const t = ac.currentTime; radio.master.gain.cancelScheduledValues(t); radio.master.gain.setValueAtTime(0, t); }
   else for (const k of LAYERS) radio[k].volume = 0;
@@ -1234,6 +2355,184 @@ async function afterVictory() {
   radioResume(AFTER_CRASH_TRACK - 1);
 }
 
+
+/* ---- after the crash: snow keeps falling, an animal breathes in the dark, then speaks ---- */
+// Pan's monologue (verbatim). Each entry is one box; the continue triangle sits between them.
+const PAN_LINES = {
+  before:  'Before "They" Came.',
+  optionA: 'They who?',
+  optionB: ' ',
+  they:    'They came with unmoving arms of light. They said "we must be fed", they planted mirrors and grew doubled realities...',
+  took:    'They took something from me.',
+  flute:   'My flute.',
+  divided: 'I was divided',
+  lower:   'My lower from my higher, my left horn from right;\nI, The Great God Pan, Have died into two melodious children;',
+  first:   'First, the purple, the grapelover, the opiate, the sedate-drunkard and singer of true bloodsong, Chosen of Jove, Libator of Women, Fennel-Stalk Grasping Dyionyssus...',
+  second:  'Second, the radiant, the warm, the gentle-handed sun-breathed Apollo, who brings order and light to the world...',
+};
+const CHOICE_TIMEOUT = 15, ANTLER_TIMEOUT = 15;   // seconds before a choice fades / is made for the player
+// Shared vote counter: the Worker's address (see worker/README). Empty = votes stay in this browser.
+const VOTES_API = "";
+const PEOPLE_NEEDED = 6;
+const CHORA_CLICKS = 4;                           // silent: clicks anywhere needed before The Chora lets go
+const PREVIEW_SEED = { L: 3, R: 2 };              // preview only: pretend 5 people came before you
+// "&" starts a new page: the continue triangle appears, and a click moves to the next page
+const ENCOUNTER_LINE = "... I was once ruler of these woods.";
+const BREATH_DELAY = 7;        // seconds after impact; cursor movement speeds time up...
+const BREATH_SPEEDUP = 1.75;   // ...so constant movement brings it down to 4 s
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+function rng(seed) {                                   // small seeded random, so textures are stable
+  return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+// a timer whose clock runs faster while the cursor is moving
+function waitScaled(sec, speedUp) {
+  return new Promise(res => {
+    let acc = 0, prev = performance.now();
+    (function f(now) {
+      acc += (now - prev) / 1000 * (performance.now() - lastMove < 150 ? speedUp : 1); prev = now;
+      if (acc >= sec) res(); else requestAnimationFrame(f);
+    })(prev);
+  });
+}
+
+// 2D pixel snow over the black, at the DS's 256x192
+let snow2On = true;
+function startSnow2() {
+  const c = $("snow2"), g = c.getContext("2d"), fl = [];
+  for (let i = 0; i < 140; i++) fl.push({ x: Math.random() * 256, y: Math.random() * 192, v: 6 + Math.random() * 12, p: Math.random() * 6.3, s: Math.random() < .15 ? 2 : 1 });
+  c.classList.add("on");
+  let prev = performance.now();
+  (function f(now) {
+    if (!snow2On) { g.clearRect(0, 0, 256, 192); return; }
+    const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+    g.clearRect(0, 0, 256, 192);
+    for (const k of fl) {
+      k.y += k.v * dt; k.p += dt * 1.3;
+      if (k.y > 193) { k.y = -2; k.x = Math.random() * 256; }
+      g.fillStyle = k.s > 1 ? "#e6e8ee" : "#a9adb8";
+      g.fillRect(Math.round(k.x + Math.sin(k.p) * 2), Math.round(k.y), k.s, k.s);
+    }
+    requestAnimationFrame(f);
+  })(prev);
+}
+
+// five dithered frames of breath vapour in beige and grey
+const BREATH_W = 64, BREATH_H = 40, BREATH_MS = [260, 260, 340, 420, 620];
+const BREATH_PAL = [[0x85, 0x83, 0x7e], [0xb2, 0xaf, 0xa8], [0xc9, 0xb8, 0x96], [0xe4, 0xd6, 0xb8]];
+function breathFrames() {
+  const R = rng(11), noise = Array.from({ length: BREATH_W * BREATH_H }, () => R());
+  return [0, 1, 2, 3, 4].map(k => {
+    const p = (k + 1) / 5, img = new ImageData(BREATH_W, BREATH_H);
+    const cx = 20 + 20 * p, cy = 25 - 7 * p, r = 4 + 12 * p, a = 1.15 - .8 * p;
+    const puffs = [[cx, cy, r], [cx + r * .7, cy - r * .35, r * .62], [cx - r * .55, cy + r * .2, r * .55], [cx + r * .2, cy + r * .45, r * .45]];
+    for (let y = 0; y < BREATH_H; y++) for (let x = 0; x < BREATH_W; x++) {
+      let d = 0;
+      for (const [px, py, pr] of puffs) { const q = 1 - Math.hypot(x - px, (y - py) * 1.25) / pr; if (q > 0) d += q ** 1.4; }
+      d = d * a * (.75 + .5 * noise[y * BREATH_W + x]) + (BAYER4[(y & 3) * 4 + (x & 3)] - .5) * .14;
+      const band = d > .62 ? 3 : d > .42 ? 2 : d > .26 ? 1 : d > .13 ? 0 : -1;
+      if (band < 0) continue;
+      const i = (y * BREATH_W + x) * 4, col = BREATH_PAL[band];
+      img.data[i] = col[0]; img.data[i + 1] = col[1]; img.data[i + 2] = col[2]; img.data[i + 3] = 255;
+    }
+    return img;
+  });
+}
+let breathOn = false;
+function startBreath() {
+  const c = $("breath"), g = c.getContext("2d"), frames = breathFrames();
+  breathOn = true; c.classList.add("on");
+  let k = 0;
+  (function step() {
+    if (!breathOn) return;
+    if (k === 0) sfxBreath();
+    g.putImageData(frames[k], 0, 0);
+    panHeave(k);
+    setTimeout(step, BREATH_MS[k]);
+    k = (k + 1) % 5;
+  })();
+}
+function stopBreath() { $("breath").classList.remove("on"); setTimeout(() => { breathOn = false; }, 900); }
+
+function sfxBreath() {                                // a slow exhale in cold air
+  audio(); const t = ac.currentTime;
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(1.6);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = .9;
+  bp.frequency.setValueAtTime(1100, t); bp.frequency.exponentialRampToValueAtTime(420, t + 1.3);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.45, t + .16); g.gain.exponentialRampToValueAtTime(.001, t + 1.4);
+  n.connect(bp).connect(g).connect(fxOut()); n.start(t); n.stop(t + 1.5);
+}
+
+// original "auh" voice blip: low buzz through two vowel formants gliding a -> u
+function sfxAuh(i) {
+  audio(); const t = ac.currentTime;
+  const f0 = 112 * Math.pow(2, ((i * 7) % 5 - 2) / 30);
+  const o = ac.createOscillator(); o.type = "sawtooth";
+  o.frequency.setValueAtTime(f0 * 1.06, t); o.frequency.linearRampToValueAtTime(f0 * .93, t + .07);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.8, t + .007); g.gain.exponentialRampToValueAtTime(.001, t + .075);
+  for (const [a, b, q] of [[760, 380, 6], [1180, 820, 8]]) {
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(a, t); f.frequency.linearRampToValueAtTime(b, t + .07);
+    o.connect(f).connect(g);
+  }
+  g.connect(fxOut()); o.start(t); o.stop(t + .09);
+}
+
+// stone texture for the textbox, generated once
+function stoneTexture() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 32;
+  const g = c.getContext("2d"), R = rng(5), cols = ["#2c2b29", "#353431", "#3d3b38", "#46433f", "#4f4c47"];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
+    const v = Math.min(4, Math.floor((R() + R() + Math.sin(x * .35 + y * .2) * .3 + 1) * 1.4));
+    g.fillStyle = cols[Math.max(0, v)]; g.fillRect(x, y, 1, 1);
+  }
+  g.fillStyle = "#1e1d1b";                                     // a few cracks
+  for (const [x, y, len, dx, dy] of [[6, 4, 9, 1, .5], [40, 20, 11, 1, -.4], [28, 9, 6, .6, 1]])
+    for (let s = 0; s < len; s++) g.fillRect(Math.round(x + s * dx), Math.round(y + s * dy + (s % 3 === 0 ? 1 : 0)), 1, 1);
+  return c.toDataURL();
+}
+
+// typewriter dialogue; resolves when the player clicks past the continue triangle
+function dialogue(text, last = true) {
+  return new Promise(resolve => {
+    const box = $("dialog"), out = $("dtext"), next = $("dnext");
+    box.style.backgroundImage = `url(${stoneTexture()})`;
+    out.textContent = ""; next.classList.remove("on"); box.classList.add("show");
+    let i = 0, typing = true, timer = null;
+    const finish = () => { typing = false; clearTimeout(timer); out.textContent = text; next.classList.add("on"); };
+    const type = () => {
+      i++; out.textContent = text.slice(0, i);
+      const ch = text[i - 1];
+      if (/[A-Za-z0-9]/.test(ch)) sfxAuh(i);
+      if (i >= text.length) return finish();
+      timer = setTimeout(type, ch === "." ? 280 : ch === "," ? 200 : ch === " " ? 45 : 62);
+    };
+    const advance = e => {
+      if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
+      if (e.type === "keydown") e.preventDefault();
+      if (typing) return finish();                               // first press completes the line
+      box.removeEventListener("click", advance); removeEventListener("keydown", advance);
+      sfxClick(520); if (last) box.classList.remove("show"); resolve();
+    };
+    setTimeout(() => { box.addEventListener("click", advance); addEventListener("keydown", advance); type(); }, 450);
+  });
+}
+
+async function encounter() {
+  await waitScaled(BREATH_DELAY, BREATH_SPEEDUP);
+  startBreath(); panShow();                      // the stag's silhouette heaves with the breath
+  await wait(2400);
+  const pages = ENCOUNTER_LINE.split("&").map(t => t.trim()).filter(Boolean);
+  for (let p = 0; p < pages.length; p++) await dialogue(pages[p], false);
+  progress.side = await panSequence();
+  progress.vote = Votes.cast(progress.side);     // recorded as soon as the choice is made
+  remember("threshold.side", progress.side); remember("threshold.stage", "chora");
+  stopBreath();
+}
+let encounterDone = Promise.resolve();
 
 /* ---- main loop ---- */
 function loop(ts) {
