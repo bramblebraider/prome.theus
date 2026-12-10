@@ -236,6 +236,33 @@
   .meter { display: flex; gap: .35cqw; }
   .meter i { width: 1.6cqw; height: 2.6cqw; cursor: pointer; background: #3a3a3e; box-shadow: inset -.25cqw -.25cqw 0 #222; }
   .meter i.lit { background: #d6d8dc; box-shadow: inset -.25cqw -.25cqw 0 #8a8a90; }
+  #chatwrap { position: absolute; left: 3.4cqw; top: 14.5cqw; width: 7cqw; display: none; }
+  #chatwrap.on { display: block; animation: flickin 1s steps(1) both; }
+  #chat { width: 100%; padding: 0; pointer-events: auto; background: none; border: none; cursor: pointer; color: #e8e8ec; font-family: inherit;
+    font-size: 1.3cqw; filter: grayscale(1); opacity: .45; transform-origin: top left;
+    transition: transform .24s steps(3), opacity .24s steps(3), filter .24s steps(3); }
+  #chat:hover, #chat:focus-visible { transform: scale(1.4); opacity: 1; filter: none; outline: none; }
+  #chat svg { width: 100%; display: block; margin-bottom: .4cqw; }
+  #chatboard { position: absolute; inset: 3cqw; z-index: 10; display: none; flex-direction: column; align-items: center; gap: 1.2cqw; }
+  #chatboard.open { display: flex; animation: flickin .6s steps(1) both; }
+  .cbframe { width: 86cqw; padding: 1.4cqw; background: #7a4c22;
+    box-shadow: inset .5cqw .5cqw 0 #a06a35, inset -.5cqw -.5cqw 0 #4a2c12, .8cqw .8cqw 0 rgba(0,0,0,.6); }
+  #chalk { display: block; width: 100%; height: auto; aspect-ratio: 960 / 560; cursor: crosshair; touch-action: none;
+    background: radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.05), transparent 40%),
+                radial-gradient(ellipse at 75% 65%, rgba(255,255,255,.04), transparent 35%), #1f4a32; }
+  #chattools { display: flex; align-items: center; gap: 1cqw; padding: .8cqw 1.6cqw; background: #6e4220;
+    box-shadow: inset .4cqw .4cqw 0 #8f5a2c, inset -.4cqw -.4cqw 0 #3f2410; }
+  #chattools button { display: flex; align-items: center; justify-content: center; min-width: 4.2cqw; min-height: 3.2cqw; padding: .4cqw;
+    background: none; border: none; cursor: pointer; outline: .25cqw solid transparent; }
+  #chattools button.sel, #chattools button:focus-visible { outline-color: #f6e27a; }
+  #chattools i { display: block; width: 3.4cqw; height: 1.1cqw; border-radius: .3cqw; box-shadow: inset -.3cqw -.3cqw 0 rgba(0,0,0,.25); }
+  #chattools .eraser b { display: block; width: 3.6cqw; height: 1.8cqw; background: linear-gradient(#c9b48a 0 45%, #3b3b42 45%); box-shadow: .2cqw .2cqw 0 rgba(0,0,0,.4); }
+  #chattools .gap { width: 2cqw; }
+  #chattools u { display: block; border-radius: 50%; background: #f3f1ea; }
+  #chatclose { position: absolute; top: -1.2cqw; right: 2.6cqw; width: 4.4cqw; height: 4.4cqw; font-family: "Press Start 2P", monospace;
+    font-size: 1.8cqw; color: #fff; background: #d62828; border: none; cursor: pointer;
+    box-shadow: inset -.4cqw -.4cqw 0 #8e1414, inset .4cqw .4cqw 0 #ff6a6a, .4cqw .4cqw 0 rgba(0,0,0,.6); }
+  #chatclose:hover, #chatclose:focus-visible { background: #ff3b3b; outline: none; }
   #invname { margin-top: 1.5cqw; min-height: 1.6em; font-size: 1.2cqw; color: #a0a0a8; }
   #victory {
     position: absolute; left: 50%; top: 4cqw; transform: translate(-50%, -180%); pointer-events: none;
@@ -675,6 +702,7 @@ archive.org
       <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
       <button id="inv" aria-label="Inventory"><span id="bagicon"></span>INV.</button>
       <div id="setwrap"><button id="set" aria-label="Settings"><span id="gearicon"></span>SET</button></div>
+      <div id="chatwrap"><button id="chat" aria-label="Chat board"><span id="chaticon"></span>CHAT</button></div>
       <div id="setmenu" role="dialog" aria-label="Settings">
         <h2>SETTINGS <button id="setclose" aria-label="Close settings">X</button></h2>
         <div class="setrow"><span>MUSIC</span><button data-v="music" data-d="-1" aria-label="Music quieter">-</button><div class="meter" id="m-music"></div><button data-v="music" data-d="1" aria-label="Music louder">+</button></div>
@@ -694,6 +722,22 @@ archive.org
       </div>
     </div>
     <div id="dialog" role="dialog" aria-live="polite"><div id="dtext"></div><div id="dnext" aria-hidden="true"></div></div>
+    <div id="chatboard" role="dialog" aria-label="Chat board">
+      <div class="cbframe"><canvas id="chalk" width="960" height="560"></canvas></div>
+      <div id="chattools">
+        <button data-c="0" class="sel" aria-label="White chalk"><i style="background:#f3f1ea"></i></button>
+        <button data-c="1" aria-label="Yellow chalk"><i style="background:#f6e27a"></i></button>
+        <button data-c="2" aria-label="Pink chalk"><i style="background:#f2a3b8"></i></button>
+        <button data-c="3" aria-label="Blue chalk"><i style="background:#9fd0f0"></i></button>
+        <button data-c="4" aria-label="Green chalk"><i style="background:#b5e39a"></i></button>
+        <button data-erase class="eraser" aria-label="Eraser"><b></b></button>
+        <span class="gap"></span>
+        <button data-w="3" class="size" aria-label="Thin"><u style="width:.5cqw;height:.5cqw"></u></button>
+        <button data-w="6" class="size sel" aria-label="Medium"><u style="width:1cqw;height:1cqw"></u></button>
+        <button data-w="12" class="size" aria-label="Thick"><u style="width:1.7cqw;height:1.7cqw"></u></button>
+      </div>
+      <button id="chatclose" aria-label="Close chat board">X</button>
+    </div>
     <div id="choices"></div>
     <div id="antlerpick"><button id="pickL">Left Antler</button><button id="pickR">Right Antler</button></div>
     <div id="bolt"></div>
@@ -1165,9 +1209,10 @@ function updateCrawl(dt) {
 /* ---- the story read aloud: an original reedy, croaking computer voice, crushed to a very low bitrate ----
    Each sentence starts when it scrolls past the reading line; faster scrolling speeds the voice up. */
 const reader = { ready: false, items: [], crossed: -1, next: 0, playing: false, src: null, rate: 1, cache: new Map(), off: false };
-function loadReader() {
-  const s = document.createElement("script"); s.src = "tts/mespeak.js"; s.async = true;
+function loadReader(paths = ["tts/mespeak.js", "TTS/mespeak.js", "TTS/Mespeak.js", "tts/Mespeak.js"]) {   // either spelling
+  const s = document.createElement("script"); s.src = paths[0]; s.async = true;
   s.onload = () => { reader.ready = !!window.meSpeak; measureReader(); };
+  s.onerror = () => { s.remove(); if (paths.length > 1) loadReader(paths.slice(1)); };
   document.head.appendChild(s);
 }
 function measureReader() {
@@ -2237,6 +2282,7 @@ async function chapter2() {
   if (side === "R") sunScene(); else moonScene();
   radioResume((side === "R" ? SUN_TRACK : MOON_TRACK) - 1);
   underConstruction();
+  setTimeout(announceFeature, 4500);
 }
 
 // the Justice Table: marble table, golden balance whose beam settles level; the player must choose
@@ -2397,6 +2443,7 @@ async function resumeAtChora(side) {
   $("bagicon").innerHTML = bagSVG(); $("hud").classList.add("on");
   inventory.push("antler");
   $("gearicon").innerHTML = gearSVG(); $("setwrap").classList.add("on");
+  if (recall("threshold.chat")) { $("chaticon").innerHTML = chalkboardSVG(); $("chatwrap").classList.add("on"); }
   startSnow2();
   radioResume(AFTER_CRASH_TRACK - 1);
   panShow(); pan.from = pan.to = "split"; pan.p = 1; pan.pulse = true;
@@ -2428,6 +2475,159 @@ async function forgetMe() {
 }
 $("forget").querySelector(".phial").innerHTML = phialSVG();
 $("forget").addEventListener("click", forgetMe);
+
+/* ---- CHAT: a communal chalkboard, unlocked after Chapter 2 ---- */
+const CHALK = ["#f3f1ea", "#f6e27a", "#f2a3b8", "#9fd0f0", "#b5e39a"];   // white, yellow, pink, blue, green
+const board = { open: false, ctx: null, tool: { c: 0, w: 6, e: 0 }, drawing: false, last: null, pending: [], cur: null,
+                lastId: 0, poll: null, flush: null, seen: new Set() };
+
+function chalkboardSVG() {
+  const rows = [
+    "wwwwwwwwwwwwwwww",
+    "wggggggggggggggw",
+    "wgcgggggggggcggw",
+    "wggcggcccgggcggw",
+    "wgggccgggcgcgggw",
+    "wggggggggggcgggw",
+    "wggcccggggcggggw",
+    "wgggggcgcgggg.gw",
+    "wggggggggggggggw",
+    "wwwwwwwwwwwwwwww",
+    ".tttttttttttttt.",
+    "..l..........l..",
+    "..l..........l..",
+  ];
+  return pix(rows, { w: "#8a5a2b", g: "#1f4a32", c: "#f3f1ea", t: "#6e4220", l: "#6e4220", ".": null });
+}
+
+function announceFeature() {
+  const v = $("victory");
+  v.querySelector(".hd").textContent = "* NEW FEATURE UNLOCKED *";
+  v.children[1].textContent = "CHAT";
+  $("victoryicon").innerHTML = chalkboardSVG();
+  v.querySelector(".it").lastChild.textContent = " CHALK BOARD";
+  fanfare();
+  v.classList.add("show");
+  setTimeout(() => {
+    v.classList.remove("show");
+    $("chaticon").innerHTML = chalkboardSVG();
+    $("chatwrap").classList.add("on");
+    remember("threshold.chat", "1");
+  }, 3200);
+}
+
+// normalized coordinates (0..10000) so every screen size shares one board
+const toBoard = e => { const r = $("chalk").getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1e4), Math.round((e.clientY - r.top) / r.height * 1e4)]; };
+function drawStroke(s) {
+  const g = board.ctx, W = g.canvas.width, H = g.canvas.height, p = s.p;
+  if (!p || p.length < 2) return;
+  g.save(); g.lineCap = g.lineJoin = "round";
+  const pts = []; for (let k = 0; k < p.length; k += 2) pts.push([p[k] / 1e4 * W, p[k + 1] / 1e4 * H]);
+  if (pts.length === 1) pts.push([pts[0][0] + .5, pts[0][1] + .5]);
+  if (s.e) {                                                             // felt eraser
+    g.globalCompositeOperation = "destination-out"; g.lineWidth = s.w * 3.2; g.strokeStyle = "#000";
+    g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) g.lineTo(...q); g.stroke();
+  } else {                                                               // chalk: a soft core and grainy edges
+    const col = CHALK[s.c] || CHALK[0];
+    g.strokeStyle = col; g.globalAlpha = .78; g.lineWidth = s.w;
+    g.beginPath(); g.moveTo(...pts[0]); for (const q of pts.slice(1)) g.lineTo(...q); g.stroke();
+    g.globalAlpha = .28; g.lineWidth = Math.max(1, s.w * .45);
+    for (const off of [[1.2, -.8], [-1, 1.1]]) {
+      g.beginPath(); g.moveTo(pts[0][0] + off[0], pts[0][1] + off[1]);
+      for (const q of pts.slice(1)) g.lineTo(q[0] + off[0], q[1] + off[1]); g.stroke();
+    }
+    g.globalCompositeOperation = "destination-out"; g.globalAlpha = .5; g.fillStyle = "#000";     // grain
+    for (let k = 1; k < pts.length; k++) {
+      const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+      for (let j = 0; j < n; j++) if (Math.random() < .35) {
+        const u = j / n; g.fillRect(x0 + (x1 - x0) * u + (Math.random() - .5) * s.w, y0 + (y1 - y0) * u + (Math.random() - .5) * s.w, 1, 1);
+      }
+    }
+  }
+  g.restore();
+}
+
+const Board = {
+  local() { try { return JSON.parse(localStorage.getItem("threshold.board") || "[]"); } catch (e) { return []; } },
+  async load(since) {
+    if (VOTES_API) {
+      try { const r = await fetch(`${VOTES_API}/board?since=${since}`); if (r.ok) return await r.json(); } catch (e) {}
+      return { rows: [] };
+    }
+    return { rows: since ? [] : this.local().map((s, k) => ({ id: k + 1, s: [s] })) };
+  },
+  async send(strokes) {
+    if (VOTES_API) {
+      try { const r = await fetch(VOTES_API + "/board", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ strokes }) });
+            if (r.ok) { const j = await r.json(); if (j.id) board.seen.add(j.id); } } catch (e) {}
+      return;
+    }
+    try { const all = this.local().concat(strokes).slice(-3000); localStorage.setItem("threshold.board", JSON.stringify(all)); } catch (e) {}
+  },
+};
+async function pullBoard() {
+  for (let guard = 0; guard < 20; guard++) {
+    const { rows } = await Board.load(board.lastId);
+    if (!rows || !rows.length) break;
+    for (const r of rows) {
+      board.lastId = Math.max(board.lastId, r.id);
+      if (!board.seen.has(r.id)) for (const s of r.s) drawStroke(s);          // our own strokes are already drawn
+    }
+    if (rows.length < 500) break;
+  }
+}
+function flushBoard() {
+  if (board.cur && board.cur.p.length >= 4) {                                 // send the stroke so far; keep drawing on
+    const p = board.cur.p; board.pending.push({ ...board.cur, p: p.slice() });
+    board.cur.p = p.slice(-2);
+  }
+  if (!board.pending.length) return;
+  const out = board.pending.splice(0); Board.send(out);
+}
+async function openBoard() {
+  if (board.open) return;
+  board.open = true; closeInvQuiet(); $("setmenu").classList.remove("open");
+  const c = $("chalk");
+  if (!board.ctx) {
+    board.ctx = c.getContext("2d");
+    c.addEventListener("pointerdown", e => {
+      e.preventDefault(); c.setPointerCapture(e.pointerId);
+      board.drawing = true; const q = toBoard(e);
+      board.cur = { c: board.tool.c, w: board.tool.w, e: board.tool.e, p: [q[0], q[1]] };
+      drawStroke({ ...board.cur, p: [q[0], q[1], q[0] + 5, q[1] + 5] });
+      board.last = q;
+    });
+    c.addEventListener("pointermove", e => {
+      if (!board.drawing) return;
+      const q = toBoard(e); if (Math.hypot(q[0] - board.last[0], q[1] - board.last[1]) < 25) return;
+      drawStroke({ ...board.cur, p: [board.last[0], board.last[1], q[0], q[1]] });
+      board.cur.p.push(q[0], q[1]); board.last = q;
+    });
+    const end = () => { if (!board.drawing) return; board.drawing = false; if (board.cur && board.cur.p.length >= 2) board.pending.push(board.cur); board.cur = null; flushBoard(); };
+    c.addEventListener("pointerup", end); c.addEventListener("pointercancel", end);
+    $("chattools").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.c !== undefined) { board.tool.c = +b.dataset.c; board.tool.e = 0; }
+      if (b.dataset.erase !== undefined) board.tool.e = 1;
+      if (b.dataset.w !== undefined) board.tool.w = +b.dataset.w;
+      $("chattools").querySelectorAll("button").forEach(x => x.classList.toggle("sel",
+        (x.dataset.c !== undefined && !board.tool.e && +x.dataset.c === board.tool.c) || (x.dataset.erase !== undefined && board.tool.e) || (x.dataset.w !== undefined && +x.dataset.w === board.tool.w)));
+      sfxClick(700);
+    });
+    $("chatclose").addEventListener("click", closeBoard);
+    addEventListener("keydown", e => { if (e.key === "Escape" && board.open) closeBoard(); });
+  }
+  $("chatboard").classList.add("open"); sfxClick(660);
+  await pullBoard();
+  board.poll = setInterval(pullBoard, 1500);
+  board.flush = setInterval(flushBoard, 700);
+}
+function closeBoard() {
+  board.open = false; flushBoard();
+  clearInterval(board.poll); clearInterval(board.flush);
+  $("chatboard").classList.remove("open"); sfxClick(440);
+}
+$("chat").addEventListener("click", () => board.open ? closeBoard() : openBoard());
 
 /* ---- settings (SET wheel) ---- */
 const settings = { music: 1, sfx: 1 };
@@ -2509,7 +2709,7 @@ const PAN_LINES = {
 };
 const CHOICE_TIMEOUT = 15, ANTLER_TIMEOUT = 15;   // seconds before a choice fades / is made for the player
 // Shared vote counter: the Worker's address (see worker/README). Empty = votes stay in this browser.
-const VOTES_API = "";
+const VOTES_API = "https://threshold-votes.thorolfvwalsum.workers.dev";
 const PEOPLE_NEEDED = 6;
 const CHORA_CLICKS = 4;                           // silent: clicks anywhere needed before The Chora lets go
 const PREVIEW_SEED = { L: 3, R: 2 };              // preview only: pretend 5 people came before you

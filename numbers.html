@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUMBERS</title>
+<meta name="claude:search" content="A lo-fi science-fiction fantasy observatory page for reading a game's vote records: a starfield with drifting runes behind CRT-glowing panels showing left and right totals as coins and grapes, progress toward six, a daily bar chart and a list of entries, behind a password.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: an observatory terminal at the edge of a myth. IDEA: a star-chart console reading omens.
+     PICTURE: starfield with drifting runes behind glowing phosphor panels. COLOUR/TYPE: void violet,
+     phosphor cyan, coin gold, grape purple; Press Start 2P for headings, VT323 for readouts. LAYOUT: one console. */
+  :root { --void: #07040f; --cyan: #7ff6e8; --cyan-dk: #2a8f88; --violet: #c49bff; --gold: #f2c14e; --grape: #a35ad6; --dim: #5d6a88; }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  html, body { min-height: 100%; }
+  body { background: var(--void); color: var(--cyan); font: 22px/1.25 "VT323", monospace; overflow-x: clip; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 2px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.7)); }
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: clamp(20px, 4vw, 48px) 16px 48px; }
+  h1 { font: 400 clamp(28px, 6vw, 52px)/1.05 "Press Start 2P", monospace; letter-spacing: .12em; color: var(--cyan);
+    text-shadow: 0 0 8px rgba(127,246,232,.7), 3px 0 0 rgba(196,155,255,.55); animation: flick 6s steps(1) infinite; }
+  @keyframes flick { 0%, 93%, 100% { opacity: 1; } 94% { opacity: .55; } 96% { opacity: .9; } }
+  .sub { color: var(--violet); margin: 10px 0 28px; letter-spacing: .08em; }
+  .panel { position: relative; border: 2px solid var(--cyan-dk); background: rgba(10,14,30,.78); padding: 18px 20px; margin-bottom: 18px;
+    box-shadow: 0 0 18px rgba(127,246,232,.12), inset 0 0 22px rgba(127,246,232,.06); }
+  .panel::before, .panel::after { content: "✦"; position: absolute; top: -12px; font-size: 18px; color: var(--violet); background: var(--void); padding: 0 6px; }
+  .panel::before { left: 12px; } .panel::after { right: 12px; }
+  .label { font: 400 11px/1.6 "Press Start 2P", monospace; color: var(--dim); letter-spacing: .1em; margin-bottom: 8px; }
+  .split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; }
+  .big { font: 400 clamp(34px, 8vw, 64px)/1 "Press Start 2P", monospace; }
+  .gold { color: var(--gold); text-shadow: 0 0 10px rgba(242,193,78,.6); }
+  .grape { color: var(--grape); text-shadow: 0 0 10px rgba(163,90,214,.7); }
+  .toks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; min-height: 22px; }
+  .toks svg { width: 22px; image-rendering: pixelated; }
+  .bar { display: flex; height: 18px; margin-top: 14px; border: 1px solid var(--cyan-dk); }
+  .bar i { display: block; height: 100%; }
+  .seg { display: flex; gap: 6px; margin-top: 10px; }
+  .seg i { flex: 1; height: 22px; border: 1px solid var(--cyan-dk); }
+  .seg i.on { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  #chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 10px; }
+  #chart .d { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 100%; }
+  #chart .d i { display: block; width: 100%; }
+  #chart .d span { font-size: 15px; color: var(--dim); text-align: center; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px dashed rgba(127,246,232,.2); }
+  th { font: 400 10px/1.6 "Press Start 2P", monospace; color: var(--dim); }
+  td.n { text-align: right; color: var(--dim); white-space: nowrap; } td.t { white-space: nowrap; color: var(--dim); }
+  .scroll { overflow-x: auto; }
+  #gate { max-width: 460px; margin: 10vh auto 0; text-align: center; }
+  #gate input { width: 100%; margin: 16px 0; padding: 12px; font: 24px "VT323", monospace; color: var(--cyan); background: #0b0f22;
+    border: 2px solid var(--cyan-dk); outline: none; text-align: center; }
+  #gate input:focus-visible { border-color: var(--cyan); box-shadow: 0 0 12px rgba(127,246,232,.4); }
+  button { font: 400 12px/1 "Press Start 2P", monospace; color: var(--void); background: var(--cyan); border: none; padding: 14px 18px; cursor: pointer; min-height: 44px; }
+  button:hover, button:focus-visible { background: #fff; outline: none; }
+  #err { color: #ff7a9a; min-height: 1.3em; margin-top: 10px; }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--dim); font-size: 18px; }
+  .mode { color: var(--violet); }
+  #view { display: none; }
+  @media (max-width: 600px) { .split { grid-template-columns: minmax(0,1fr); } body { font-size: 20px; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+  <h1>NUMBERS</h1>
+  <p class="sub">observatory of choices &middot; left horn / right horn</p>
+
+  <section id="gate" class="panel">
+    <div class="label">ENTER THE WORD</div>
+    <form id="gf"><input id="pw" type="password" autocomplete="current-password" aria-label="Password" placeholder="••••••••"><button type="submit">OPEN</button></form>
+    <div id="err" role="alert"></div>
+  </section>
+
+  <section id="view">
+    <div class="split">
+      <div class="panel"><div class="label">LEFT &middot; GOLD</div><div class="big gold" id="nL">0</div><div class="toks" id="tL"></div></div>
+      <div class="panel"><div class="label">RIGHT &middot; GRAPE</div><div class="big grape" id="nR">0</div><div class="toks" id="tR"></div></div>
+    </div>
+    <div class="panel">
+      <div class="label">BALANCE</div>
+      <div class="meta"><span id="pL">L 0%</span><span id="tot">0 souls</span><span id="pR">R 0%</span></div>
+      <div class="bar"><i id="bL" style="background:var(--gold)"></i><i id="bR" style="background:var(--grape)"></i></div>
+      <div class="label" style="margin-top:18px">THRESHOLD TO CHAPTER 2</div>
+      <div class="seg" id="seg"></div>
+    </div>
+    <div class="panel"><div class="label">LAST 14 DAYS</div><div id="chart"></div></div>
+    <div class="panel">
+      <div class="label">ENTRIES</div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>NAME</th><th>HORN</th><th>WHEN</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div class="meta"><span class="mode" id="mode"></span><span id="sync"></span></div>
+  </section>
+</main>
+<script>
+{
+  // Same Worker address as in index.html. Empty = read the choices kept in this browser.
+  const VOTES_API = "https://threshold-votes.thorolfvwalsum.workers.dev";
+  const NEEDED = 6, LOCAL_WORD = "Password";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pix = (rows, pal) => { let r = ""; rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`; }));
+    return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${r}</svg>`; };
+  const COIN = pix(["..####..", ".#yyyy#.", "#ywyyyo#", "#wyyyyo#", "#yyyyoo#", "#yyyooo#", ".#oooo#.", "..####.."], { "#": "#7a4a08", y: "#f2c14e", w: "#fff6c8", o: "#c98a1c" });
+  const GRAPE = pix(["....gg..", "...g....", ".pp.pp..", "plpppppp", ".pplppp.", "..ppppp.", "...pdp..", "....p..."], { g: "#4f9a3a", p: "#7a3aa0", l: "#c79ae8", d: "#3e1458" });
+
+  // starfield with slowly drifting runes
+  const sky = $("sky"), g = sky.getContext("2d"), RUNES = "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ";
+  let stars = [], runes = [];
+  const size = () => { sky.width = Math.ceil(innerWidth / 3); sky.height = Math.ceil(innerHeight / 3);
+    stars = Array.from({ length: 160 }, () => ({ x: Math.random() * sky.width, y: Math.random() * sky.height, s: Math.random(), p: Math.random() * 6 }));
+    runes = Array.from({ length: 9 }, () => ({ x: Math.random() * sky.width, y: Math.random() * sky.height, c: RUNES[Math.random() * RUNES.length | 0], v: .02 + Math.random() * .05 })); };
+  addEventListener("resize", size); size();
+  (function draw(t) {
+    g.fillStyle = "#07040f"; g.fillRect(0, 0, sky.width, sky.height);
+    for (const s of stars) { const a = .35 + .65 * Math.abs(Math.sin(t / 900 + s.p)) * s.s; g.fillStyle = s.s > .85 ? `rgba(196,155,255,${a})` : `rgba(127,246,232,${a})`; g.fillRect(s.x | 0, s.y | 0, 1, 1); }
+    g.font = "10px serif"; for (const r of runes) { r.y -= r.v; if (r.y < -10) { r.y = sky.height + 10; r.x = Math.random() * sky.width; } g.fillStyle = "rgba(196,155,255,.22)"; g.fillText(r.c, r.x, r.y); }
+    requestAnimationFrame(draw);
+  })(0);
+
+  let word = "";
+  try { word = sessionStorage.getItem("numbers.word") || ""; } catch (e) {}
+  async function fetchData() {
+    if (VOTES_API) {
+      const r = await fetch(VOTES_API + "/entries", { headers: { authorization: "Bearer " + word } });
+      if (r.status === 401) throw new Error("The word is wrong.");
+      if (!r.ok) throw new Error("The Worker did not answer (" + r.status + ").");
+      return r.json();
+    }
+    if (word !== LOCAL_WORD) throw new Error("The word is wrong.");
+    let entries = [];
+    try { entries = JSON.parse(localStorage.getItem("threshold.votes") || "[]").map((e, i) => ({ n: i + 1, ...e })); } catch (e) {}
+    const L = entries.filter(e => e.side === "L").length;
+    return { L, R: entries.length - L, total: entries.length, entries };
+  }
+  function render(d) {
+    $("nL").textContent = d.L; $("nR").textContent = d.R;
+    $("tL").innerHTML = COIN.repeat(Math.min(d.L, 40)); $("tR").innerHTML = GRAPE.repeat(Math.min(d.R, 40));
+    const pL = d.total ? Math.round(100 * d.L / d.total) : 0, pR = d.total ? 100 - pL : 0;
+    $("pL").textContent = `L ${pL}%`; $("pR").textContent = `R ${pR}%`; $("tot").textContent = `${d.total} soul${d.total === 1 ? "" : "s"}`;
+    $("bL").style.width = pL + "%"; $("bR").style.width = pR + "%";
+    $("seg").innerHTML = Array.from({ length: NEEDED }, (_, k) => `<i class="${k < d.total ? "on" : ""}"></i>`).join("");
+    const day = 864e5, now = Date.now(), max = Math.max(1, ...[...Array(14)].map((_, k) => d.entries.filter(e => { const t = Date.parse(e.time); return t <= now - k * day && t > now - (k + 1) * day; }).length));
+    $("chart").innerHTML = [...Array(14)].map((_, i) => {
+      const k = 13 - i, es = d.entries.filter(e => { const t = Date.parse(e.time); return t <= now - k * day && t > now - (k + 1) * day; });
+      const l = es.filter(e => e.side === "L").length, r = es.length - l, dt = new Date(now - k * day);
+      return `<div class="d" title="${l} left, ${r} right"><i style="height:${90 * r / max}%;background:var(--grape)"></i><i style="height:${90 * l / max}%;background:var(--gold)"></i><span>${dt.getDate()}</span></div>`;
+    }).join("");
+    $("rows").innerHTML = d.entries.slice().reverse().map(e => `<tr><td class="n">${esc(e.n)}</td><td>${esc(e.name)}</td><td class="${e.side === "L" ? "gold" : "grape"}">${e.side === "L" ? "LEFT" : "RIGHT"}</td><td class="t">${esc(e.time ? new Date(e.time).toLocaleString() : "")}</td></tr>`).join("")
+      || `<tr><td colspan="4" style="color:var(--dim)">No one has chosen yet.</td></tr>`;
+    $("mode").textContent = VOTES_API ? "◈ linked to the Worker" : "◈ local echo: choices kept in this browser";
+    $("sync").textContent = "synced " + new Date().toLocaleTimeString();
+  }
+  async function open() {
+    try { render(await fetchData()); $("gate").style.display = "none"; $("view").style.display = "block"; $("err").textContent = ""; return true; }
+    catch (e) { $("err").textContent = e.message; return false; }
+  }
+  $("gf").addEventListener("submit", async e => {
+    e.preventDefault(); word = $("pw").value;
+    if (await open()) { try { sessionStorage.setItem("numbers.word", word); } catch (e) {} setInterval(open, 20000); }
+  });
+  if (word) open().then(ok => ok && setInterval(open, 20000));
+}
+</script>
+</body>
+</html>
