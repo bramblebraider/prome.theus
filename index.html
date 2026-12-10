@@ -1220,6 +1220,21 @@ function updateReader(sh, fast) {
   if (reader.src) reader.src.playbackRate.value = reader.rate;
 }
 
+/* ---- ?debug : a small readout of the sound system, for troubleshooting ---- */
+if (new URLSearchParams(location.search).has("debug")) {
+  const box = document.createElement("pre");
+  box.style.cssText = "position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:8px;font:11px/1.4 monospace;color:#7fffb0;background:rgba(0,0,0,.85);pointer-events:none;white-space:pre-wrap;max-width:60vw";
+  document.body.appendChild(box);
+  const errName = el => el.error ? ["", "aborted", "network", "decode", "not found / unsupported"][el.error.code] : "ok";
+  setInterval(() => {
+    const L = k => `${k === "mp3" ? "clean" : "hard "}: ${decodeURI((radio[k].getAttribute("src") || "-").split("/").pop())}  ` +
+      `${radio[k].paused ? "paused" : "PLAYING"} t=${radio[k].currentTime.toFixed(1)} vol=${radio.gains ? radio.gains[k].gain.value.toFixed(2) : radio[k].volume.toFixed(2)} [${errName(radio[k])}]`;
+    box.textContent = `audio context: ${typeof ac === "undefined" || !ac ? "not started (click the door)" : ac.state}\n` +
+      `routing: ${radio.master ? "web audio, master " + radio.master.gain.value.toFixed(2) : "element volume"}   radio on: ${radio.on}   track ${radio.i + 1}\n` +
+      L("mp3") + "\n" + L("wav") + `\nmusic setting: ${settings.music}   sfx: ${settings.sfx}\npage: ${location.href}`;
+  }, 500);
+}
+
 /* ---- dashboard radio: two synced layers per track (distorted .wav + clean .mp3) ---- */
 const LAYERS = ["wav", "mp3"];
 const radio = { wav: new Audio(), mp3: new Audio(), mode: "HARD", vol: 0, i: 0, on: false, dead: false,
@@ -1263,16 +1278,23 @@ function elFade(el, target, secs) {                          // fallback without
     if (k >= 1) clearInterval(el._fade);
   }, 30);
 }
+// a layer's share of the mix; if one layer failed to load, the other takes all of it
+function layerShare(k) {
+  const o = k === "wav" ? "mp3" : "wav";
+  if (radio[k].error) return 0;
+  if (radio[o].error) return 1;
+  return MIX[radio.mode][k];
+}
 function radioVolume(v, secs) {
   radio.vol = v;
   const e = v * settings.music;
   if (radio.master) ramp(radio.master.gain, e, secs);
-  else for (const k of LAYERS) elFade(radio[k], MIX[radio.mode][k] * e, secs);
+  else for (const k of LAYERS) elFade(radio[k], layerShare(k) * e, secs);
 }
-function setMix(mode) {
+function setMix(mode, secs = MIX_FADE) {
   radio.mode = mode;
-  if (radio.gains) for (const k of LAYERS) ramp(radio.gains[k].gain, MIX[mode][k], MIX_FADE);
-  else for (const k of LAYERS) elFade(radio[k], MIX[mode][k] * radio.vol * settings.music, MIX_FADE);
+  if (radio.gains) for (const k of LAYERS) ramp(radio.gains[k].gain, layerShare(k), secs);
+  else for (const k of LAYERS) elFade(radio[k], layerShare(k) * radio.vol * settings.music, secs);
 }
 
 function staticFor(secs, level) {
@@ -1309,12 +1331,10 @@ for (const k of LAYERS) radio[k].addEventListener("error", () => {
     return;
   }
   const o = k === "wav" ? "mp3" : "wav";
-  if (radio[o].error) return;
-  if (radio.gains) { ramp(radio.gains[o].gain, 1, .3); ramp(radio.gains[k].gain, 0, .3); }
-  else radio[o].volume = Math.min(1, radio.vol * settings.music);
+  setMix(radio.mode, .3);                                     // the surviving layer takes the full volume
 });
 function radioPlay(i) {
-  if (radio.gains) for (const k of LAYERS) ramp(radio.gains[k].gain, MIX[radio.mode][k], .3);   // restore the mix
+  if (radio.gains) for (const k of LAYERS) ramp(radio.gains[k].gain, MIX[radio.mode][k], .3);   // restore the mix (a new track starts clean)
   radio.i = (i + PLAYLIST.length) % PLAYLIST.length;
   radio.scroll = 0;
   if (PLAYLIST[radio.i].missing) {                     // nothing to play: radio shows MISSING
