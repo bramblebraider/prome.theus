@@ -11,6 +11,7 @@
     --bg: #0d1f14;
     --red: #e23b3b;
     --red-dk: #8e1c1c;
+    --red-lt: #ff7a6a;
     --green: #3fbf5a;
     --green-dk: #1d6b2e;
     --cream: #f6edd5;
@@ -24,44 +25,32 @@
     font-family: "Press Start 2P", "Courier New", monospace;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;
-    image-rendering: pixelated;
   }
+
+  /* =================== LANDING =================== */
   #snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
-  main {
+  #landing {
     position: relative; z-index: 1; text-align: center;
     padding: 2.5rem clamp(1rem, 4vw, 3rem);
     background: var(--bg);
     border: 6px solid var(--red);
-    box-shadow:
-      0 0 0 6px var(--green),
-      0 0 0 12px var(--red),
-      8px 8px 0 12px rgba(0,0,0,.5);
+    box-shadow: 0 0 0 6px var(--green), 0 0 0 12px var(--red), 8px 8px 0 12px rgba(0,0,0,.5);
+    transition: opacity .6s steps(4);
   }
-  /* blinking bulb string along the top edge */
-  .lights {
-    position: absolute; top: -22px; left: 0; right: 0;
-    display: flex; justify-content: space-around;
-  }
-  .lights i {
-    width: 12px; height: 16px; display: block;
-    animation: bulb 1.2s steps(1) infinite;
-  }
+  .lights { position: absolute; top: -22px; left: 0; right: 0; display: flex; justify-content: space-around; }
+  .lights i { width: 12px; height: 16px; display: block; animation: bulb 1.2s steps(1) infinite; }
   .lights i:nth-child(4n+1) { background: var(--red);   animation-delay: 0s; }
   .lights i:nth-child(4n+2) { background: var(--green); animation-delay: .3s; }
   .lights i:nth-child(4n+3) { background: var(--gold);  animation-delay: .6s; }
   .lights i:nth-child(4n+4) { background: var(--cream); animation-delay: .9s; }
   @keyframes bulb { 50% { opacity: .2; } }
 
-  .label {
-    font-size: clamp(.55rem, 1.6vw, .8rem); color: var(--gold);
-    margin-bottom: 2rem; letter-spacing: .15em;
-  }
+  .label { font-size: clamp(.55rem, 1.6vw, .8rem); color: var(--gold); margin-bottom: 2rem; letter-spacing: .15em; }
   .clock { display: flex; gap: clamp(.5rem, 2vw, 1.5rem); justify-content: center; align-items: flex-start; }
   .unit { display: flex; flex-direction: column; align-items: center; }
   .num {
-    font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1;
-    padding: .9rem .7rem .7rem;
+    font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1; padding: .9rem .7rem .7rem;
     background: var(--red); color: var(--cream);
     box-shadow: inset -6px -6px 0 var(--red-dk), 6px 6px 0 var(--green-dk);
     font-variant-numeric: tabular-nums;
@@ -69,36 +58,211 @@
   .unit:nth-child(3) .num { background: var(--green); box-shadow: inset -6px -6px 0 var(--green-dk), 6px 6px 0 var(--red-dk); }
   .cap { font-size: .55rem; margin-top: 1rem; color: var(--green); }
   .sep { font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1.6; color: var(--gold); animation: bulb 1s steps(1) infinite; }
-
-  .log { margin-top: 2.5rem; min-height: 1.4em; font-size: clamp(.5rem, 1.4vw, .7rem); color: var(--cream); }
+  .log { margin-top: 2.5rem; min-height: 1.4em; font-size: clamp(.5rem, 1.4vw, .7rem); }
   .cursor { animation: bulb 1s steps(1) infinite; }
 
-  #enter {
-    display: none; margin-top: 2rem; text-decoration: none;
-    font-family: inherit; font-size: .9rem; color: var(--cream);
-    background: var(--green); padding: 1rem 1.6rem;
-    box-shadow: inset -5px -5px 0 var(--green-dk), 5px 5px 0 var(--red-dk);
+  /* ---- red door ---- */
+  #gate { display: none; margin: 2.2rem auto 0; width: 104px; perspective: 500px; }
+  #gate.show { display: block; }
+  .doorframe {
+    position: relative; width: 104px; height: 168px; background: #000;
+    box-shadow: 0 0 0 6px var(--green-dk), 0 0 0 10px var(--green), 6px 6px 0 10px rgba(0,0,0,.5);
   }
-  #enter:hover { background: var(--red); box-shadow: inset -5px -5px 0 var(--red-dk), 5px 5px 0 var(--green-dk); }
+  #door {
+    position: absolute; inset: 0; cursor: pointer; border: none;
+    background: var(--red); color: var(--cream); font-family: inherit;
+    box-shadow: inset 6px 6px 0 var(--red-lt), inset -6px -6px 0 var(--red-dk);
+    transform-origin: left center;
+    transition: transform .9s steps(6);
+  }
+  #door:hover { filter: brightness(1.12); }
+  #door.open { transform: rotateY(-105deg); }
+  #door .panel { position: absolute; left: 16px; right: 16px; box-shadow: inset 4px 4px 0 var(--red-dk), inset -4px -4px 0 var(--red-lt); }
+  #door .p1 { top: 16px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: .5rem; line-height: 1; }
+  #door .p2 { top: 86px; height: 66px; }
+  #door .p1 span { animation: bulb 1s steps(1) infinite; }
+  #door .knob { position: absolute; right: 9px; top: 92px; width: 8px; height: 8px; background: var(--gold); box-shadow: 2px 2px 0 #8a6a1e; }
 
   #sound {
-    position: fixed; bottom: 1rem; right: 1rem; z-index: 2;
-    font-family: inherit; font-size: .6rem; cursor: pointer;
-    color: var(--cream); background: var(--red); border: none;
-    padding: .7rem .9rem;
+    position: fixed; bottom: 1rem; right: 1rem; z-index: 2; font-family: inherit; font-size: .6rem; cursor: pointer;
+    color: var(--cream); background: var(--red); border: none; padding: .7rem .9rem;
     box-shadow: inset -4px -4px 0 var(--red-dk), 4px 4px 0 var(--green-dk);
   }
   #sound.on { background: var(--green); box-shadow: inset -4px -4px 0 var(--green-dk), 4px 4px 0 var(--red-dk); }
+
+  /* =================== ROAD SCENE =================== */
+  #stage {
+    position: fixed; inset: 0; z-index: 10; background: #000;
+    display: none; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 1.4s steps(7);
+  }
+  #stage.show { opacity: 1; }
+  /* DS top screen: 256x192, scaled up with hard pixels */
+  #screen {
+    position: relative; overflow: hidden; background: #000;
+    width: min(100vw, calc(100vh * 4 / 3)); aspect-ratio: 4 / 3;
+    container-type: inline-size;
+  }
+  #screen > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: crisp-edges; image-rendering: pixelated; }
+  #crawl {
+    position: absolute; left: 9%; right: 9%; top: 0; text-align: left;
+    color: #d6d8dc; font-size: 2.1cqw; line-height: 2.1; opacity: 0;
+    text-shadow: .35cqw .35cqw 0 #000; will-change: transform, opacity; pointer-events: none;
+  }
+  #crawl p { margin: 0 0 2.4em; }
+  #crawl .credit { color: #a6a9b0; font-size: .8em; }
+  #crawl .credit:empty { display: none; }
+  #crawl .ctitle { text-align: center; font-weight: bold; text-decoration: underline; text-underline-offset: .45em; font-size: 1.2em; margin: 3em 0 0; }
+  #token {
+    position: absolute; left: 50%; top: 63%; width: 16cqw; transform: translate(-50%, -50%);
+    background: none; border: none; padding: 0; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity 2s;
+  }
+  #token.show { opacity: 1; pointer-events: auto; }
+  #token.gone { opacity: 0; pointer-events: none; transition: opacity .8s; }
+  #token svg { width: 100%; display: block; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 .3cqw rgba(242,193,78,.45)); }
+    50%      { transform: scale(1.08); filter: drop-shadow(0 0 1.8cqw rgba(255,240,195,.95)); }
+  }
+  #flash, #black { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  #roadfade { position: absolute; inset: 0; pointer-events: none; background: #000; opacity: 1; transition: opacity 4s steps(8); }
+  #roadfade.clear { opacity: 0; }
+  #flash { background: #fff; }
+  #black { background: #000; }
+
+  /* ---- dashboard radio: 16-bit orange LCD ---- */
+  #radio {
+    position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); width: 52cqw;
+    display: flex; gap: .9cqw; padding: .9cqw; background: #1b1b1f;
+    box-shadow: inset .4cqw .4cqw 0 #3a3a42, inset -.4cqw -.4cqw 0 #0a0a0c, .5cqw .5cqw 0 rgba(0,0,0,.6);
+    opacity: 0; transition: opacity .4s steps(3);
+  }
+  #radio.on { opacity: 1; }
+  .lcd {
+    position: relative; flex: 1; overflow: hidden; padding: .8cqw 1cqw;
+    background: #1c0b00; color: #ffa53a; font-size: 1.45cqw; line-height: 1.6;
+    text-shadow: 0 0 .5cqw #ff7a00, 0 0 1.2cqw rgba(255,110,0,.55);
+    box-shadow: inset 0 0 2cqw rgba(255,120,0,.2), inset .3cqw .3cqw 0 #0b0400;
+  }
+  .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 .25cqw, rgba(0,0,0,.35) .25cqw .4cqw); }
+  .lcd .row { display: flex; justify-content: space-between; align-items: flex-end; white-space: nowrap; gap: 1cqw; }
+  #rtitle { white-space: pre; overflow: hidden; }
+  .eq { display: flex; gap: .3cqw; align-items: flex-end; width: 62%; height: 2.4cqw; }
+  .eq i { flex: 1; height: 8%; background: #ffa53a; box-shadow: 0 0 .5cqw #ff7a00; }
+  .lcd.dead { color: #3a1c04; text-shadow: none; box-shadow: inset .3cqw .3cqw 0 #0b0400; }
+  .lcd.dead .eq i { background: #3a1c04; box-shadow: none; }
+  .rbtns { display: flex; flex-direction: column; justify-content: center; gap: .6cqw; }
+  .glyph { width: 1em; height: 1em; vertical-align: -.1em; fill: currentColor; filter: drop-shadow(0 0 .4cqw #ff7a00); }
+  .lcd.dead .glyph { filter: none; }
+
+  /* ---- player name prompt ---- */
+  #namebox { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4cqw; background: #000; color: #d6d8dc; transition: opacity .6s steps(4); }
+  #namebox.show { display: flex; }
+  #namebox.out { opacity: 0; }
+  #namebox .prompt { font-size: 3cqw; text-shadow: .35cqw .35cqw 0 #333; animation: bulb 1s steps(1) infinite; }
+  #nameform { display: flex; align-items: center; gap: 2cqw; }
+  #pname { width: 13ch; font-family: inherit; font-size: max(16px, 3cqw); text-align: center; letter-spacing: .1em;
+    color: #fff; caret-color: #d6d8dc; background: transparent; border: none; border-bottom: .5cqw solid #d6d8dc; padding: .6cqw; outline: none; }
+  #nameform button { font-family: inherit; font-size: max(11px, 1.6cqw); color: #000; background: #d6d8dc; border: none; cursor: pointer;
+    padding: 1cqw 1.4cqw; box-shadow: inset -.4cqw -.4cqw 0 #8a8a90; }
+  #nameform button:hover { background: #fff; }
+  .rbtns button {
+    font-family: inherit; font-size: 1.2cqw; color: #ffa53a; background: #2a2a30; border: none; cursor: pointer;
+    padding: .7cqw .8cqw; text-shadow: 0 0 .4cqw #ff7a00;
+    box-shadow: inset -.3cqw -.3cqw 0 #111, inset .3cqw .3cqw 0 #44444c;
+  }
+  .rbtns button:active { box-shadow: inset .3cqw .3cqw 0 #111; }
+
+  /* ---- post-crash interface ---- */
+  #hud { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #hud.on { display: block; animation: flickin 1.3s steps(1) both; }
+  @keyframes flickin {
+    0% { opacity: 0 } 8% { opacity: 1 } 15% { opacity: 0 } 27% { opacity: .8 } 33% { opacity: 0 }
+    48% { opacity: 1 } 55% { opacity: .25 } 66%, 100% { opacity: 1 }
+  }
+  .frame { position: absolute; inset: 1.4cqw; border: .5cqw solid #6c6c74; box-shadow: 0 0 0 .4cqw #1a1a1e, inset .4cqw .4cqw 0 #2a2a30; }
+  .frame i { position: absolute; width: 1.6cqw; height: 1.6cqw; background: #b4b4bc; box-shadow: .3cqw .3cqw 0 #3a3a40; }
+  .frame .tl { left: -1cqw; top: -1cqw } .frame .tr { right: -1cqw; top: -1cqw }
+  .frame .bl { left: -1cqw; bottom: -1cqw } .frame .br { right: -1cqw; bottom: -1cqw }
+  #inv {
+    position: absolute; left: 3.4cqw; top: 3.4cqw; width: 7cqw; padding: 0; pointer-events: auto;
+    background: none; border: none; cursor: pointer; color: #e8e8ec; font-family: inherit; font-size: 1.3cqw;
+    filter: grayscale(1); opacity: .45; transform-origin: top left;
+    transition: transform .24s steps(3), opacity .24s steps(3), filter .24s steps(3);
+  }
+  #inv:hover, #inv:focus-visible, #inv.ping { transform: scale(1.4); opacity: 1; filter: none; outline: none; }
+  #inv svg { width: 100%; display: block; margin-bottom: .4cqw; }
+  #invmenu, #setmenu {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); display: none; pointer-events: auto;
+    background: #1c1c1f; color: #d0d0d4; padding: 2cqw;
+    box-shadow: 0 0 0 .5cqw #8a8a92, 0 0 0 1cqw #2a2a2e, 1cqw 1cqw 0 1cqw rgba(0,0,0,.6);
+  }
+  #invmenu.open, #setmenu.open { display: block; }
+  #invplayer { position: absolute; left: 0; bottom: 100%; margin-bottom: 2cqw; padding: .8cqw 1.2cqw; white-space: nowrap;
+    font-size: 1.4cqw; color: #d6d8dc; background: #1c1c1f; box-shadow: 0 0 0 .5cqw #8a8a92; }
+  #invmenu h2, #setmenu h2 { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; font-size: 1.8cqw; font-weight: normal; margin-bottom: 1.8cqw; }
+  #invclose, #setclose { font-family: inherit; font-size: 1.5cqw; color: #ddd; background: #3a3a40; border: none; cursor: pointer; padding: .5cqw .8cqw; box-shadow: inset -.3cqw -.3cqw 0 #18181a; }
+  #invclose:hover, #setclose:hover { background: #55555c; }
+  .grid { display: grid; gap: 1cqw; }
+  .slot { width: 8.5cqw; height: 8.5cqw; display: flex; align-items: center; justify-content: center; background: #48484c;
+    box-shadow: inset .5cqw .5cqw 0 #2a2a2e, inset -.5cqw -.5cqw 0 #6c6c72; }
+  .slot:nth-child(odd) { background: #424246; }
+  .slot svg { width: 72%; }
+  .slot.flash { animation: bulb .25s steps(1) 4; }
+  #setwrap { position: absolute; right: 3.4cqw; top: 3.4cqw; width: 7cqw; display: none; }
+  #setwrap.on { display: block; animation: flickin 1s steps(1) both; }
+  #set {
+    width: 100%; padding: 0; pointer-events: auto; background: none; border: none; cursor: pointer;
+    color: #e8e8ec; font-family: inherit; font-size: 1.3cqw;
+    filter: grayscale(1); opacity: .45; transform-origin: top right;
+    transition: transform .24s steps(3), opacity .24s steps(3), filter .24s steps(3);
+  }
+  #set:hover, #set:focus-visible { transform: scale(1.4); opacity: 1; filter: none; outline: none; }
+  #set svg { width: 72%; display: block; margin: 0 auto .4cqw; }
+  .setrow { display: flex; align-items: center; gap: 1cqw; margin: 1.3cqw 0; font-size: 1.3cqw; }
+  .setrow > span { width: 7ch; }
+  .setrow button { font-family: inherit; font-size: 1.3cqw; color: #ddd; background: #3a3a40; border: none; cursor: pointer;
+    padding: .5cqw .8cqw; min-width: 3cqw; box-shadow: inset -.3cqw -.3cqw 0 #18181a; }
+  .setrow button:hover { background: #55555c; }
+  .meter { display: flex; gap: .35cqw; }
+  .meter i { width: 1.6cqw; height: 2.6cqw; cursor: pointer; background: #3a3a3e; box-shadow: inset -.25cqw -.25cqw 0 #222; }
+  .meter i.lit { background: #d6d8dc; box-shadow: inset -.25cqw -.25cqw 0 #8a8a90; }
+  #invname { margin-top: 1.5cqw; min-height: 1.6em; font-size: 1.2cqw; color: #a0a0a8; }
+  #victory {
+    position: absolute; left: 50%; top: 4cqw; transform: translate(-50%, -180%); pointer-events: none;
+    background: var(--red); color: var(--gold); padding: 1.4cqw 2.2cqw; text-align: center; white-space: nowrap;
+    font-size: 1.35cqw; line-height: 2;
+    box-shadow: 0 0 0 .5cqw var(--gold), 0 0 0 1cqw var(--red-dk), .8cqw .8cqw 0 1cqw rgba(0,0,0,.6);
+    transition: transform .5s steps(5);
+  }
+  #victory.show { transform: translate(-50%, 0); }
+  #victory .hd { color: var(--cream); font-size: 1.7cqw; margin-bottom: .5cqw; }
+  #victory.show .hd { animation: bulb .4s steps(1) 6; }
+  #victory .it { display: inline-flex; align-items: center; gap: 1cqw; }
+  #victory .it svg { width: 4.5cqw; display: block; }
+  .flyer { position: absolute; pointer-events: none; transition: left .9s steps(9), top .9s steps(9), width .9s steps(9); }
+  .flyer svg { width: 100%; display: block; }
 </style>
 </head>
 <body>
+<!-- ============ STORY TEXT for the drive ============
+     Paste the text between the script tags. Blank lines start new paragraphs; single line
+     breaks inside a paragraph are joined into one line. -->
+<script type="text/plain" id="story">
+PLACEHOLDER TEXT
+</script>
+<script type="text/plain" id="story-credit"></script>
+<script type="text/plain" id="story-title">The Raven Steals The Light</script>
+<!-- ================================================== -->
 <canvas id="snow"></canvas>
 
-<main>
+<!-- =================== LANDING =================== -->
+<main id="landing">
   <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
   <div class="label" id="label">* CONNECTION PENDING *</div>
-
   <div class="clock">
     <div class="unit"><span class="num" id="h">--</span><span class="cap">HRS</span></div>
     <span class="sep">:</span>
@@ -106,80 +270,172 @@
     <span class="sep">:</span>
     <div class="unit"><span class="num" id="s">--</span><span class="cap">SEC</span></div>
   </div>
-
   <div class="log"><span id="msg"></span><span class="cursor">_</span></div>
 
-  <!-- Point this at the first room when you build it -->
-  <a id="enter" href="room1.html">ENTER</a>
+  <div id="gate">
+    <div class="doorframe">
+      <button id="door" aria-label="Click me">
+        <div class="panel p1"><span>CLICK</span><span>ME</span></div>
+        <div class="panel p2"></div>
+        <div class="knob"></div>
+      </button>
+    </div>
+  </div>
 </main>
-
 <button id="sound" aria-pressed="false">&#9834; SOUND OFF</button>
 
-<script>
-/* ---------- countdown ---------- */
-// 07:30 Prague time, 10 Dec 2026 (CET, UTC+1). For UTC+2 use "+02:00".
-const TARGET = new Date("2026-12-10T07:30:00+01:00").getTime();
+<!-- =================== ROAD SCENE =================== -->
+<div id="stage">
+  <div id="screen">
+    <canvas id="ds"></canvas>
+    <canvas id="fx" width="256" height="192"></canvas>
+    <div id="crawl">
+      <div id="storytext"></div>
+      <p class="credit" id="storycredit"></p>
+      <p class="ctitle" id="storytitle"></p>
+    </div>
+    <button id="token" aria-label="Antler token"></button>
+    <div id="namebox">
+      <div class="prompt">INSERT PLAYER NAME</div>
+      <form id="nameform" autocomplete="off">
+        <input id="pname" maxlength="12" spellcheck="false" autocapitalize="characters" aria-label="Player name">
+        <button type="submit">ENTER</button>
+      </form>
+    </div>
+    <div id="radio">
+      <div class="lcd" id="lcd">
+        <div class="row"><span id="rfreq">FM --.-</span><span id="rtrk">TRK --/--</span></div>
+        <div id="rtitle"> </div>
+        <div class="row"><div class="eq" id="eq"></div><span id="rtime">--:--</span></div>
+      </div>
+      <div class="rbtns">
+        <button id="rprev" aria-label="Previous track">&lt;&lt;</button>
+        <button id="rnext" aria-label="Next track">&gt;&gt;</button>
+      </div>
+    </div>
+    <div id="roadfade"></div>
+    <div id="flash"></div>
+    <div id="black"></div>
+    <div id="hud">
+      <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+      <button id="inv" aria-label="Inventory"><span id="bagicon"></span>INV.</button>
+      <div id="setwrap"><button id="set" aria-label="Settings"><span id="gearicon"></span>SET</button></div>
+      <div id="setmenu" role="dialog" aria-label="Settings">
+        <h2>SETTINGS <button id="setclose" aria-label="Close settings">X</button></h2>
+        <div class="setrow"><span>MUSIC</span><button data-v="music" data-d="-1" aria-label="Music quieter">-</button><div class="meter" id="m-music"></div><button data-v="music" data-d="1" aria-label="Music louder">+</button></div>
+        <div class="setrow"><span>SFX</span><button data-v="sfx" data-d="-1" aria-label="Effects quieter">-</button><div class="meter" id="m-sfx"></div><button data-v="sfx" data-d="1" aria-label="Effects louder">+</button></div>
+      </div>
+      <div id="victory">
+        <div class="hd">* SMALL VICTORY *</div>
+        <div>YOU HAVE COLLECTED:</div>
+        <div class="it"><span id="victoryicon"></span>1 ANTLER TOKEN</div>
+      </div>
+      <div id="invmenu" role="dialog" aria-label="Inventory">
+        <div id="invplayer"></div>
+        <h2>INVENTORY <button id="invclose" aria-label="Close inventory">X</button></h2>
+        <div class="grid" id="grid"></div>
+        <div id="invname"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
-const lines = [
-  "HANDSHAKE ........ OK",
-  "LOCATING DOOR .... OK",
-  "DOOR IS SEALED",
-  "WAITING",
-];
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =====================================================================
+   CONFIG
+   ===================================================================== */
+// Prague is on CET (UTC+1) in December.
+const OPEN_AT = new Date("2026-12-10T07:30:00+01:00").getTime(); // clock hits 00:00:00
+const DOOR_AT = new Date("2026-12-10T07:35:00+01:00").getTime(); // red door appears
+// Add ?preview to the URL to skip the wait while testing.
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+
+// Dashboard radio. Each track has two layers that play together:
+//   audio/01.wav  (distorted)   +   audio/01.mp3  (clean)   ... up to 12
+const TRACK_NAMES = ["W ANALYSIS", "EAGLEMIND", "CLROFIRE", "TELEPHASE", "▲◆", "ten",
+  "THex Sun", "KainIn", "BocuBocu", "Roygbiv", "AoA", "SecondCircle"];
+const AFTER_CRASH_TRACK = 3;        // music that returns after the Small Victory
+const MIX = {                       // layer volumes per mode
+  HARD: { wav: .75, mp3: .25 },
+  SOFT: { wav: .25, mp3: .75 },
+};
+const MIX_FADE = .5;                // seconds to cross-fade between modes
+const LAYER_OFFSET = 0;             // seconds; nudge if the .wav sits ahead/behind the .mp3
+const RADIO_FREQ = "FM 104.7";
+const INV_COLS = 4, INV_ROWS = 2; // inventory grid: 8 slots
+
+const CRAWL_DELAY = 3;    // seconds of driving before the text starts
+const CRAWL_FADE = 8;     // seconds
+const CRAWL_BOOST = 6;    // speed multiplier while the mouse moves
+
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
-let tick = 0;
+// Preview runs its own short countdown instead of the real one.
+const PREVIEW_COUNTDOWN = 10, PREVIEW_DOOR_DELAY = 3;   // seconds
+const LOADED_AT = Date.now();
+const T_OPEN = PREVIEW ? LOADED_AT + PREVIEW_COUNTDOWN * 1000 : OPEN_AT;
+const T_DOOR = PREVIEW ? T_OPEN + PREVIEW_DOOR_DELAY * 1000 : DOOR_AT;
+const now = () => Date.now();
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const PLAYLIST = TRACK_NAMES.map((name, i) => ({ name, wav: `audio/${pad(i + 1)}.wav`, mp3: `audio/${pad(i + 1)}.mp3` }));
 
+/* =====================================================================
+   COUNTDOWN — never negative: remaining time is clamped at 0
+   ===================================================================== */
+function remainingSeconds(t) { return Math.max(0, Math.ceil((T_OPEN - t) / 1000)); }
+
+const lines = ["HANDSHAKE ........ OK", "LOCATING DOOR .... OK", "DOOR IS SEALED", "WAITING"];
+let tick = 0, timer = null, gateShown = false;
 function update() {
-  const diff = TARGET - Date.now();
-  if (diff <= 0) {
-    $("h").textContent = $("m").textContent = $("s").textContent = "00";
-    $("label").textContent = "* CONNECTION ESTABLISHED *";
-    $("msg").textContent = "THE DOOR IS OPEN";
-    $("enter").style.display = "inline-block";
-    clearInterval(timer);
-    return;
-  }
-  const total = Math.floor(diff / 1000);
+  const t = now();
+  const total = remainingSeconds(t);
   $("h").textContent = pad(Math.floor(total / 3600));
   $("m").textContent = pad(Math.floor((total % 3600) / 60));
   $("s").textContent = pad(total % 60);
-  if (tick % 4 === 0) $("msg").textContent = lines[(tick / 4) % lines.length];
-  tick++;
+
+  if (total > 0) {
+    if (tick % 4 === 0) $("msg").textContent = lines[(tick / 4) % lines.length];
+    tick++;
+  } else if (t < T_DOOR) {
+    $("label").textContent = "* CONNECTION ESTABLISHED *";
+    $("msg").textContent = "THE DOOR IS TAKING SHAPE";
+  } else {
+    $("label").textContent = "* CONNECTION ESTABLISHED *";
+    $("msg").textContent = "THE DOOR IS OPEN";
+    $("gate").classList.add("show");
+    gateShown = true;
+    clearInterval(timer);
+  }
 }
 update();
-const timer = setInterval(update, 1000);
+if (!gateShown) timer = setInterval(update, 1000);
 
-/* ---------- pixel snow ---------- */
+/* =====================================================================
+   LANDING SNOW (2D pixel snow)
+   ===================================================================== */
 const cv = $("snow"), cx = cv.getContext("2d");
-const PX = 3; // snow pixel size
-let W, H, flakes = [];
+const PX = 3;
+let W, H, flakes = [], snowOn = true;
 function resize() {
   W = cv.width = Math.ceil(innerWidth / PX);
   H = cv.height = Math.ceil(innerHeight / PX);
-  cv.style.width = innerWidth + "px";
-  cv.style.height = innerHeight + "px";
+  cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
   cv.style.imageRendering = "pixelated";
-  const n = Math.round(W * H / 900);
-  flakes = Array.from({ length: n }, () => newFlake(true));
+  flakes = Array.from({ length: Math.round(W * H / 900) }, () => newFlake(true));
 }
 function newFlake(anyY) {
-  return {
-    x: Math.random() * W,
-    y: anyY ? Math.random() * H : -2,
-    v: .15 + Math.random() * .35,
-    s: Math.random() < .2 ? 2 : 1,
-    p: Math.random() * Math.PI * 2,
-  };
+  return { x: Math.random() * W, y: anyY ? Math.random() * H : -2, v: .15 + Math.random() * .35,
+           s: Math.random() < .2 ? 2 : 1, p: Math.random() * Math.PI * 2 };
 }
 function snow() {
+  if (!snowOn) return;
   cx.clearRect(0, 0, W, H);
   cx.fillStyle = "#f6edd5";
   for (const f of flakes) {
-    f.y += f.v;
-    f.p += .02;
-    const x = Math.round(f.x + Math.sin(f.p) * 1.5);
-    cx.fillRect(x, Math.round(f.y), f.s, f.s);
+    f.y += f.v; f.p += .02;
+    cx.fillRect(Math.round(f.x + Math.sin(f.p) * 1.5), Math.round(f.y), f.s, f.s);
     if (f.y > H) Object.assign(f, newFlake(false));
   }
   requestAnimationFrame(snow);
@@ -187,85 +443,834 @@ function snow() {
 addEventListener("resize", resize);
 resize(); snow();
 
-/* ---------- 8-bit Jingle Bells (Pierpont, 1857 — public domain) ---------- */
-// [note, beats]; "R" = rest
+/* =====================================================================
+   AUDIO — 8-bit Jingle Bells (public domain) + synth SFX
+   ===================================================================== */
 const MELODY = [
-  ["E5",1],["E5",1],["E5",2],
-  ["E5",1],["E5",1],["E5",2],
-  ["E5",1],["G5",1],["C5",1.5],["D5",.5],
-  ["E5",4],
-  ["F5",1],["F5",1],["F5",1.5],["F5",.5],
-  ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
-  ["E5",1],["D5",1],["D5",1],["E5",1],
-  ["D5",2],["G5",2],
-  ["E5",1],["E5",1],["E5",2],
-  ["E5",1],["E5",1],["E5",2],
-  ["E5",1],["G5",1],["C5",1.5],["D5",.5],
-  ["E5",4],
-  ["F5",1],["F5",1],["F5",1.5],["F5",.5],
-  ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
-  ["G5",1],["G5",1],["F5",1],["D5",1],
-  ["C5",4],
+  ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+  ["E5",1],["D5",1],["D5",1],["E5",1], ["D5",2],["G5",2],
+  ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+  ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+  ["G5",1],["G5",1],["F5",1],["D5",1], ["C5",4],
 ];
-// one bass note per bar (4 beats), oom-pah style
-const BASS = ["C3","C3","C3","C3","F3","C3","G3","G3",
-              "C3","C3","C3","C3","F3","C3","G3","C3"];
-
+const BASS = ["C3","C3","C3","C3","F3","C3","G3","G3","C3","C3","C3","C3","F3","C3","G3","C3"];
 const SEMI = { C:-9, D:-7, E:-5, F:-4, G:-2, A:0, B:2 };
-const freq = n => 440 * Math.pow(2, (SEMI[n[0]] + (n[1] === "#" ? 1 : 0) + 12 * (parseInt(n.slice(-1)) - 4)) / 12);
-
-const BPM = 160, BEAT = 60 / BPM;
+const freq = n => 440 * Math.pow(2, (SEMI[n[0]] + 12 * (parseInt(n.slice(-1)) - 4)) / 12);
+const BEAT = 60 / 160;
 let ac, master, playing = false, loopTimer = null;
 
-function blip(type, f, start, dur, vol) {
+function audio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state !== "running") ac.resume();
+  return ac;
+}
+function blip(type, f, start, dur, vol, out) {
   const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type;
-  o.frequency.value = f;
+  o.type = type; o.frequency.value = f;
   g.gain.setValueAtTime(vol, start);
   g.gain.setValueAtTime(vol, start + dur * .75);
   g.gain.linearRampToValueAtTime(0, start + dur * .95);
-  o.connect(g).connect(master);
+  o.connect(g).connect(out || master);
   o.start(start); o.stop(start + dur);
 }
-
 function scheduleLoop() {
-  let t = ac.currentTime + .1;
-  const t0 = t;
-  for (const [n, b] of MELODY) {
-    if (n !== "R") blip("square", freq(n), t, b * BEAT, .18);
-    t += b * BEAT;
-  }
+  let t = ac.currentTime + .1; const t0 = t;
+  for (const [n, b] of MELODY) { blip("square", freq(n), t, b * BEAT, .18); t += b * BEAT; }
   BASS.forEach((n, bar) => {
-    const bt = t0 + bar * 4 * BEAT;
-    const f = freq(n);
-    blip("triangle", f,       bt,            BEAT, .35);
-    blip("triangle", f * 1.5, bt + BEAT,     BEAT, .25);
-    blip("triangle", f,       bt + 2 * BEAT, BEAT, .35);
-    blip("triangle", f * 1.5, bt + 3 * BEAT, BEAT, .25);
+    const bt = t0 + bar * 4 * BEAT, f = freq(n);
+    blip("triangle", f, bt, BEAT, .35); blip("triangle", f * 1.5, bt + BEAT, BEAT, .25);
+    blip("triangle", f, bt + 2 * BEAT, BEAT, .35); blip("triangle", f * 1.5, bt + 3 * BEAT, BEAT, .25);
   });
-  const len = (t - t0) * 1000;
-  loopTimer = setTimeout(() => { if (playing) scheduleLoop(); }, len - 50);
+  loopTimer = setTimeout(() => { if (playing) scheduleLoop(); }, (t - t0) * 1000 - 50);
+}
+function setJingle(on) {
+  audio();
+  if (on === playing) return;
+  playing = on;
+  if (on) { master = ac.createGain(); master.gain.value = .25; master.connect(ac.destination); scheduleLoop(); }
+  else { clearTimeout(loopTimer); if (master) master.disconnect(); }
+  const btn = $("sound");
+  btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on);
+  btn.innerHTML = on ? "&#9834; SOUND ON" : "&#9834; SOUND OFF";
+}
+$("sound").addEventListener("click", () => setJingle(!playing));
+
+function noiseBuffer(sec) {
+  const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function sfxScreech() {
+  audio(); const t = ac.currentTime;
+  const o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+  o.type = "square"; o.frequency.value = 1150; lfo.frequency.value = 23; lg.gain.value = 90;
+  lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .08); g.gain.linearRampToValueAtTime(0, t + .9);
+  o.connect(g).connect(fxOut());
+  o.start(t); lfo.start(t); o.stop(t + 1); lfo.stop(t + 1);
+}
+function sfxCrash() {
+  audio(); const t = ac.currentTime;
+  const out = ac.createGain(); out.gain.value = .7; out.connect(fxOut());
+  const o = ac.createOscillator(), og = ac.createGain();            // body thump
+  o.type = "sine"; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(28, t + .5);
+  og.gain.setValueAtTime(1, t); og.gain.exponentialRampToValueAtTime(.001, t + .7);
+  o.connect(og).connect(out); o.start(t); o.stop(t + .8);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), ng = ac.createGain();  // crunch
+  n.buffer = noiseBuffer(1.6); f.type = "lowpass";
+  f.frequency.setValueAtTime(7000, t); f.frequency.exponentialRampToValueAtTime(250, t + 1.3);
+  ng.gain.setValueAtTime(.8, t); ng.gain.exponentialRampToValueAtTime(.001, t + 1.5);
+  n.connect(f).connect(ng).connect(out); n.start(t);
+  for (let i = 0; i < 16; i++)                                        // 8-bit glass tinkle
+    blip("square", 2200 + Math.random() * 3200, t + .05 + Math.random() * .7, .035, .05, out);
 }
 
-$("sound").addEventListener("click", async () => {
-  // Browsers block audio until the visitor interacts, hence the button.
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  playing = !playing;
-  if (playing) {
-    // fresh output bus each time, so notes queued before "off" never play
-    master = ac.createGain();
-    master.gain.value = .25;
-    master.connect(ac.destination);
-  } else {
-    master.disconnect();
+/* =====================================================================
+   DOOR -> ROAD
+   ===================================================================== */
+$("door").addEventListener("click", () => {
+  audio();                               // unlock audio during the click
+  setJingle(false);
+  radioStart();
+  $("door").classList.add("open");
+  setTimeout(() => {
+    const st = $("stage");
+    st.style.display = "flex";
+    requestAnimationFrame(() => requestAnimationFrame(() => st.classList.add("show")));
+    setTimeout(() => {
+      $("landing").style.display = "none"; $("sound").style.display = "none";
+      snowOn = false; cv.style.display = "none";
+      askName().then(startRoad);
+    }, 1500);
+  }, 1000);
+}, { once: true });
+
+/* =====================================================================
+   ROAD SCENE — 256x192 "DS top screen" renderer
+   ===================================================================== */
+let renderer, scene, camera, rig, hood, hlL, hlR, trees = [], dashes = [], stag, S = {};
+let snowGeo, snowPos, snowCol;
+const SNOW_N = 650, CRUISE = 5.6, LANE_X = 1.6, HL = 1.8;   // CRUISE: drive speed
+const IMPACT = 3.6;   // seconds after the token is clicked
+let T = 0, last = 0, speed = CRUISE, crashT = -1, done = false, hlPower = 1;
+
+const lambert = c => new THREE.MeshLambertMaterial({ color: c });
+function facet(geo) { const g = geo.toNonIndexed(); g.computeVertexNormals(); return g; }  // flat DS-style shading
+
+function startRoad() {
+  requestAnimationFrame(() => requestAnimationFrame(() => $("roadfade").classList.add("clear")));
+  renderer = new THREE.WebGLRenderer({ canvas: $("ds"), antialias: false });
+  renderer.setPixelRatio(1);
+  renderer.setSize(256, 192, false);
+
+  scene = new THREE.Scene();
+  const SKY = 0x03060e;
+  scene.background = new THREE.Color(SKY);
+  scene.fog = new THREE.Fog(SKY, 7, 62);
+
+  scene.add(new THREE.HemisphereLight(0x3d5590, 0x080c16, .6));
+  const moon = new THREE.DirectionalLight(0x8098cc, .25); moon.position.set(-4, 10, 3); scene.add(moon);
+
+  // ---- the car (camera, hood, headlights) ----
+  rig = new THREE.Group(); rig.position.x = LANE_X; scene.add(rig);
+  camera = new THREE.PerspectiveCamera(62, 4 / 3, .05, 100);
+  camera.position.set(0, 1.18, 0); rig.add(camera);
+  hood = new THREE.Mesh(facet(new THREE.BoxGeometry(1.9, .25, 1.0)), lambert(0x4a1414));
+  hood.position.set(0, .3, -1.4); hood.rotation.x = .08; rig.add(hood);
+  const headlight = x => {
+    const l = new THREE.SpotLight(0xfff0cc, HL, 42, .42, .55, 1);
+    l.position.set(x, .7, -2); l.target.position.set(x * .5, 0, -20);
+    rig.add(l); rig.add(l.target); return l;
+  };
+  hlL = headlight(-.65); hlR = headlight(.65);
+
+  // ---- road, verges, lane dashes ----
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(7, 140, 14, 140), lambert(0x2d4e86));
+  road.rotation.x = -Math.PI / 2; road.position.z = -60; scene.add(road);
+  const verge = new THREE.Mesh(new THREE.PlaneGeometry(70, 140, 35, 70), lambert(0x7a88a8));
+  verge.rotation.x = -Math.PI / 2; verge.position.set(0, -.02, -60); scene.add(verge);
+  const dashGeo = new THREE.PlaneGeometry(.14, 1.6); dashGeo.rotateX(-Math.PI / 2);
+  const dashMat = lambert(0xc8d0dc);
+  for (let i = 0; i < 26; i++) {
+    const d = new THREE.Mesh(dashGeo, dashMat); d.position.set(0, .01, -i * 5); scene.add(d); dashes.push(d);
   }
-  const btn = $("sound");
-  btn.classList.toggle("on", playing);
-  btn.setAttribute("aria-pressed", playing);
-  btn.innerHTML = playing ? "&#9834; SOUND ON" : "&#9834; SOUND OFF";
-  if (playing) { await ac.resume(); scheduleLoop(); }
-  else { clearTimeout(loopTimer); }
+
+  // ---- dark green pines ----
+  const trunkGeo = facet(new THREE.CylinderGeometry(.1, .15, 1.1, 5)); trunkGeo.translate(0, .55, 0);
+  const tiers = [[1.45, 2.0, 1.4], [1.1, 1.8, 2.3], [.72, 1.6, 3.1]].map(([r, h, y]) => {
+    const g = facet(new THREE.ConeGeometry(r, h, 6)); g.translate(0, y, 0); return g;
+  });
+  const trunkMat = lambert(0x24160c), greens = [0x072a16, 0x0a331c, 0x052211].map(lambert);
+  for (const side of [-1, 1]) for (let i = 0; i < 60; i++) {
+    const t = new THREE.Group();
+    t.add(new THREE.Mesh(trunkGeo, trunkMat));
+    tiers.forEach((g, k) => t.add(new THREE.Mesh(g, greens[(k + i) % 3])));
+    t.scale.setScalar(1.3 + Math.random() * 1.5);
+    t.userData = { side, phase: Math.random() * 6.28, amp: .02 + Math.random() * .03, rustle: 0 };
+    placeTree(t, -Math.random() * 105);
+    scene.add(t); trees.push(t);
+  }
+
+  // ---- snow (lives in car space so it can be lit by the headlight cone) ----
+  snowPos = new Float32Array(SNOW_N * 3); snowCol = new Float32Array(SNOW_N * 3);
+  for (let i = 0; i < SNOW_N; i++) resetFlake(i, "any");
+  snowGeo = new THREE.BufferGeometry();
+  snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+  snowGeo.setAttribute("color", new THREE.BufferAttribute(snowCol, 3));
+  rig.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true })));
+
+  stag = makeStag(); stag.visible = false; scene.add(stag);
+
+  // ---- crawl & token ----
+  $("token").innerHTML = antlerSVG();
+  $("token").addEventListener("click", startCrash, { once: true });
+  addEventListener("mousemove", () => lastMove = performance.now());
+  addEventListener("touchmove", () => lastMove = performance.now(), { passive: true });
+
+  $("radio").classList.add("on");
+  buildCrawl();
+  last = performance.now();
+  requestAnimationFrame(loop);
+}
+
+function placeTree(t, z) {
+  t.position.set(t.userData.side * (4.9 + Math.random() * 13), 0, z);
+}
+// mode: "any" = anywhere in the volume, "top" = re-enter from above, "far" = re-enter from the distance
+function resetFlake(i, mode) {
+  snowPos[i * 3]     = (Math.random() - .5) * 14;
+  snowPos[i * 3 + 1] = mode === "top" ? 4.5 : Math.random() * 4.5;
+  snowPos[i * 3 + 2] = mode === "far" ? -28 + Math.random() * 2 : -Math.random() * 28;
+}
+
+/* ---- low-poly stag (faces -x; leaps from the right verge into the lane) ---- */
+function makeStag() {
+  // smooth-shaded, many-part model in the style of 2001-era console RPGs; faces -x
+  const g = new THREE.Group();
+  const M = c => new THREE.MeshLambertMaterial({ color: c });
+  const coat = M(0x7b4a28), belly = M(0xc49a72), cream = M(0xf0e4cc), dark = M(0x231710),
+        ruffM = M(0x4a2a16), bone = M(0xe6d6b0), hoofM = M(0x1a1310);
+  const tipM = new THREE.MeshBasicMaterial({ color: 0xffe7a0 });
+  const ell = (parent, rx, ry, rz, m, x, y, z, seg = 16) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, seg, Math.round(seg * .75)), m);
+    mesh.scale.set(rx, ry, rz); mesh.position.set(x, y, z); parent.add(mesh); return mesh;
+  };
+
+  // torso: barrel, lighter belly, deep chest, round haunch, white rump and tail
+  ell(g, .95, .42, .36, coat, 0, 1.5, 0);
+  ell(g, .72, .24, .3, belly, .02, 1.3, 0);
+  ell(g, .44, .47, .37, coat, -.62, 1.58, 0);
+  ell(g, .46, .45, .38, coat, .66, 1.55, 0);
+  ell(g, .2, .25, .25, cream, 1.0, 1.62, 0);
+  ell(g, .09, .15, .08, cream, 1.12, 1.74, 0);
+
+  // neck with a shaggy dark ruff and pale throat
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.2, .31, 1.05, 14), coat);
+  neck.position.set(-.98, 2.08, 0); neck.rotation.z = .6; g.add(neck);
+  const ruff = new THREE.Mesh(facet(new THREE.ConeGeometry(.36, .78, 7)), ruffM);
+  ruff.position.set(-1.0, 1.84, 0); ruff.rotation.z = Math.PI - .45; g.add(ruff);
+  ell(g, .1, .16, .13, cream, -1.27, 2.3, 0, 10);
+
+  // head
+  const head = new THREE.Group(); head.position.set(-1.33, 2.55, 0); g.add(head);
+  ell(head, .3, .22, .21, coat, 0, 0, 0);
+  const muzzle = new THREE.Mesh(new THREE.CylinderGeometry(.1, .16, .44, 12), coat);
+  muzzle.rotation.z = Math.PI / 2; muzzle.position.set(-.32, -.07, 0); head.add(muzzle);
+  ell(head, .08, .07, .09, dark, -.55, -.07, 0, 10);                       // nose
+  ell(head, .09, .04, .1, cream, -.45, -.15, 0, 10);                        // chin
+  const glint = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
+  for (const s of [-1, 1]) {
+    ell(head, .045, .05, .03, dark, -.12, .06, s * .18, 10);               // eye
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(.018, 6, 4), glint);
+    shine.position.set(-.15, .075, s * .205); head.add(shine);              // eyeshine
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(.08, .3, 8), coat);
+    ear.scale.z = .5; ear.position.set(.12, .18, s * .16); ear.rotation.set(s * .95, 0, -.35); head.add(ear);
+
+    // antlers: tapered beam in four bends, tines, faintly glowing tips
+    const seg = (parent, len, r0, r1, rx, rz, y, tip) => {
+      const p = new THREE.Group(); p.position.y = y; p.rotation.set(rx, 0, rz);
+      const geo = new THREE.CylinderGeometry(r1, r0, len, 7); geo.translate(0, len / 2, 0);
+      p.add(new THREE.Mesh(geo, bone));
+      if (tip) { const t = new THREE.Mesh(new THREE.SphereGeometry(r1 * 1.6 + .006, 6, 4), tipM); t.position.y = len; p.add(t); }
+      parent.add(p); return p;
+    };
+    const base = new THREE.Group(); base.position.set(.04, .18, s * .1); head.add(base);
+    const b1 = seg(base, .55, .05, .042, s * .7, -.5, 0);
+    const b2 = seg(b1, .5, .042, .034, -s * .25, -.35, .55);
+    const b3 = seg(b2, .45, .034, .026, -s * .2, .15, .5);
+    seg(b3, .36, .026, .012, -s * .1, .35, .45, true);
+    seg(b1, .36, .028, .009, 0, 1.1, .1, true);           // brow tine
+    seg(b1, .3, .025, .009, s * .1, .7, .4, true);
+    seg(b2, .38, .024, .008, s * .15, .6, .3, true);
+    seg(b3, .32, .02, .007, s * .25, .4, .35, true);
+    seg(b3, .26, .018, .006, s * .5, -.25, .42, true);
+  }
+
+  // legs: hip -> upper leg -> knee/hock -> lower leg -> hoof
+  const legs = [], knees = [];
+  for (const [x, z, front] of [[-.62, .21, 1], [-.62, -.21, 1], [.66, .21, 0], [.66, -.21, 0]]) {
+    const hip = new THREE.Group(); hip.position.set(x, 1.36, z);
+    const up = new THREE.CylinderGeometry(.08, front ? .13 : .18, .64, 10); up.translate(0, -.32, 0);
+    hip.add(new THREE.Mesh(up, coat));
+    const knee = new THREE.Group(); knee.position.y = -.64; hip.add(knee);
+    const lo = new THREE.CylinderGeometry(.045, .07, .62, 8); lo.translate(0, -.31, 0);
+    knee.add(new THREE.Mesh(lo, front ? coat : ruffM));
+    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(.055, .08, .1, 8), hoofM); hoof.position.y = -.66; knee.add(hoof);
+    hip.userData.base = front ? 0 : -.18; knee.userData.base = front ? 0 : .3;
+    hip.rotation.z = hip.userData.base; knee.rotation.z = knee.userData.base;
+    g.add(hip); legs.push(hip); knees.push(knee);
+  }
+  g.scale.setScalar(1.25);
+  S = { head, legs, knees };
+  return g;
+}
+
+/* ---- silver-gold pixel antlers ---- */
+function antlerSVG() {
+  const left = [[7,12],[7,11],[6,11],[6,10],[5,9],[5,8],[4,7],[3,6],[3,5],[2,4],[2,3],[1,2],[1,1],[1,0],
+                [5,6],[5,5],[5,4],[6,3], [4,4],[4,3],[4,2],[4,1],[5,0], [4,9],[3,9],[2,8]];
+  const px = new Set();
+  for (const [x, y] of left) { px.add(x + "," + y); px.add((16 - x) + "," + y); }
+  for (let x = 6; x <= 10; x++) px.add(x + ",12");
+  px.add("8,11");
+  let rects = "";
+  for (const k of px) { const [x, y] = k.split(","); rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return `<svg viewBox="-1 -1 19 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f4fa"/><stop offset=".45" stop-color="#c9cbd6"/>
+      <stop offset=".7" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8922e"/>
+    </linearGradient></defs>
+    <g fill="url(#sg)">${rects}</g></svg>`;
+}
+
+/* ---- text crawl ---- */
+let crawlY = 1, crawlDone = false, crawlOut = false, crawlOp = 0, lastMove = -1e9;
+function buildCrawl() {
+  const txt = id => $(id).textContent.trim();
+  $("storytext").innerHTML = txt("story").split(/\n\s*\n/)
+    .map(p => `<p>${esc(p.replace(/\s*\n\s*/g, " "))}</p>`).join("");
+  $("storycredit").innerHTML = esc(txt("story-credit")).replace(/\n/g, "<br>");
+  $("storytitle").textContent = txt("story-title");
+}
+function updateCrawl(dt) {
+  const el = $("crawl"), sh = $("screen").clientHeight, frac = el.offsetHeight / sh;
+  if (T < CRAWL_DELAY) { el.style.opacity = 0; el.style.transform = `translateY(${sh}px)`; return; }
+  if (!crawlDone) {
+    const moving = performance.now() - lastMove < 120;
+    crawlY -= dt / 16 * (moving ? CRAWL_BOOST : 1);          // in screen-heights per second
+    if (crawlY + frac <= .5) { crawlY = .5 - frac; crawlDone = true; $("token").classList.add("show"); }
+  }
+  crawlOp = crawlOut ? Math.max(0, crawlOp - dt / 1.2) : Math.min(1, (T - CRAWL_DELAY) / CRAWL_FADE);
+  el.style.opacity = crawlOp;
+  el.style.transform = `translateY(${(crawlY * sh).toFixed(1)}px)`;
+}
+
+/* ---- dashboard radio: two synced layers per track (distorted .wav + clean .mp3) ---- */
+const LAYERS = ["wav", "mp3"];
+const radio = { wav: new Audio(), mp3: new Audio(), mode: "HARD", vol: 0, i: 0, on: false, dead: false,
+                master: null, gains: null, an: null, data: null, tick: 0, scroll: 0, advancedFrom: -1 };
+for (const k of LAYERS) radio[k].preload = "auto";
+const ref = () => radio.mp3.error && !radio.wav.error ? radio.wav : radio.mp3;   // clock both layers follow
+
+const radioSrc = (k, i) => PLAYLIST[i][k];   // audio/NN.wav and audio/NN.mp3
+
+// Route both layers through Web Audio (mix + EQ bars). Opened straight from disk (file://)
+// browsers silence routed audio, so there the element volumes are faded instead.
+function radioGraph() {
+  if (radio.master || location.protocol === "file:") return;
+  try {
+    radio.master = ac.createGain(); radio.master.gain.value = 0;
+    radio.an = ac.createAnalyser(); radio.an.fftSize = 64; radio.an.smoothingTimeConstant = .6;
+    radio.data = new Uint8Array(radio.an.frequencyBinCount);
+    radio.master.connect(radio.an).connect(ac.destination);
+    radio.gains = {};
+    for (const k of LAYERS) {
+      const g = ac.createGain(); g.gain.value = MIX[radio.mode][k];
+      ac.createMediaElementSource(radio[k]).connect(g).connect(radio.master);
+      radio.gains[k] = g;
+    }
+  } catch (e) { radio.master = radio.gains = radio.an = null; }
+}
+function ramp(param, v, secs) {
+  const t = ac.currentTime; param.cancelScheduledValues(t);
+  param.setValueAtTime(param.value, t); param.linearRampToValueAtTime(v, t + secs);
+}
+function elFade(el, target, secs) {                          // fallback without Web Audio
+  clearInterval(el._fade);
+  const from = el.volume, t0 = performance.now();
+  el._fade = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / (secs * 1000));
+    el.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if (k >= 1) clearInterval(el._fade);
+  }, 30);
+}
+function radioVolume(v, secs) {
+  radio.vol = v;
+  const e = v * settings.music;
+  if (radio.master) ramp(radio.master.gain, e, secs);
+  else for (const k of LAYERS) elFade(radio[k], MIX[radio.mode][k] * e, secs);
+}
+function setMix(mode) {
+  radio.mode = mode;
+  if (radio.gains) for (const k of LAYERS) ramp(radio.gains[k].gain, MIX[mode][k], MIX_FADE);
+  else for (const k of LAYERS) elFade(radio[k], MIX[mode][k] * radio.vol * settings.music, MIX_FADE);
+}
+
+function staticFor(secs, level) {
+  const t = ac.currentTime;
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(2); n.loop = true;
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2200; bp.Q.value = .5;
+  const g = ac.createGain();
+  for (let k = 0; k * .05 < secs; k++) g.gain.setValueAtTime(level * (.5 + Math.random() * .7), t + k * .05);
+  g.gain.setValueAtTime(level, t + secs - .3); g.gain.linearRampToValueAtTime(0, t + secs);
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(900, t);
+  for (let k = 1; k * .45 < secs; k++) o.frequency.linearRampToValueAtTime(500 + Math.random() * 1800, t + k * .45);
+  og.gain.setValueAtTime(level * .12, t); og.gain.linearRampToValueAtTime(0, t + secs);
+  n.connect(bp).connect(g).connect(fxOut()); o.connect(og).connect(fxOut());
+  n.start(t); o.start(t); n.stop(t + secs + .05); o.stop(t + secs + .05);
+}
+
+// Called inside the door click: starting playback during a click is what browsers allow.
+function radioStart() {
+  radioGraph();
+  buildEq(); setInterval(lcdTick, 100); setInterval(radioSync, 500);
+  radio.on = true;
+  setMix("HARD");
+  radioPlay(0);
+  radioVolume(.9, 1.5);
+}
+function radioPlay(i) {
+  radio.i = (i + PLAYLIST.length) % PLAYLIST.length;
+  radio.scroll = 0;
+  for (const k of LAYERS) { radio[k].src = radioSrc(k, radio.i); }
+  for (const k of LAYERS) radio[k].play().catch(() => {});
+}
+// keep the two layers locked together
+function radioSync() {
+  if (!radio.on || radio.wav.error || radio.mp3.error || radio.mp3.paused || radio.wav.paused) return;
+  const target = radio.mp3.currentTime + LAYER_OFFSET;
+  if (Math.abs(radio.wav.currentTime - target) > .05) radio.wav.currentTime = target;
+}
+for (const k of LAYERS) radio[k].addEventListener("ended", () => {
+  if (!radio.on || radio.advancedFrom === radio.i) return;
+  radio.advancedFrom = radio.i;                 // first layer to finish moves both on
+  radioPlay(radio.i + 1);
 });
+function radioSkip(d) {
+  if (!radio.on) return;
+  staticFor(.35, .18);
+  radioPlay(radio.i + d);
+}
+$("rprev").addEventListener("click", () => radioSkip(ref().currentTime > 3 ? 0 : -1));
+$("rnext").addEventListener("click", () => radioSkip(1));
+
+function radioKill() {
+  radio.on = false; radio.dead = true;
+  for (const k of LAYERS) radio[k].pause();
+  staticFor(.7, .35);
+  let n = 0;
+  const glitch = setInterval(() => {
+    $("lcd").classList.toggle("dead");
+    $("rtitle").textContent = Math.random() < .5 ? "#!@ ERR @!#" : "            ";
+    if (++n > 9) { clearInterval(glitch); $("lcd").classList.add("dead"); }
+  }, 70);
+}
+
+// Pixel glyphs for characters the pixel font lacks (track 5)
+const GLYPHS = {
+  "▲": ["...#...", "..###..", "..###..", ".#####.", ".#####.", "#######"],
+  "◆": ["...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#..."],
+};
+function glyphSVG(rows) {
+  let r = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg class="glyph" viewBox="0 -.5 7 7" shape-rendering="crispEdges">${r}</svg>`;
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function setTitle(str) {
+  $("rtitle").innerHTML = [...str].map(c => GLYPHS[c] ? glyphSVG(GLYPHS[c]) : esc(c)).join("");
+}
+
+function buildEq() { $("eq").innerHTML = "<i></i>".repeat(12); }
+const mmss = s => isFinite(s) ? pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60)) : "--:--";
+function lcdTick() {
+  if (radio.dead) return;
+  radio.tick++;
+  const bars = $("eq").children, total = PLAYLIST.length, el = ref();
+  $("rfreq").textContent = RADIO_FREQ;
+  $("rtrk").textContent = "TRK " + pad(radio.i + 1) + "/" + pad(total);
+  const name = PLAYLIST[radio.i].name, W = 22;
+  if (radio.wav.error && radio.mp3.error) $("rtitle").textContent = "NO SIGNAL";
+  else if (name.length <= W) setTitle(name);
+  else {                                                  // character-step marquee
+    const loop = name + "   *   ";
+    if (radio.tick % 3 === 0) radio.scroll = (radio.scroll + 1) % loop.length;
+    setTitle((loop + loop).slice(radio.scroll, radio.scroll + W));
+  }
+  $("rtime").textContent = mmss(el.currentTime);
+  const playing = !el.paused && !el.error;
+  if (radio.an) radio.an.getByteFrequencyData(radio.data);
+  for (let k = 0; k < bars.length; k++) {
+    let v = 0;
+    if (playing) v = radio.an ? radio.data[1 + Math.floor(k * 1.9)] / 255 : .2 + Math.random() * .6;
+    bars[k].style.height = (8 + Math.round(v * 5) * 18) + "%";   // 6 hard steps, LCD-style
+  }
+}
+
+/* ---- player name ---- */
+const player = { name: "" };
+const cleanName = s => s.toUpperCase().replace(/[^A-Z0-9 ._-]/g, "");
+$("pname").addEventListener("input", e => { const v = cleanName(e.target.value); if (v !== e.target.value) e.target.value = v; });
+function askName() {
+  const nb = $("namebox");
+  let saved = "";
+  try { saved = localStorage.getItem("threshold.player") || ""; } catch (e) {}
+  $("pname").value = saved;
+  nb.classList.add("show");
+  setTimeout(() => $("pname").focus(), 50);
+  return new Promise(resolve => {
+    $("nameform").addEventListener("submit", async function submit(e) {
+      e.preventDefault();
+      const name = cleanName($("pname").value).trim().slice(0, 12);
+      if (!name) { sfxClick(180); $("pname").focus(); return; }
+      $("nameform").removeEventListener("submit", submit);
+      player.name = name;
+      try { localStorage.setItem("threshold.player", name); } catch (e) {}
+      registerPlayer(name);
+      sfxClick(880);
+      $("pname").blur();
+      nb.classList.add("out");
+      await wait(650);
+      nb.classList.remove("show", "out");
+      resolve();
+    });
+  });
+}
+// Hook for linking the name to the visitor's IP. That needs a server you control
+// (GitHub Pages has none): send { name } there and let it record the request's IP.
+function registerPlayer(name) {
+  // fetch("https://YOUR-ENDPOINT/register", { method: "POST", body: JSON.stringify({ name }) });
+}
+
+/* ---- crash cinematic ----
+   Times are seconds after the token is clicked (original pace). While the text fades the car
+   picks back up to the original crash speed, so the stag, brakes and impact land as they did. */
+const CRASH_SPEED = 14;
+const RUSTLE_AT = 1.8;            // something moves in the pines
+const LEAP_AT = 2.0, LAND_AT = 3.0;
+const BRAKE_AT = 2.4;
+const easeOut = u => 1 - (1 - u) * (1 - u);
+const easeInOut = u => u * u * (3 - 2 * u);
+const clamp01 = u => Math.max(0, Math.min(1, u));
+function speedAt(c) {
+  if (c < RUSTLE_AT) return CRUISE + (CRASH_SPEED - CRUISE) * easeInOut(c / RUSTLE_AT);
+  if (c < BRAKE_AT) return CRASH_SPEED;
+  if (c < IMPACT) return CRASH_SPEED - 9 * easeOut((c - BRAKE_AT) / (IMPACT - BRAKE_AT));
+  if (c < IMPACT + 1) return 5 * (1 - (c - IMPACT));
+  return 0;
+}
+function distance(a, b) { let d = 0; for (let c = a; c < b; c += .005) d += speedAt(c) * .005; return d; }
+
+const fired = {};
+function at(t, key, fn) { if (crashT >= t && !fired[key]) { fired[key] = true; fn(); } }
+
+function startCrash() {
+  crashT = 0; crawlOut = true;
+  $("token").classList.remove("show"); $("token").classList.add("gone");
+}
+
+function updateCrash(dt) {
+  const c = crashT;
+
+  // the pines rustle; the stag crouches among them
+  at(RUSTLE_AT, "spawn", () => {
+    stag.visible = true;
+    stag.position.set(LANE_X + 5.8, -.12, -6.5 - distance(RUSTLE_AT, LAND_AT));
+    let n = 0;
+    for (const t of trees) if (t.userData.side === 1 && n < 3) {
+      t.position.set(LANE_X + 6.3 + n * .9, 0, stag.position.z - .4 - n * 1.3);
+      t.userData.rustle = 1.2; n++;
+    }
+    S.knees[2].rotation.z = S.knees[3].rotation.z = .9;                   // haunches loaded
+  });
+  if (stag.visible && c < IMPACT) stag.position.z += speed * dt;          // stag sits in the world, which moves toward us
+
+  // the leap, then it stands in the lane and turns into the light
+  if (c >= LEAP_AT && c < IMPACT) {
+    const u = clamp01((c - LEAP_AT) / (LAND_AT - LEAP_AT)), reach = Math.sin(Math.PI * u);
+    stag.position.x = LANE_X + 5.8 - 5.8 * u;
+    stag.position.y = -.12 + 1.5 * 4 * u * (1 - u);
+    stag.rotation.z = u < 1 ? -.3 + .55 * u : 0;
+    S.legs[0].rotation.z = S.legs[1].rotation.z = -.9 * reach;
+    S.knees[0].rotation.z = S.knees[1].rotation.z = 1.4 * reach;
+    S.legs[2].rotation.z = S.legs[3].rotation.z = S.legs[2].userData.base + 1.0 * reach;
+    S.knees[2].rotation.z = S.knees[3].rotation.z = u < .15 ? .9 * (1 - u / .15) : .3 * (1 - reach) + .05;
+    S.head.rotation.y = 1.15 * easeOut(clamp01((c - LAND_AT) / .3));
+  }
+
+  // brakes, swerve, nose dips
+  at(BRAKE_AT, "brake", sfxScreech);
+  if (c >= BRAKE_AT && c < IMPACT) {
+    const u = easeOut(clamp01((c - BRAKE_AT) / (IMPACT - BRAKE_AT)));
+    rig.rotation.y = .2 * u; rig.position.x = LANE_X - .4 * u; camera.rotation.x = -.07 * u;
+  }
+
+  // impact
+  at(IMPACT, "impact", () => {
+    radioKill(); sfxCrash(); drawCracks();
+    $("flash").style.transition = "none"; $("flash").style.opacity = 1;
+    requestAnimationFrame(() => { $("flash").style.transition = "opacity .7s steps(5)"; $("flash").style.opacity = 0; });
+    hlR.intensity = 0;
+  });
+  if (c >= IMPACT) {
+    const k0 = c - IMPACT, e = easeOut(clamp01(k0 / 1.3));
+    rig.rotation.y = .2 + .75 * e; rig.rotation.z = .42 * e;
+    rig.position.x = LANE_X - .4 - 1.2 * e;
+    camera.rotation.x = -.07 + .12 * e;
+    const shake = .22 * Math.max(0, 1 - k0 / 1.4);
+    camera.position.set((Math.random() - .5) * shake, 1.18 + (Math.random() - .5) * shake, 0);
+    if (k0 < .6) {                                   // stag thrown over the car, out of frame
+      stag.position.y = 2.8 * k0 / .6; stag.position.z += 9 * dt; stag.rotation.x += 7 * dt; stag.rotation.z -= 4 * dt;
+    } else stag.visible = false;
+  }
+
+  // the remaining headlight flickers out
+  if (c >= IMPACT + .9 && c < IMPACT + 1.8) hlPower = (Math.floor(c * 14) % 3 === 0) ? .15 : (Math.random() < .5 ? 1 : .3);
+  else if (c >= IMPACT + 1.8) hlPower = 0;
+  hlL.intensity = HL * hlPower;
+
+  // fade to black
+  at(IMPACT + 2.3, "black", () => { $("black").style.transition = "opacity 2.6s steps(10)"; $("black").style.opacity = 1; });
+  at(IMPACT + 5.3, "end", onCrashEnd);
+}
+
+function drawCracks() {
+  const g = $("fx").getContext("2d");
+  g.fillStyle = "rgba(225,235,245,.85)";
+  const plot = (x0, y0, x1, y1) => {           // Bresenham: hard 1px lines like the DS would draw
+    x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    for (;;) { g.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+  };
+  const cx0 = 150, cy0 = 78, rays = 13, ring = [[], [], []];
+  for (let i = 0; i < rays; i++) {
+    let a = i / rays * Math.PI * 2 + Math.random() * .3, x = cx0, y = cy0;
+    for (let s = 0; s < 6; s++) {
+      const len = 10 + Math.random() * 22;
+      a += (Math.random() - .5) * .5;
+      const nx = x + Math.cos(a) * len, ny = y + Math.sin(a) * len;
+      plot(x, y, nx, ny);
+      if (s < 3) ring[s].push([nx, ny]);
+      x = nx; y = ny;
+    }
+  }
+  for (const r of ring) for (let i = 0; i < r.length; i++)
+    if (Math.random() < .75) plot(...r[i], ...r[(i + 1) % r.length]);
+}
+
+/* ---- post-crash interface: frame, INV bag, inventory, Small Victory ---- */
+function bagSVG() {
+  const rows = [
+    ".....####.......", "....#....#......", "....#....#......", "..############..",
+    ".#bbbbbbbbbbbb#.", ".#ffffffffffff#.", ".#ffffffffffff#.", ".#fffffggfffff#.",
+    ".#bbbbbggbbbbb#.", ".#bbbbbbbbbbbb#.", ".#bbbbbbbbbbbb#.", ".#bbbbbbbbbbbb#.",
+    "..############..",
+  ];
+  const col = { "#": "#2a1608", b: "#8a5a2b", f: "#6e4220", g: "#f2c14e" };
+  let r = "";
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (col[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col[c]}"/>`; }));
+  return `<svg viewBox="0 0 16 13" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+}
+
+const ITEMS = { antler: { name: "ANTLER TOKEN", svg: antlerSVG } };
+const inventory = [];
+function renderGrid() {
+  $("grid").style.gridTemplateColumns = `repeat(${INV_COLS}, auto)`;
+  $("grid").innerHTML = Array.from({ length: INV_COLS * INV_ROWS }, (_, i) => {
+    const id = inventory[i];
+    return `<div class="slot" data-i="${i}">${id ? ITEMS[id].svg() : ""}</div>`;
+  }).join("");
+}
+function openInv()  { $("setmenu").classList.remove("open"); $("invplayer").textContent = "PLAYER: " + (player.name || "???"); renderGrid(); $("invname").textContent = ""; $("invmenu").classList.add("open"); sfxClick(660); }
+function closeInv() { $("invmenu").classList.remove("open"); sfxClick(440); }
+$("inv").addEventListener("click", () => $("invmenu").classList.contains("open") ? closeInv() : openInv());
+$("invclose").addEventListener("click", closeInv);
+addEventListener("keydown", e => { if (e.key === "Escape" && $("invmenu").classList.contains("open")) closeInv(); });
+$("grid").addEventListener("mouseover", e => {
+  const s = e.target.closest(".slot"); if (!s) return;
+  const id = inventory[+s.dataset.i];
+  $("invname").textContent = id ? ITEMS[id].name : "- EMPTY -";
+});
+
+function sfxClick(f) { audio(); blip("square", f, ac.currentTime, .06, .06, fxOut()); }
+
+// original 8-bit fanfare on a 25% pulse wave (brassier than a plain square)
+function fanfare() {
+  audio();
+  const n = 64, re = new Float32Array(n), im = new Float32Array(n);
+  for (let k = 1; k < n; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * .25);
+  const wave = ac.createPeriodicWave(re, im);
+  const out = ac.createGain(); out.gain.value = .16; out.connect(fxOut());
+  const note = (name, start, dur, vol = 1) => {
+    const o = ac.createOscillator(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain();
+    o.setPeriodicWave(wave); o.frequency.value = freq(name);
+    v.frequency.value = 6; vg.gain.value = dur > .3 ? freq(name) * .012 : 0;  // vibrato on held notes
+    v.connect(vg).connect(o.frequency);
+    g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(vol, start + .015);
+    g.gain.setValueAtTime(vol * .8, start + dur * .8); g.gain.linearRampToValueAtTime(0, start + dur);
+    o.connect(g).connect(out); o.start(start); v.start(start); o.stop(start + dur + .02); v.stop(start + dur + .02);
+  };
+  const t = ac.currentTime + .05;
+  const lead = [["G4", .09], ["C5", .09], ["E5", .09], ["G5", .3], ["R", .05], ["E5", .1], ["G5", .1], ["C6", .85]];
+  let x = t;
+  for (const [nm, d] of lead) { if (nm !== "R") note(nm, x, d); x += d; }
+  note("E5", t + .62, .85, .55); note("C5", t + .62, .85, .45);           // closing chord under the top note
+}
+
+async function smallVictory() {
+  $("victoryicon").innerHTML = antlerSVG();
+  fanfare();
+  $("victory").classList.add("show");
+  await wait(2600);
+
+  openInv();
+  await wait(700);
+  const base = $("screen").getBoundingClientRect();
+  const from = $("victoryicon").getBoundingClientRect();
+  const slot = $("grid").children[inventory.length].getBoundingClientRect();
+  const fly = document.createElement("div");
+  fly.className = "flyer"; fly.innerHTML = antlerSVG();
+  Object.assign(fly.style, { left: from.left - base.left + "px", top: from.top - base.top + "px", width: from.width + "px" });
+  $("hud").appendChild(fly);
+  fly.getBoundingClientRect();                                   // commit start position before moving
+  const w = slot.width * .72;
+  Object.assign(fly.style, { left: slot.left - base.left + (slot.width - w) / 2 + "px",
+                             top: slot.top - base.top + (slot.height - w * 15 / 19) / 2 + "px", width: w + "px" });
+  $("victory").classList.remove("show");
+  await wait(950);
+  fly.remove();
+  inventory.push("antler"); renderGrid();
+  $("grid").children[inventory.length - 1].classList.add("flash");
+  $("invname").textContent = "ANTLER TOKEN";
+  sfxClick(990);
+  await wait(1300);
+
+  closeInv();
+  $("inv").classList.add("ping");
+  await wait(800);
+  $("inv").classList.remove("ping");
+}
+
+// Hook: what happens after the cinematic.
+async function onCrashEnd() {
+  done = true;
+  $("radio").classList.remove("on");
+  $("bagicon").innerHTML = bagSVG();
+  $("hud").classList.add("on");
+  await wait(1600);
+  await smallVictory();
+  await afterVictory();
+  // next room: location.href = "room2.html";
+}
+
+/* ---- settings (SET wheel) ---- */
+const settings = { music: 1, sfx: 1 };
+try { Object.assign(settings, JSON.parse(localStorage.getItem("threshold.settings") || "{}")); } catch (e) {}
+const saveSettings = () => { try { localStorage.setItem("threshold.settings", JSON.stringify(settings)); } catch (e) {} };
+let fxBus = null;
+function fxOut() {                                   // all sound effects run through here (SFX volume)
+  audio();
+  if (!fxBus) { fxBus = ac.createGain(); fxBus.gain.value = settings.sfx; fxBus.connect(ac.destination); }
+  return fxBus;
+}
+function gearSVG() {
+  let r = "";
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+    const dx = x - 7, dy = y - 7, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+    const outer = 4.6 + (Math.cos(a * 8) > .25 ? 2 : 0);
+    if (d <= outer && d >= 2.2) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${d < 3.4 ? "#f2c14e" : d > 5.8 ? "#6d8ea3" : "#a9c4d6"}"/>`;
+  }
+  return `<svg viewBox="0 0 15 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`;
+}
+function applySettings() {
+  if (fxBus) fxBus.gain.value = settings.sfx;
+  if (radio.on) radioVolume(radio.vol, .15);
+  for (const k of ["music", "sfx"])
+    [...$("m-" + k).children].forEach((s, i) => s.classList.toggle("lit", i < Math.round(settings[k] * 10)));
+}
+function openSet()  { closeInvQuiet(); applySettings(); $("setmenu").classList.add("open"); sfxClick(660); }
+function closeSet() { $("setmenu").classList.remove("open"); sfxClick(440); }
+function closeInvQuiet() { $("invmenu").classList.remove("open"); }
+for (const k of ["music", "sfx"]) $("m-" + k).innerHTML = "<i></i>".repeat(10);
+$("set").addEventListener("click", () => $("setmenu").classList.contains("open") ? closeSet() : openSet());
+$("setclose").addEventListener("click", closeSet);
+addEventListener("keydown", e => { if (e.key === "Escape" && $("setmenu").classList.contains("open")) closeSet(); });
+$("setmenu").addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"), seg = e.target.closest(".meter i");
+  if (b) { const k = b.dataset.v; settings[k] = Math.max(0, Math.min(10, Math.round(settings[k] * 10) + +b.dataset.d)) / 10; }
+  if (seg) { const m = seg.parentElement; settings[m.id.slice(2)] = ([...m.children].indexOf(seg) + 1) / 10; }
+  if (b || seg) { saveSettings(); applySettings(); sfxClick(400 + settings.sfx * 500); }
+});
+
+/* ---- after the Small Victory: SET wheel, music returns on Track 3 ---- */
+function radioResume(i) {
+  radio.dead = false; radio.on = true; radio.advancedFrom = -1;
+  $("lcd").classList.remove("dead");
+  if (radio.master) { const t = ac.currentTime; radio.master.gain.cancelScheduledValues(t); radio.master.gain.setValueAtTime(0, t); }
+  else for (const k of LAYERS) radio[k].volume = 0;
+  radioPlay(i);
+  radioVolume(.9, 2);
+}
+async function afterVictory() {
+  $("gearicon").innerHTML = gearSVG();
+  $("setwrap").classList.add("on");
+  await wait(1200);
+  radioResume(AFTER_CRASH_TRACK - 1);
+}
+
+
+/* ---- main loop ---- */
+function loop(ts) {
+  const dt = Math.min(.05, (ts - last) / 1000); last = ts; T += dt;
+  if (crashT >= 0) crashT += dt;
+  speed = crashT >= 0 ? speedAt(crashT) : CRUISE;
+
+  for (const t of trees) {
+    t.position.z += speed * dt;
+    if (t.position.z > 6) placeTree(t, t.position.z - 111);
+    const u = t.userData;
+    u.rustle = Math.max(0, u.rustle - dt * .7);
+    t.rotation.z = Math.sin(T * .6 + u.phase) * u.amp + Math.sin(T * 26) * .12 * u.rustle;
+    t.rotation.x = Math.sin(T * .45 + u.phase * 1.3) * u.amp * .5;
+  }
+  for (const d of dashes) { d.position.z += speed * dt; if (d.position.z > 4) d.position.z -= 130; }
+
+  for (let i = 0; i < SNOW_N; i++) {
+    const k = i * 3;
+    snowPos[k + 1] -= (.7 + (i % 7) * .08) * dt;
+    snowPos[k]     += Math.sin(T * 1.3 + i) * .25 * dt;
+    snowPos[k + 2] += speed * dt;
+    if (snowPos[k + 1] < 0) resetFlake(i, "top"); else if (snowPos[k + 2] > .5) resetFlake(i, "far");
+    const x = snowPos[k], y = snowPos[k + 1], d = -snowPos[k + 2];
+    const cone = clamp01(1 - Math.abs(x) / (.8 + .4 * d)) * clamp01(1.3 - Math.max(0, y - .6 - .15 * d));
+    const near = clamp01(1 - d / 26);
+    const b = .1 * near + .95 * cone * near * hlPower;
+    snowCol[k] = b; snowCol[k + 1] = b * .98; snowCol[k + 2] = b * .92;
+  }
+  snowGeo.attributes.position.needsUpdate = true;
+  snowGeo.attributes.color.needsUpdate = true;
+
+  updateCrawl(dt);
+  if (crashT >= 0) updateCrash(dt);
+  renderer.render(scene, camera);
+  if (!done) requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
