@@ -76,13 +76,13 @@
 
   <section id="view">
     <div class="split">
-      <div class="panel"><div class="label">LEFT &middot; GOLD</div><div class="big gold" id="nL">0</div><div class="toks" id="tL"></div></div>
-      <div class="panel"><div class="label">RIGHT &middot; GRAPE</div><div class="big grape" id="nR">0</div><div class="toks" id="tR"></div></div>
+      <div class="panel"><div class="label">LEFT &middot; GRAPE</div><div class="big grape" id="nL">0</div><div class="toks" id="tL"></div></div>
+      <div class="panel"><div class="label">RIGHT &middot; GOLD</div><div class="big gold" id="nR">0</div><div class="toks" id="tR"></div></div>
     </div>
     <div class="panel">
       <div class="label">BALANCE</div>
       <div class="meta"><span id="pL">L 0%</span><span id="tot">0 souls</span><span id="pR">R 0%</span></div>
-      <div class="bar"><i id="bL" style="background:var(--gold)"></i><i id="bR" style="background:var(--grape)"></i></div>
+      <div class="bar"><i id="bL" style="background:var(--grape)"></i><i id="bR" style="background:var(--gold)"></i></div>
       <div class="label" style="margin-top:18px">THRESHOLD TO CHAPTER 2</div>
       <div class="seg" id="seg"></div>
     </div>
@@ -137,7 +137,7 @@
   }
   function render(d) {
     $("nL").textContent = d.L; $("nR").textContent = d.R;
-    $("tL").innerHTML = COIN.repeat(Math.min(d.L, 40)); $("tR").innerHTML = GRAPE.repeat(Math.min(d.R, 40));
+    $("tL").innerHTML = GRAPE.repeat(Math.min(d.L, 40)); $("tR").innerHTML = COIN.repeat(Math.min(d.R, 40));
     const pL = d.total ? Math.round(100 * d.L / d.total) : 0, pR = d.total ? 100 - pL : 0;
     $("pL").textContent = `L ${pL}%`; $("pR").textContent = `R ${pR}%`; $("tot").textContent = `${d.total} soul${d.total === 1 ? "" : "s"}`;
     $("bL").style.width = pL + "%"; $("bR").style.width = pR + "%";
@@ -146,9 +146,9 @@
     $("chart").innerHTML = [...Array(14)].map((_, i) => {
       const k = 13 - i, es = d.entries.filter(e => { const t = Date.parse(e.time); return t <= now - k * day && t > now - (k + 1) * day; });
       const l = es.filter(e => e.side === "L").length, r = es.length - l, dt = new Date(now - k * day);
-      return `<div class="d" title="${l} left, ${r} right"><i style="height:${90 * r / max}%;background:var(--grape)"></i><i style="height:${90 * l / max}%;background:var(--gold)"></i><span>${dt.getDate()}</span></div>`;
+      return `<div class="d" title="${l} left, ${r} right"><i style="height:${90 * r / max}%;background:var(--gold)"></i><i style="height:${90 * l / max}%;background:var(--grape)"></i><span>${dt.getDate()}</span></div>`;
     }).join("");
-    $("rows").innerHTML = d.entries.slice().reverse().map(e => `<tr><td class="n">${esc(e.n)}</td><td>${esc(e.name)}</td><td class="${e.side === "L" ? "gold" : "grape"}">${e.side === "L" ? "LEFT" : "RIGHT"}</td><td class="t">${esc(e.time ? new Date(e.time).toLocaleString() : "")}</td></tr>`).join("")
+    $("rows").innerHTML = d.entries.slice().reverse().map(e => `<tr><td class="n">${esc(e.n)}</td><td>${esc(e.name)}</td><td class="${e.side === "L" ? "grape" : "gold"}">${e.side === "L" ? "LEFT" : "RIGHT"}</td><td class="t">${esc(e.time ? new Date(e.time).toLocaleString() : "")}</td></tr>`).join("")
       || `<tr><td colspan="4" style="color:var(--dim)">No one has chosen yet.</td></tr>`;
     $("mode").textContent = VOTES_API ? "◈ linked to the Worker" : "◈ local echo: choices kept in this browser";
     $("sync").textContent = "synced " + new Date().toLocaleTimeString();

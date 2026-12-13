@@ -27,62 +27,41 @@
     overflow: hidden;
   }
 
-  /* =================== LANDING =================== */
+  /* =================== LANDING: dark gothic classical =================== */
   #snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #landing { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.2vh;
+    background: radial-gradient(ellipse 60% 55% at 50% 46%, #22103a 0%, #110a1c 45%, #050308 100%); }
+  #landing::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 30% 40% at 50% 46%, rgba(130,70,190,.16), transparent 70%); animation: aura 9s ease-in-out infinite; }
+  @keyframes aura { 50% { opacity: .55; } }
+  .lcol { position: absolute; top: 9vh; height: 82vh; width: 7vh; opacity: .42; filter: brightness(.32) sepia(1) hue-rotate(215deg) saturate(1.6); }
+  .lcol svg { width: 100%; height: 100%; display: block; }
+  #lcolL { left: 13%; } #lcolR { right: 13%; }
+  #arch { position: relative; z-index: 1; height: min(74vh, 118vw); aspect-ratio: 80 / 128; perspective: 900px; }
+  #arch canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #door { position: absolute; inset: 0; border: none; padding: 0; background: none; cursor: pointer;
+    transform-origin: 20% 50%; transition: transform 1.3s steps(9), filter .5s; }
+  #door:hover { filter: brightness(1.12) drop-shadow(0 0 1.2vh rgba(170,110,230,.45)); }
+  #door.open { transform: rotateY(-102deg); }
+  #lab { position: relative; z-index: 1; white-space: pre; font-family: "Uncial Antiqua", serif; font-size: clamp(16px, 2.6vh, 30px);
+    letter-spacing: .12em; color: #e9d29a; opacity: 0; text-shadow: 0 0 .6em rgba(240,198,110,.55), 0 0 1.6em rgba(220,170,80,.25); }
+  #lab.show { animation: labin 3s ease-out forwards, labglow 5s ease-in-out 3s infinite; }
+  @keyframes labin { to { opacity: .62; } }
+  @keyframes labglow { 50% { text-shadow: 0 0 .8em rgba(250,214,130,.7), 0 0 2em rgba(230,180,90,.35); } }
 
-  #landing {
-    position: relative; z-index: 1; text-align: center;
-    padding: 2.5rem clamp(1rem, 4vw, 3rem);
-    background: var(--bg);
-    border: 6px solid var(--red);
-    box-shadow: 0 0 0 6px var(--green), 0 0 0 12px var(--red), 8px 8px 0 12px rgba(0,0,0,.5);
-    transition: opacity .6s steps(4);
-  }
-  .lights { position: absolute; top: -22px; left: 0; right: 0; display: flex; justify-content: space-around; }
-  .lights i { width: 12px; height: 16px; display: block; animation: bulb 1.2s steps(1) infinite; }
-  .lights i:nth-child(4n+1) { background: var(--red);   animation-delay: 0s; }
-  .lights i:nth-child(4n+2) { background: var(--green); animation-delay: .3s; }
-  .lights i:nth-child(4n+3) { background: var(--gold);  animation-delay: .6s; }
-  .lights i:nth-child(4n+4) { background: var(--cream); animation-delay: .9s; }
-  @keyframes bulb { 50% { opacity: .2; } }
+  /* ---- passage: what follows the door ---- */
+  #passage { position: fixed; inset: 0; z-index: 30; background: #000; display: none; opacity: 0; }
+  #passage.show { display: block; animation: fadein 1s steps(6) forwards; }
+  #passage.out { animation: fadeout 1.4s steps(7) forwards; }
+  #pbreath { position: absolute; left: 50%; top: 46%; width: min(44vw, 58vh); transform: translate(-50%, -50%); image-rendering: pixelated; display: none; }
+  #pbreath.on { display: block; }
+  #loading { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; display: none;
+    font-family: "Press Start 2P", monospace; font-size: clamp(12px, 2vw, 22px); letter-spacing: .2em; color: #e9d29a; }
+  #loading.on { display: block; animation: beat calc(60s / 112) steps(4) infinite; }
+  @keyframes beat { 0% { opacity: 1; text-shadow: 0 0 .5em #f0c66e, 0 0 1.4em rgba(240,198,110,.6); }
+                    50% { opacity: .45; text-shadow: 0 0 .1em rgba(240,198,110,.3); } }
 
-  .label { font-size: clamp(.55rem, 1.6vw, .8rem); color: var(--gold); margin-bottom: 2rem; letter-spacing: .15em; }
-  .clock { display: flex; gap: clamp(.5rem, 2vw, 1.5rem); justify-content: center; align-items: flex-start; }
-  .unit { display: flex; flex-direction: column; align-items: center; }
-  .num {
-    font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1; padding: .9rem .7rem .7rem;
-    background: var(--red); color: var(--cream);
-    box-shadow: inset -6px -6px 0 var(--red-dk), 6px 6px 0 var(--green-dk);
-    font-variant-numeric: tabular-nums;
-  }
-  .unit:nth-child(3) .num { background: var(--green); box-shadow: inset -6px -6px 0 var(--green-dk), 6px 6px 0 var(--red-dk); }
-  .cap { font-size: .55rem; margin-top: 1rem; color: var(--green); }
-  .sep { font-size: clamp(1.8rem, 7vw, 4.5rem); line-height: 1.6; color: var(--gold); animation: bulb 1s steps(1) infinite; }
-  .log { margin-top: 2.5rem; min-height: 1.4em; font-size: clamp(.5rem, 1.4vw, .7rem); }
-  .cursor { animation: bulb 1s steps(1) infinite; }
-
-  /* ---- red door ---- */
-  #gate { display: none; margin: 2.2rem auto 0; width: 104px; perspective: 500px; }
-  #gate.show { display: block; }
-  .doorframe {
-    position: relative; width: 104px; height: 168px; background: #000;
-    box-shadow: 0 0 0 6px var(--green-dk), 0 0 0 10px var(--green), 6px 6px 0 10px rgba(0,0,0,.5);
-  }
-  #door {
-    position: absolute; inset: 0; cursor: pointer; border: none;
-    background: var(--red); color: var(--cream); font-family: inherit;
-    box-shadow: inset 6px 6px 0 var(--red-lt), inset -6px -6px 0 var(--red-dk);
-    transform-origin: left center;
-    transition: transform .9s steps(6);
-  }
-  #door:hover { filter: brightness(1.12); }
-  #door.open { transform: rotateY(-105deg); }
-  #door .panel { position: absolute; left: 16px; right: 16px; box-shadow: inset 4px 4px 0 var(--red-dk), inset -4px -4px 0 var(--red-lt); }
-  #door .p1 { top: 16px; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: .5rem; line-height: 1; }
-  #door .p2 { top: 86px; height: 66px; }
-  #door .p1 span { animation: bulb 1s steps(1) infinite; }
-  #door .knob { position: absolute; right: 9px; top: 92px; width: 8px; height: 8px; background: var(--gold); box-shadow: 2px 2px 0 #8a6a1e; }
-
+  #sound { display: none !important; }
   #sound {
     position: fixed; bottom: 1rem; right: 1rem; z-index: 2; font-family: inherit; font-size: .6rem; cursor: pointer;
     color: var(--cream); background: var(--red); border: none; padding: .7rem .9rem;
@@ -301,6 +280,127 @@
   #dnext.on { display: block; }
   @keyframes bob { 50% { transform: translateY(-.6cqw); } }
 
+  /* ---- MACRO "Interaction": hover floats the thing up +30%; it settles back by itself unless clicked ---- */
+  .ix { transition: transform .24s steps(3), filter .24s steps(3); cursor: pointer; }
+  .ix.ix-on { animation: ixfloat 1.2s steps(6) infinite; filter: brightness(1.15); z-index: 2; position: relative; }
+  @keyframes ixfloat { 0%, 100% { transform: scale(1.3) translateY(0); } 50% { transform: scale(1.3) translateY(-6%); } }
+
+  /* ---- the Note: popup, glowing scroll, and its textbox (16-bit, violet and gold) ---- */
+  .glow svg, svg.glow { animation: faintglow 2.6s steps(6) infinite; }
+  @keyframes faintglow { 0%, 100% { filter: drop-shadow(0 0 .3cqw rgba(242,214,140,.35)); } 50% { filter: drop-shadow(0 0 1.1cqw rgba(250,226,160,.7)); } }
+  #notepop { position: absolute; left: 50%; top: 4cqw; transform: translate(-50%, -200%); pointer-events: none; z-index: 9;
+    background: #1d1230; color: #efe4c8; padding: 1.3cqw 2.4cqw; display: flex; align-items: center; gap: 1.6cqw; font-size: 1.8cqw;
+    box-shadow: 0 0 0 .5cqw #c9a35a, 0 0 0 1cqw #4a2d6b, .8cqw .8cqw 0 1cqw rgba(0,0,0,.6), 0 0 3cqw rgba(240,200,120,.25);
+    transition: transform .5s steps(5); }
+  #notepop.show { transform: translate(-50%, 0); }
+  #notepop:not(.show) { visibility: hidden; transition: transform .5s steps(5), visibility 0s .5s; }
+  #notepop svg { width: 6cqw; display: block; }
+  #note { position: absolute; left: 6%; right: 6%; top: 7%; bottom: 7%; z-index: 11; display: none; cursor: pointer;
+    padding: 3.4cqw 3.6cqw 4.2cqw; color: #efe4c8; font-family: "Press Start 2P", monospace; font-size: 1.75cqw; line-height: 2;
+    background: #1b1030; box-shadow: inset .6cqw .6cqw 0 #2c1c48, inset -.6cqw -.6cqw 0 #120a20,
+      0 0 0 .5cqw #c9a35a, 0 0 0 1cqw #4a2d6b, 0 0 0 1.4cqw #120a20, 1cqw 1cqw 0 1.4cqw rgba(0,0,0,.6); }
+  #note.show { display: flex; flex-direction: column; animation: dlgin .4s steps(4) both; }
+  #note i.c { position: absolute; width: 1.6cqw; height: 1.6cqw; background: #c9a35a; box-shadow: inset -.4cqw -.4cqw 0 #7d5e28; }
+  #note i.c1 { left: -.5cqw; top: -.5cqw; } #note i.c2 { left: -.5cqw; bottom: -.5cqw; } #note i.c3 { right: -.5cqw; bottom: -.5cqw; }
+  #notewip { display: none; text-align: center; font-size: 4.2cqw; line-height: 1.3; color: #ffe9a8; margin-bottom: 1.6cqw;
+    text-shadow: .25cqw 0 0 #ffe9a8, .3cqw .3cqw 0 #6b1d2c, 0 0 1.4cqw rgba(255,200,90,.45); }
+  #notewip.on { display: block; }
+  #notestage { position: relative; flex: 1; display: none; }
+  #notestage.on { display: block; }
+  #charon { position: absolute; left: 3%; bottom: 0; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 1.6s steps(8); }
+  #charon.on { opacity: 1; }
+  #notetext { white-space: pre-line; min-height: 4em; }
+  #notetext em { font-style: italic; }
+  #note .w { white-space: nowrap; }
+  #notetext .tr, #notewip .tr, #notetext.big .w > span { display: inline-block; animation: ntremble .16s steps(2) infinite; }
+  @keyframes ntremble { 0% { transform: translate(.12cqw, -.1cqw); } 50% { transform: translate(-.12cqw, .12cqw); } 100% { transform: translate(.1cqw, .05cqw); } }
+  #notetext.big { font-size: 5.4cqw; text-align: center; line-height: 1.4; }
+  #notetext.silk { font-family: "Uncial Antiqua", serif; font-size: 3.4cqw; text-align: center; letter-spacing: .08em; }
+  #notetext.silk .w > span { display: inline-block; color: transparent; opacity: .78;
+    background: linear-gradient(100deg, #8d95a8, #f4f6fb, #b8c0d0, #ffffff, #9aa3b5); background-size: 400% 100%; -webkit-background-clip: text; background-clip: text;
+    animation: silk 3.2s ease-in-out infinite, wisp 2.4s ease-in-out infinite; text-shadow: none;
+    filter: drop-shadow(0 0 .5cqw rgba(220,228,245,.45)); }
+  @keyframes silk { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes wisp { 0%, 100% { transform: translateY(0); opacity: .78; } 50% { transform: translateY(-.35cqw); opacity: .5; } }
+  #notenext { position: absolute; right: 3cqw; bottom: 2cqw; width: 2.2cqw; height: 2.2cqw; background: #f2c14e; display: none;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: inset -.5cqw -.5cqw 0 #a8741c; animation: dpulse .9s steps(3) infinite; }
+  #notenext.on { display: block; }
+  @keyframes dpulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-.5cqw) scale(1.12); filter: brightness(1.4); } }
+  #coinwrap { position: absolute; z-index: 3; display: none; transition: left 1.6s steps(12), top 1.6s steps(12), width 1.6s steps(12); }
+  #coinwrap.on { display: block; }
+  #coinface svg { width: 100%; display: block; filter: drop-shadow(0 0 1cqw rgba(240,190,90,.4)); }
+
+  /* ---- THE LAB, first visit: blossom-fire world, burning hymn, breeze title, dedication ---- */
+  #screen > #apollo { opacity: 0; transition: opacity 3s steps(10); }
+  #screen > #apollo.on { opacity: 1; }
+  #hymnwrap { position: absolute; left: 8%; right: 8%; top: 0; text-align: center; pointer-events: none; opacity: 0; will-change: transform;
+    font-family: "Uncial Antiqua", serif; font-size: 2.6cqw; line-height: 1.95; transition: opacity 2s steps(8); }
+  #hymnwrap.on, #hymnveil.on { opacity: 1; }
+  #hymnveil { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2s steps(8);
+    background: linear-gradient(90deg, transparent 4%, rgba(18,2,14,.58) 20%, rgba(18,2,14,.66) 50%, rgba(18,2,14,.58) 80%, transparent 96%); }
+  #hymntext { white-space: pre-line; }
+  #hymntext .w { display: inline-block; color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(0deg, #fffbe6 0%, #ffe47a 20%, #ffae3a 42%, #ff7a26 62%, #ffd24a 82%, #fffbe6 100%);
+    background-size: 100% 260%; animation: flame 1.3s linear infinite, lick .42s steps(3) infinite;
+    filter: drop-shadow(.12cqw .12cqw 0 #140200) drop-shadow(0 0 .12cqw #140200) drop-shadow(0 0 .7cqw rgba(255,118,24,.7)); }
+  @keyframes flame { from { background-position: 0 0; } to { background-position: 0 -260%; } }
+  @keyframes lick { 0% { transform: skewX(0) scaleY(1); } 33% { transform: skewX(-2deg) scaleY(1.04); } 66% { transform: skewX(1.5deg) scaleY(.98); } }
+  #hymntitle { margin-top: 3.2em; font-size: 1.75em; line-height: 1.4; color: #ffe7a3; white-space: nowrap;
+    text-shadow: 0 0 .5cqw rgba(255,214,120,.8), 0 0 1.6cqw rgba(255,170,60,.45), .15cqw .15cqw 0 #3a1400; }
+  #hymntitle span { display: inline-block; animation: breeze 4.2s ease-in-out infinite; }
+  @keyframes breeze { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(.25cqw, -.55cqw) rotate(-3deg); }
+                      50% { transform: translate(.5cqw, -.15cqw) rotate(1.5deg); } 75% { transform: translate(.2cqw, .3cqw) rotate(2.5deg); } }
+  #apollofade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 2.6s steps(10); }
+  #apollofade.on { opacity: 1; }
+  #circle { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 0 12%; background: #000;
+    opacity: 1; transition: opacity 1.2s steps(6); }
+  #circle.show { display: flex; } #circle.out { opacity: 0; }
+  #circletext { font-family: "Press Start 2P", monospace; font-size: 1.9cqw; line-height: 2.2; color: #e9d29a; text-align: center;
+    text-shadow: 0 0 .6cqw rgba(240,198,110,.45); }
+
+  /* ---- SKIP: the WHOOSH transition ---- */
+  #whoosh { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: none; overflow: hidden; }
+  #whoosh.go { display: block; animation: whooshfade 1.1s steps(9) forwards; }
+  #whoosh::before { content: ""; position: absolute; inset: -10% -50%;
+    background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(255,255,255,.9) 9px 11px, transparent 11px 23px, rgba(233,210,154,.75) 23px 24px, transparent 24px 31px);
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 17%, transparent 17% 24%, #000 24% 29%, transparent 29% 41%);
+    mask-image: repeating-linear-gradient(90deg, #000 0 17%, transparent 17% 24%, #000 24% 29%, transparent 29% 41%);
+    animation: whooshstreak .22s steps(4) infinite; }
+  #whoosh::after { content: "WHOOSH!"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) skewX(-14deg);
+    font-family: "Press Start 2P", monospace; font-size: clamp(22px, 5vw, 64px); color: #fff; letter-spacing: .1em;
+    text-shadow: .3em 0 0 rgba(233,210,154,.6), .6em 0 0 rgba(233,210,154,.3), .06em .06em 0 #3a1400; animation: whooshword 1.1s steps(8) forwards; }
+  @keyframes whooshstreak { from { transform: translateX(0); } to { transform: translateX(-20.5%); } }
+  @keyframes whooshfade { 0% { background: rgba(255,255,255,0); opacity: 1; } 30% { background: rgba(255,255,255,.95); } 55% { background: #000; opacity: 1; } 100% { background: #000; opacity: 0; } }
+  @keyframes whooshword { 0% { transform: translate(40%, -50%) skewX(-14deg); opacity: 0; } 20% { opacity: 1; } 60% { transform: translate(-60%, -50%) skewX(-14deg); opacity: 1; } 100% { transform: translate(-160%, -50%) skewX(-14deg); opacity: 0; } }
+
+  /* ---- the blue mouse: every 13 s, bottom-right; click it for the Stars ---- */
+  #mouse { position: fixed; right: 14px; bottom: 12px; z-index: 75; width: 66px; padding: 0; border: none; background: none; cursor: pointer;
+    display: none; }
+  #mouse.on { display: block; }
+  #mouse.in { animation: mousein 1s steps(8) forwards; }
+  #mouse.out { animation: mouseout 1s steps(8) forwards; }
+  @keyframes mousein { from { transform: translateX(160%); } to { transform: translateX(0); } }
+  @keyframes mouseout { from { transform: translateX(0) scaleX(-1); } to { transform: translateX(160%) scaleX(-1); } }
+  #mouse:hover #mousebody svg { filter: drop-shadow(0 0 4px rgba(127,180,255,.9)); }
+  #mousebody svg { width: 100%; display: block; image-rendering: pixelated; }
+  #mousez { position: absolute; left: 40%; top: -40%; font: 12px "Press Start 2P", monospace; color: #9cc2ff; display: none; }
+  #mouse.sleep #mousez { display: block; animation: zzz 1s steps(4) infinite; }
+  @keyframes zzz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(12px, -16px); opacity: 0; } }
+
+  /* ---- MACRO "ESC": red glossy pulsing button, top-right; a click or the Escape key pops it and ends the process ---- */
+  .escbtn { position: absolute; top: -2cqw; right: -2cqw; z-index: 4; padding: .9cqw 1.3cqw; border: none; cursor: pointer;
+    font-family: "Press Start 2P", monospace; font-size: 1.6cqw; color: #fff; text-shadow: .2cqw .2cqw 0 #6e0d0d;
+    background: linear-gradient(#ff9a9a 0 22%, #ff4f4f 22% 48%, #d62828 48% 78%, #a81616 78%);
+    box-shadow: inset -.35cqw -.35cqw 0 #7a0e0e, inset .35cqw .35cqw 0 #ffc4c4, 0 0 0 .3cqw #2a0808, .4cqw .4cqw 0 .3cqw rgba(0,0,0,.6);
+    animation: escpulse 1s steps(4) infinite; }
+  .escbtn::after { content: ""; position: absolute; top: 18%; left: -10%; width: 22%; height: 30%; background: rgba(255,255,255,.75);
+    animation: gloss 2.2s steps(10) infinite; }
+  .escbtn { overflow: hidden; }
+  @keyframes escpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); filter: brightness(1.15); } }
+  @keyframes gloss { 0% { left: -30%; } 60%, 100% { left: 110%; } }
+  .escbtn.pop { animation: escpop .36s steps(4) forwards; }
+  @keyframes escpop { 0% { transform: scale(1); } 40% { transform: scale(1.6); filter: brightness(2); } 100% { transform: scale(0); opacity: 0; } }
+
   /* ---- Pan ---- */
   #namebox .warn { font-size: 1.2cqw; color: #7d818a; margin-top: -2cqw; }
   #searchlights { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none;
@@ -360,6 +460,29 @@
   @keyframes phialsway { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
   @keyframes swirl { to { transform: rotate(360deg); } }
 
+  /* ---- Quiz Wall: grey stone, bolted, shown to returning players ---- */
+  #quizwall { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: #1a1918 center/256px 128px repeat;
+    image-rendering: pixelated; font-family: "Press Start 2P", monospace; }
+  #quizwall.show { display: grid; }
+  #quizwall .slab { position: relative; padding: 3.2rem 3rem 2.6rem; text-align: center; background: inherit; background-size: 192px 96px;
+    box-shadow: inset 6px 6px 0 #5a5752, inset -6px -6px 0 #121110, 0 0 0 6px #0c0b0a; }
+  #quizwall .bolt { position: absolute; width: 22px; height: 22px; background: #77736c; box-shadow: inset -4px -4px 0 #3a3835, inset 4px 4px 0 #a8a49c, 0 0 0 3px #0c0b0a;
+    transition: transform .25s steps(3); }
+  #quizwall .bolt::after { content: ""; position: absolute; left: 4px; right: 4px; top: 9px; height: 4px; background: #2a2826; }
+  #quizwall .b1 { left: 12px; top: 12px; } #quizwall .b2 { right: 12px; top: 12px; } #quizwall .b3 { left: 12px; bottom: 12px; } #quizwall .b4 { right: 12px; bottom: 12px; }
+  #quizwall.open .bolt { transform: rotate(90deg) translateY(-3px); }
+  #quizwall .q { font-family: "Uncial Antiqua", "Press Start 2P", serif; font-size: clamp(22px, 4vw, 44px); color: #d9d5cc; letter-spacing: .06em;
+    text-shadow: -2px -2px 0 #0e0d0c, 2px 2px 0 #6b6760; margin: 0 0 2rem; }
+  #quizwall input { width: 16ch; font: inherit; font-size: clamp(14px, 1.6vw, 18px); text-align: center; color: #e8e6e0; background: #141312; caret-color: #e8e6e0;
+    border: none; outline: none; padding: .8rem 1rem; box-shadow: inset 4px 4px 0 #050505, inset -4px -4px 0 #3c3a37; }
+  #quizwall .verdict { height: 1.4rem; margin-top: 1.4rem; font-size: clamp(11px, 1.2vw, 14px); letter-spacing: .2em; color: transparent; }
+  #quizwall.green input { color: #8dff6a; box-shadow: inset 4px 4px 0 #050505, inset -4px -4px 0 #2f6a22, 0 0 18px #4cff2a; }
+  #quizwall.green .verdict { color: #8dff6a; text-shadow: 0 0 10px #4cff2a; }
+  #quizwall.wrong .slab { animation: wallshake .3s steps(6); }
+  @keyframes wallshake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  #quizwall.gone { animation: wallgone 1s steps(8) forwards; }
+  @keyframes wallgone { to { opacity: 0; } }
+
   /* ---- The Chora: chiselled Doric lettering, marble, sea-coloured light ---- */
   @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fadeout { from { opacity: 1; } to { opacity: 0; } }
@@ -371,7 +494,10 @@
   @keyframes waves { 0% { background-position: 0% 50%; } 35% { background-position: 45% 50%; } 70% { background-position: 70% 50%; } 100% { background-position: 100% 50%; } }
   #chorabg { position: absolute; inset: 0; background-size: 36cqw auto; image-rendering: pixelated; pointer-events: none; opacity: 0; }
   #chorabg.show { animation: fadein 4s steps(12) forwards; }
-  #chorabg.show.out, #chora.show.out { animation: fadeout 4s steps(12) forwards; }
+  #chorabg.show.out, #chora.show.out, #dancers.show.out { animation: fadeout 4s steps(12) forwards; }
+  #dancers { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  #dancers.show { animation: fadein 4s steps(12) forwards; }
+  #screen > #dancers canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   #chora { position: absolute; inset: 0; display: none; pointer-events: none; text-align: center; }
   #chora.show { display: block; animation: fadein 4s steps(12) both; }
   #chora .col { position: absolute; top: 18%; width: 6cqw; height: 50cqw; }
@@ -387,6 +513,20 @@
   .tokrow .toks { display: flex; flex-wrap: wrap; gap: .4cqw; align-items: center; }
   .tokrow .toks svg { width: 3cqw; display: block; }
   .chcount { position: absolute; top: 79%; left: 0; right: 0; font-size: 2cqw; }
+  .chfirst { position: absolute; top: 81%; left: 0; right: 0; font-size: 2.3cqw; }
+  .chfirst.emph { animation: waves 3s ease-in-out infinite alternate, fierfloat 4.7s ease-in-out both;
+    background-image: linear-gradient(90deg, #fff4c0, #ffcc40, #ff8a1a, #ffe07a, #ff5a14, #ffd36a, #fff4c0);
+    filter: drop-shadow(0 0 .8cqw rgba(255,140,30,.9)) drop-shadow(0 0 2cqw rgba(255,90,20,.45)) drop-shadow(0 .35cqw 0 #2a0c00); }
+  @keyframes fierfloat { 0% { transform: translateY(0) scale(1); } 18% { transform: translateY(-1.3cqw) scale(1.14); } 45% { transform: translateY(-.5cqw) scale(1.08); }
+                         75% { transform: translateY(-1.1cqw) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
+  .chfirst.tick { animation: waves 7s ease-in-out infinite alternate, chtick .3s steps(3); }
+  @keyframes chtick { 50% { transform: scale(1.08); filter: drop-shadow(0 0 .6cqw rgba(255,214,120,.8)); } }
+  .tokrow .toks .tk { display: block; }
+  .tk.coin { animation: coindrop .5s steps(6) both; }
+  @keyframes coindrop { 0% { transform: translateY(-300%); opacity: 0; } 55% { transform: translateY(0) scaleY(.75); opacity: 1; } 78% { transform: translateY(-25%); } 100% { transform: none; } }
+  .tk.grape { animation: smush .55s steps(6) both; }
+  @keyframes smush { 0% { transform: translateY(-260%); opacity: 0; } 50% { transform: translateY(0) scale(1.4, .5); opacity: 1; } 75% { transform: scale(.88, 1.14); } 100% { transform: none; } }
+  .tk.mine svg { filter: drop-shadow(0 0 .5cqw #fff3b0) drop-shadow(0 0 1.2cqw rgba(255,230,150,.7)); }
   .chmore { position: absolute; top: 85.5%; left: 0; right: 0; font-size: 2cqw; }
   #ch2 { position: absolute; inset: 0; display: none; }
   #ch2.show { display: block; animation: fadein 2.4s steps(8) both; }
@@ -619,32 +759,72 @@ archive.org
 </script>
 <script type="text/plain" id="story-credit"></script>
 <script type="text/plain" id="story-title">The Raven Steals The Light</script>
+<!-- ============ THE LAB, first visit: the hymn (read aloud), its title, and the dedication ============ -->
+<script type="text/plain" id="hymn">
+Incense: manna
+Come, blessed Paian, slayer of Tityos;
+O Phoibos, Lykoreus, god of Memphis,
+bright famed giver of wealth, crying "ie!"
+With a golden lyre, herdsman, lord of seeds,
+Pythios, Titan, Gryneios, Smintheus,
+slayer of Python, and Delphic prophet.
+Wild, lovely, light-bringing daimon, renowned
+youth, you lead the Mousai in choral dance,
+flinging far arrows from a bow, holy
+finned-one, Didymeus, Loxias working
+from afar, Lord of Delos. Your eye sees
+all and brings light to mortals. Gold haired, you
+reveal accurate oracular words.
+Hear me praying for the people and have
+a kindly heart. For you see the boundless
+Aiether, and the rich earth from up above;
+and through the dead of night, in still silence,
+under starry-eyed darkness, you perceive
+the roots below. You hold the cosmic bounds.
+You have concern over the first and the last.
+Decked with flowers, you harmonize the poles
+with your quick-striking lyre, arriving now
+at the highest string, then turning downward
+to the lowest ones, in the Doric mode;
+balancing the poles you draw distinctions
+between living nations. In harmony
+you measure a common share to people,
+an equal mix of winter and summer
+for each of them; and you pick out the notes:
+the lowest with winter, and the highest
+for summer. In the Doric mode you play for Spring's much loved and flowery season.
+For this, mortals celebrate you in song,
+and call you Lord and Pan, the two-horned god
+who sends forth the whistling songs of the winds.
+Wherefore you hold the seal of the cosmos--
+hear, blessed one, the initiates' cry,
+supplicants, for you to be their saviour.
+</script>
+<script type="text/plain" id="hymn-title">To Apollo, by Orpheus</script>
+<script type="text/plain" id="circle-note">This is a cyberspace hosted on behalf of the self-declaredly official Prague Circle of Eco-Mythologists, reliant on and indebted to GitHub +your invested engagement, as well as many other crutches....</script>
 <!-- ================================================== -->
 <canvas id="snow"></canvas>
 
 <!-- =================== LANDING =================== -->
+<div id="quizwall" role="dialog" aria-label="Quiz wall">
+  <form class="slab" id="quizform" autocomplete="off">
+    <i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i>
+    <p class="q">WHAT IS "CYBER"?</p>
+    <input id="quizin" type="text" spellcheck="false" aria-label="Answer" maxlength="40">
+    <div class="verdict" id="quizverdict">ACCEPTED</div>
+  </form>
+</div>
 <main id="landing">
-  <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="label" id="label">* CONNECTION PENDING *</div>
-  <div class="clock">
-    <div class="unit"><span class="num" id="h">--</span><span class="cap">HRS</span></div>
-    <span class="sep">:</span>
-    <div class="unit"><span class="num" id="m">--</span><span class="cap">MIN</span></div>
-    <span class="sep">:</span>
-    <div class="unit"><span class="num" id="s">--</span><span class="cap">SEC</span></div>
+  <div class="lcol" id="lcolL"></div><div class="lcol" id="lcolR"></div>
+  <div id="arch">
+    <canvas id="doorframe" width="80" height="128"></canvas>
+    <button id="door" aria-label="Enter"><canvas id="doorleaf" width="80" height="128"></canvas></button>
   </div>
-  <div class="log"><span id="msg"></span><span class="cursor">_</span></div>
-
-  <div id="gate">
-    <div class="doorframe">
-      <button id="door" aria-label="Click me">
-        <div class="panel p1"><span>CLICK</span><span>ME</span></div>
-        <div class="panel p2"></div>
-        <div class="knob"></div>
-      </button>
-    </div>
-  </div>
+  <p id="lab">.. * the lab * .. </p>
 </main>
+<div id="whoosh" aria-hidden="true"></div>
+<button id="mouse" aria-label="A small blue mouse" title=""><span id="mousebody"></span><span id="mousez">z</span></button>
+<div id="passage"><canvas id="pbreath" width="64" height="40"></canvas><div id="loading">loading...</div></div>
 <button id="sound" aria-pressed="false">&#9834; SOUND OFF</button>
 
 <!-- =================== ROAD SCENE =================== -->
@@ -680,7 +860,13 @@ archive.org
     <div id="roadfade"></div>
     <div id="flash"></div>
     <div id="black"></div>
+    <canvas id="apollo" width="256" height="192"></canvas>
+    <div id="hymnveil"></div>
+    <div id="hymnwrap"><div id="hymntext"></div><div id="hymntitle"></div></div>
+    <div id="apollofade"></div>
+    <div id="circle"><p id="circletext"></p></div>
     <div id="chorabg"></div>
+    <div id="dancers"><canvas width="256" height="192"></canvas><canvas width="256" height="192"></canvas><canvas width="256" height="192"></canvas></div>
     <canvas id="searchlights" width="256" height="192"></canvas>
     <div id="pan"><div id="paninner"><canvas id="panL" width="80" height="128"></canvas><canvas id="panR" width="80" height="128"></canvas></div></div>
     <canvas id="snow2" width="256" height="192"></canvas>
@@ -690,10 +876,9 @@ archive.org
       <h2 class="doric chtitle">The Chora</h2>
       <div class="doric chpct" id="chorapct"></div>
       <div id="choraskull"></div>
-      <div class="tokrow r1"><span class="tlab">LEFT <b id="countL"></b></span><span class="toks" id="coinsL"></span></div>
-      <div class="tokrow r2"><span class="tlab">RIGHT <b id="countR"></b></span><span class="toks" id="grapesR"></span></div>
-      <div class="doric chcount" id="choracount"></div>
-      <div class="doric chmore" id="choramore"></div>
+      <div class="tokrow r1"><span class="tlab">LEFT <b id="countL"></b></span><span class="toks" id="tokL"></span></div>
+      <div class="tokrow r2"><span class="tlab">RIGHT <b id="countR"></b></span><span class="toks" id="tokR"></span></div>
+      <div class="doric chfirst" id="chorafirst"></div>
     </div>
     <canvas id="justice" width="96" height="72"></canvas>
     <div id="ch2"><canvas id="scene2" width="256" height="192"></canvas><h2 class="doric">Chapter 2</h2><div id="phase"></div>
@@ -720,6 +905,15 @@ archive.org
         <div class="grid" id="grid"></div>
         <div id="invname"></div>
       </div>
+    </div>
+    <div id="notepop"><span id="notepopicon"></span><span><em style="font-style:normal;display:inline-block;transform:skewX(-12deg)">Note</em></span></div>
+    <div id="note" role="dialog" aria-label="Note" aria-live="polite">
+      <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i>
+      <div id="notewip"></div>
+      <div id="notestage"><canvas id="charon" width="64" height="96"></canvas></div>
+      <div id="notetext"></div>
+      <div id="notenext" aria-hidden="true"></div>
+      <div id="coinwrap"><div id="coinface"></div></div>
     </div>
     <div id="dialog" role="dialog" aria-live="polite"><div id="dtext"></div><div id="dnext" aria-hidden="true"></div></div>
     <div id="chatboard" role="dialog" aria-label="Chat board">
@@ -799,40 +993,10 @@ const AT_DOOR = (() => { try { const v = sessionStorage.getItem("threshold.atdoo
 const T_OPEN = AT_DOOR ? LOADED_AT - 1000 : PREVIEW ? LOADED_AT + PREVIEW_COUNTDOWN * 1000 : OPEN_AT;
 const T_DOOR = AT_DOOR ? LOADED_AT - 1000 : PREVIEW ? T_OPEN + PREVIEW_DOOR_DELAY * 1000 : DOOR_AT;
 const now = () => Date.now();
-const wait = ms => new Promise(r => setTimeout(r, ms));
+let epoch = 0;                                   // bumped by a skip: sequences from before it stop where they are
+const wait = ms => { const e = epoch; return new Promise(r => setTimeout(() => { if (e === epoch) r(); }, ms)); };
 const PLAYLIST = TRACK_NAMES.map((name, i) => ({ name, wav: `audio/${pad(i + 1)}-hard.mp3`, mp3: `audio/${pad(i + 1)}.mp3`,
   missing: !AVAILABLE_TRACKS.includes(i + 1) }));
-
-/* =====================================================================
-   COUNTDOWN — never negative: remaining time is clamped at 0
-   ===================================================================== */
-function remainingSeconds(t) { return Math.max(0, Math.ceil((T_OPEN - t) / 1000)); }
-
-const lines = ["HANDSHAKE ........ OK", "LOCATING DOOR .... OK", "DOOR IS SEALED", "WAITING"];
-let tick = 0, timer = null, gateShown = false;
-function update() {
-  const t = now();
-  const total = remainingSeconds(t);
-  $("h").textContent = pad(Math.floor(total / 3600));
-  $("m").textContent = pad(Math.floor((total % 3600) / 60));
-  $("s").textContent = pad(total % 60);
-
-  if (total > 0) {
-    if (tick % 4 === 0) $("msg").textContent = lines[(tick / 4) % lines.length];
-    tick++;
-  } else if (t < T_DOOR) {
-    $("label").textContent = "* CONNECTION ESTABLISHED *";
-    $("msg").textContent = "THE DOOR IS TAKING SHAPE";
-  } else {
-    $("label").textContent = "* CONNECTION ESTABLISHED *";
-    $("msg").textContent = "THE DOOR IS OPEN";
-    $("gate").classList.add("show");
-    gateShown = true;
-    clearInterval(timer);
-  }
-}
-update();
-if (!gateShown) timer = setInterval(update, 1000);
 
 /* =====================================================================
    LANDING SNOW (2D pixel snow)
@@ -845,21 +1009,23 @@ function resize() {
   H = cv.height = Math.ceil(innerHeight / PX);
   cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
   cv.style.imageRendering = "pixelated";
-  flakes = Array.from({ length: Math.round(W * H / 900) }, () => newFlake(true));
+  flakes = Array.from({ length: Math.round(W * H / 1400) }, () => newFlake(true));
 }
-function newFlake(anyY) {
-  return { x: Math.random() * W, y: anyY ? Math.random() * H : -2, v: .15 + Math.random() * .35,
-           s: Math.random() < .2 ? 2 : 1, p: Math.random() * Math.PI * 2 };
+function newFlake(anyY) {                             // faint motes of gold and violet, drifting up
+  return { x: Math.random() * W, y: anyY ? Math.random() * H : H + 2, v: .04 + Math.random() * .12,
+           s: Math.random() < .15 ? 2 : 1, p: Math.random() * Math.PI * 2, gold: Math.random() < .6 };
 }
 function snow() {
   if (!snowOn) return;
   cx.clearRect(0, 0, W, H);
-  cx.fillStyle = "#f6edd5";
   for (const f of flakes) {
-    f.y += f.v; f.p += .02;
-    cx.fillRect(Math.round(f.x + Math.sin(f.p) * 1.5), Math.round(f.y), f.s, f.s);
-    if (f.y > H) Object.assign(f, newFlake(false));
+    f.y -= f.v; f.p += .015;
+    cx.globalAlpha = .18 + .3 * (.5 + .5 * Math.sin(f.p * 2.3));
+    cx.fillStyle = f.gold ? "#d9b56e" : "#8a5cc0";
+    cx.fillRect(Math.round(f.x + Math.sin(f.p) * 2), Math.round(f.y), f.s, f.s);
+    if (f.y < -2) Object.assign(f, newFlake(false));
   }
+  cx.globalAlpha = 1;
   requestAnimationFrame(snow);
 }
 addEventListener("resize", resize);
@@ -953,23 +1119,763 @@ function sfxCrash() {
 /* =====================================================================
    DOOR -> ROAD
    ===================================================================== */
-$("door").addEventListener("click", () => {
-  audio();                               // unlock audio during the click
+let entering = false;
+function enterDoor(fromWall) {
+  if (entering) return; entering = true;
+  audio();                               // unlock audio during the click / keypress
   setJingle(false);
+  radioInit(); loadReader();
+  if (!fromWall) { $("door").classList.add("open"); sfxCreak(); }
+  setTimeout(passage, fromWall ? 0 : 1400);
+}
+$("door").addEventListener("click", () => enterDoor(false));
+setTimeout(() => $("lab").classList.add("show"), 3000);   // ".. * the lab * .." three seconds after arrival
+
+const PASSAGE_BREATHS = 8, PASSAGE_BLACK = 1.2, LOADING_BPM = 112, LOADING_BEATS = 8;
+async function passage() {
+  const p = $("passage"); p.classList.add("show");
+  await wait(1000);
+  $("landing").style.display = "none"; snowOn = false; cv.style.display = "none"; doorArt.on = false;
+  const c = $("pbreath"), g = c.getContext("2d"), frames = breathFrames();   // the breath from Pan's scene
+  c.classList.add("on");
+  for (let n = 0; n < PASSAGE_BREATHS; n++) {
+    sfxBreath();
+    for (let k = 0; k < 5; k++) { g.putImageData(frames[k], 0, 0); await wait(BREATH_MS[k]); }
+  }
+  c.classList.remove("on");
+  await wait(PASSAGE_BLACK * 1000);
+  $("loading").classList.add("on");
+  await wait(LOADING_BEATS * 60000 / LOADING_BPM);
+  $("loading").classList.remove("on");
+  const st = $("stage"); st.style.display = "flex";
+  requestAnimationFrame(() => requestAnimationFrame(() => st.classList.add("show")));
+  p.classList.add("out"); setTimeout(() => { p.style.display = "none"; }, 1500);
+  loadCheckpoint();
+}
+function sfxCreak() {                                 // an old door on iron hinges
+  audio(); const t = ac.currentTime;
+  const o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(62, t + 1.2);
+  lfo.frequency.value = 17; lg.gain.value = 14; lfo.connect(lg).connect(o.frequency);
+  bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 3;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t + .15); g.gain.linearRampToValueAtTime(.1, t + .9); g.gain.linearRampToValueAtTime(0, t + 1.3);
+  o.connect(bp).connect(g).connect(fxOut()); o.start(t); lfo.start(t); o.stop(t + 1.35); lfo.stop(t + 1.35);
+}
+
+/* ---- the purple door: pixel art, three trinity knots inlaid, shifting very slightly ---- */
+const doorArt = { on: true };
+setTimeout(function drawDoor() {            // after the whole script has loaded
+  const W = 80, H = 128, X0 = 16, X1 = 64, YS = 56, R = 36, YB = 122;
+  const inArch = (x, y, o) => x >= X0 - o && x < X1 + o && y < YB && (y >= YS ||
+    (Math.hypot(x + .5 - (X0 + R), y + .5 - YS) <= R + o && Math.hypot(x + .5 - (X1 - R), y + .5 - YS) <= R + o));
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const R1 = rng(23), dith = (x, y) => BAYER4[(y & 3) * 4 + (x & 3)] - .5;
+  const STONE = ["#16131b", "#1f1b27", "#292433", "#332c40", "#3f374f", "#4d4460"].map(hex);
+  const WOOD = ["#12061c", "#1c0b2b", "#27113b", "#33174c", "#40205e", "#4f2a72"].map(hex);
+  const ramp = (pal, l, x, y) => pal[Math.max(0, Math.min(pal.length - 1, Math.round(l * (pal.length - 1) + dith(x, y) * .9)))];
+  // the frame: stone voussoirs, jambs, a step
+  const fg = $("doorframe").getContext("2d"), fi = fg.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let col = null;
+    if (inArch(x, y, 0)) col = [5, 3, 8];
+    else if (inArch(x, y, 8) || (y >= YB && y < H && x >= X0 - 12 && x < X1 + 12)) {
+      let l = .42 + (R1() - .5) * .22;
+      const inner = inArch(x, y, 1), outer = !inArch(x, y, 7);
+      if (y < YS) { const a = Math.atan2(y + .5 - YS, x + .5 - 40); if (Math.abs(((a / (Math.PI / 9)) % 1 + 1) % 1 - .5) > .45) l = .05; }
+      else if (y < YB && (y - YS) % 11 === 0) l = .05;
+      if (y >= YB) l = y === YB ? .75 : .3 + (R1() - .5) * .2;
+      if (inner && y < YB) l = .85; if (outer && y < YB) l = Math.min(l, .15);
+      col = ramp(STONE, l, x, y);
+    }
+    if (col) { const i = (y * W + x) * 4; fi.data[i] = col[0]; fi.data[i + 1] = col[1]; fi.data[i + 2] = col[2]; fi.data[i + 3] = 255; }
+  }
+  fg.putImageData(fi, 0, 0);
+  // the leaf: purple planks, iron straps, a ring
+  const lg = $("doorleaf").getContext("2d"), base = lg.createImageData(W, H), R2 = rng(41);
+  const KNOTS = [[40, 40, 10, 0], [40, 84, 7.5, 2.1], [40, 111, 6, 4.2]];   // x, y, size, phase
+  const knotPts = (kx, ky, r, rot) => {
+    // the triquetra: three circles through each other's centres; their arcs inside one another make three
+    // interlaced pointed lobes; plus the circle woven through them
+    const pts = new Map(), side = r / 1.155, cr = side / Math.sqrt(3);
+    const C = [0, 1, 2].map(k => { const a = rot - Math.PI / 2 + Math.PI / 3 + k * 2 * Math.PI / 3; return [kx + Math.cos(a) * cr, ky + Math.sin(a) * cr]; });
+    C.forEach(([cx0, cy0], k) => {
+      for (let i = 0; i < 720; i++) {
+        const th = i / 720 * Math.PI * 2, x = cx0 + Math.cos(th) * side, y = cy0 + Math.sin(th) * side;
+        if (!C.some(([ox, oy], j) => j !== k && Math.hypot(x - ox, y - oy) < side + .01)) continue;
+        const key = Math.round(y) * W + Math.round(x);
+        if (!pts.has(key)) pts.set(key, (k + th / (2 * Math.PI)) * 2 * Math.PI / 3);
+      }
+    });
+    for (let i = 0; i < 240; i++) {
+      const t = i / 240 * Math.PI * 2, key = Math.round(ky + Math.sin(t) * r * .56) * W + Math.round(kx + Math.cos(t) * r * .56);
+      if (!pts.has(key)) pts.set(key, t);
+    }
+    return pts;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inArch(x, y, 0)) continue;
+    const plank = Math.floor((x - X0) / 8), px = (x - X0) % 8;
+    let l = .5 + [.06, -.04, .08, -.02, .05, -.06][plank] + Math.sin(y * .45 + plank * 2.1 + Math.sin(y * .07) * 3) * .06 + (R2() - .5) * .1;
+    l -= Math.max(0, (YS + 10 - y) / 90) + Math.abs(x - 40) / 120;             // darker under the arch and toward the edges
+    if (px === 0) l = .08;                                                     // seams
+    if (!inArch(x, y, -1)) l = x < 40 ? .7 : .12;                              // bevelled edge
+    let col = ramp(WOOD, l, x, y);
+    for (const sy of [68, 98]) if (y >= sy && y <= sy + 2 && x < X1 - 3) {      // iron straps from the hinge side
+      col = y === sy ? hex("#4a4156") : hex("#1a1520");
+      if (y === sy + 1 && (x - X0) % 6 === 3) col = hex("#8d829c");
+    }
+    const i = (y * W + x) * 4; base.data[i] = col[0]; base.data[i + 1] = col[1]; base.data[i + 2] = col[2]; base.data[i + 3] = 255;
+  }
+  for (const [kx, ky, r] of KNOTS) for (const k of knotPts(kx, ky, r, 0).keys()) {   // grooves cut for the inlay
+    for (const d of [1, -1, W, -W]) { const i = (k + d) * 4; if (base.data[i + 3]) { base.data[i] *= .72; base.data[i + 1] *= .68; base.data[i + 2] *= .76; } }
+  }
+  for (let a = 0; a < 40; a++) {                                               // the ring pull
+    const t = a / 40 * Math.PI * 2, x = Math.round(56 + Math.cos(t) * 3.4), y = Math.round(90 + Math.sin(t) * 3.4), i = (y * W + x) * 4;
+    const c = Math.sin(t) < -.3 ? hex("#d2ad62") : hex("#7d6234"); base.data.set([...c, 255], i);
+  }
+  base.data.set([...hex("#2c2236"), 255], (86 * W + 56) * 4); base.data.set([...hex("#9c7c44"), 255], (87 * W + 56) * 4);
+  const INLAY = hex("#553872"), GLINT = hex("#a08655");
+  let prev = 0;
+  (function frame(now) {
+    if (!doorArt.on) return;
+    requestAnimationFrame(frame);
+    if (now - prev < 100) return; prev = now;
+    const img = new ImageData(new Uint8ClampedArray(base.data), W, H), T = now / 1000;
+    KNOTS.forEach(([kx, ky, r, ph], n) => {
+      const rot = Math.sin(T * 2 * Math.PI / 23 + ph) * .05;                  // the knots turn, very slightly
+      const g0 = (T * 2 * Math.PI / 14 + ph) % (2 * Math.PI);                 // a glint travels along each one
+      for (const [k, t] of knotPts(kx, ky, r, rot)) {
+        const d = Math.abs(((t - g0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI), m = Math.exp(-d * d / .18) * .55;
+        const i = k * 4; if (!img.data[i + 3]) continue;
+        for (let c = 0; c < 3; c++) img.data[i + c] = INLAY[c] + (GLINT[c] - INLAY[c]) * m;
+      }
+    });
+    lg.putImageData(img, 0, 0);
+  })(0);
+}, 0);
+setTimeout(() => { $("lcolL").innerHTML = $("lcolR").innerHTML = COLUMN; }, 0);
+
+/* =====================================================================
+   THE LAB (first visit) — a blossom-fire world of three shapes; the Orphic hymn to Apollo burns
+   upward and is read aloud; then the dedication. The scroll follows the voice, so they always match.
+   ===================================================================== */
+const HYMN_SPEED = 3.33;       // 333% of the first pace (118 wpm): the scroll, and the voice with it
+const HYMN_WPM = Math.round(118 * HYMN_SPEED);   // reading speed (words per minute); the scroll moves exactly with it
+const HYMN_FAST = 2;           // voice and scroll speed while the mouse moves
+const HYMN_VARIANT = "m3", HYMN_PITCH = 34;   // warm, low
+const HYMN_HZ = 16000, HYMN_BITS = 10;        // the 16-bit filter: sample-and-hold + bit depth
+const HYMN_VOLUME = .95;
+const HYMN_READ = .62;         // the line being read sits here (0 top, 1 bottom)
+const HYMN_GAP = .22 / HYMN_SPEED;   // seconds between sentences
+const HYMN_HOLD = 4;           // seconds the title rests mid-screen before the scene fades
+const CIRCLE_TYPE_MS = 42, CIRCLE_PAUSE = 3;  // dedication: typewriter speed; "p3s"
+const DAY_SECONDS = 18, NIGHT_SECONDS = 12, DUSK_SECONDS = 3;   // the Lab's day/night cycle; each change takes DUSK_SECONDS
+function dayNight(t) {                       // 0 = day (orange/gold), 1 = night (purple/silver, watery); repeats until the scene ends
+  const p = t % (DAY_SECONDS + NIGHT_SECONDS), e = x => x * x * (3 - 2 * x);
+  if (p >= DAY_SECONDS) return e(Math.min(1, (p - DAY_SECONDS) / DUSK_SECONDS));   // dusk, then night
+  return t < DAY_SECONDS ? 0 : 1 - e(Math.min(1, p / DUSK_SECONDS));                // dawn (not on the first day), then day
+}
+
+async function apolloScene() {
+  apolloWorld.start();
+  lyre.start();
+  await wait(2200);
+  await hymnCrawl();
+  lyre.stop(2.6);
+  await wait(2700);
+  apolloWorld.stop(); $("hymnwrap").classList.remove("on"); $("hymnveil").classList.remove("on");
+  await circleNote();
+  $("apollofade").classList.remove("on");
+}
+
+/* ---- the world: tetrahedra, tori and icosahedra drifting through fire, around a burning blossom ---- */
+const apolloWorld = (() => {
+  let R = null, S, cam, mat, petalMat, bg, shapes = [], bloom, petals = [], on = false, t = 0, prev = 0;
+  const VS = `uniform float t; uniform float night; varying vec3 vN; varying vec3 vP; varying float vD;
+    void main() {
+      vec3 q = position + normalize(position + 1e-4) * night * .14 * sin(position.y * 5. + position.x * 3. + t * 2.6);   // at night the shapes turn to water (seamless)
+      vec4 wp = modelMatrix * vec4(q, 1.); vP = wp.xyz; vN = normalize(mat3(modelMatrix) * normal);
+      vec4 mv = viewMatrix * wp; vD = -mv.z; gl_Position = projectionMatrix * mv; }`;
+  const COMMON = `uniform float t; uniform float shift; uniform float night;
+    vec3 pal(float x) {                       // fire and blossom: plum, rose, flame, gold, pale gold, blossom pink
+      x = fract(x + shift) * 6.;
+      vec3 c = mix(vec3(.23, .04, .25), vec3(.72, .07, .3), clamp(x, 0., 1.));
+      c = mix(c, vec3(1., .36, .1), clamp(x - 1., 0., 1.)); c = mix(c, vec3(1., .72, .16), clamp(x - 2., 0., 1.));
+      c = mix(c, vec3(1., .92, .66), clamp(x - 3., 0., 1.)); c = mix(c, vec3(1., .44, .7), clamp(x - 4., 0., 1.));
+      return mix(c, vec3(.23, .04, .25), clamp(x - 5., 0., 1.)); }
+    vec3 npal(float x) {                      // night: deep indigo, violet, lilac, silver, moon-white, sea-blue
+      x = fract(x + shift) * 6.;
+      vec3 c = mix(vec3(.06, .04, .16), vec3(.3, .12, .46), clamp(x, 0., 1.));
+      c = mix(c, vec3(.58, .44, .8), clamp(x - 1., 0., 1.)); c = mix(c, vec3(.78, .8, .88), clamp(x - 2., 0., 1.));
+      c = mix(c, vec3(.95, .96, 1.), clamp(x - 3., 0., 1.)); c = mix(c, vec3(.32, .4, .7), clamp(x - 4., 0., 1.));
+      return mix(c, vec3(.06, .04, .16), clamp(x - 5., 0., 1.)); }
+    vec3 col(float x) { return mix(pal(x), npal(x), night); }
+    float b2(vec2 a) { a = floor(a); return fract(dot(a, vec2(.5, a.y * .75))); }
+    float bayer(vec2 a) { return b2(.5 * a) * .25 + b2(a); }
+    vec3 post(vec3 c) { return floor(c * 6. + bayer(gl_FragCoord.xy)) / 6.; }`;
+  const FS = COMMON + `varying vec3 vN; varying vec3 vP; varying float vD;
+    void main() {
+      float l = .5 + .5 * max(0., dot(vN, normalize(vec3(.35, .8, .5))));
+      float f = sin(vP.x * 1.7 + t * 1.3) + sin(vP.y * 2.1 - t * 2.4) + sin(vP.z * 1.1 + t * .7);
+      vec3 c = col(f * .11 + vP.y * .04 - t * .07) * (.45 + .75 * l);
+      c += pow(max(0., f / 3.), 3.) * mix(vec3(1., .78, .35), vec3(.85, .9, 1.), night);
+      float rip = sin(vP.x * 6. + t * 3.) * sin(vP.y * 7. - t * 2.2) * sin(vP.z * 4. + t * 1.7);       // ripples of moonlight on water
+      c += night * pow(max(0., rip), 4.) * vec3(.9, .95, 1.) * 1.4;
+      c = mix(c, col(-t * .05 + .5) * .35, clamp(vD / 70., 0., 1.));
+      gl_FragColor = vec4(post(c), 1.); }`;
+  const BG = COMMON + `varying vec3 vN; varying vec3 vP; varying float vD;
+    void main() {
+      vec3 d = normalize(vP); float a = atan(d.y, d.x), r = acos(clamp(-d.z, -1., 1.));
+      float petals = cos(a * 8. + t * .25 + r * 5.) * .5 + cos(a * 5. - t * .4 - r * 9.) * .3;
+      vec3 c = col(r * 1.3 - t * .09 + petals * .22) * (.35 + .5 * smoothstep(1.4, .1, r));
+      c += mix(vec3(1., .7, .3), vec3(.8, .84, 1.), night) * pow(max(0., 1. - r * 1.8), 3.);
+      gl_FragColor = vec4(post(c), 1.); }`;
+  const flat = g => { g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); return g; };
+  function build() {
+    R = new THREE.WebGLRenderer({ canvas: $("apollo"), antialias: false }); R.setPixelRatio(1); R.setSize(256, 192, false);
+    S = new THREE.Scene(); cam = new THREE.PerspectiveCamera(70, 256 / 192, .1, 200);
+    const U = s => ({ t: { value: 0 }, shift: { value: s }, night: { value: 0 } });
+    mat = new THREE.ShaderMaterial({ uniforms: U(0), vertexShader: VS, fragmentShader: FS });
+    petalMat = new THREE.ShaderMaterial({ uniforms: U(.62), vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide });
+    bg = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), new THREE.ShaderMaterial({ uniforms: U(.08), vertexShader: VS, fragmentShader: BG, side: THREE.BackSide }));
+    S.add(bg);
+    const geos = [flat(new THREE.TetrahedronGeometry(.9)), flat(new THREE.TorusGeometry(.7, .26, 5, 10)), flat(new THREE.IcosahedronGeometry(.8))];
+    const rnd = rng(77);
+    for (let i = 0; i < 120; i++) {
+      const m = new THREE.Mesh(geos[i % 3], mat), a = rnd() * Math.PI * 2, rad = 3 + rnd() * 9;
+      m.position.set(Math.cos(a) * rad, Math.sin(a) * rad, -rnd() * 64);
+      m.userData = { a, rad, spin: [(rnd() - .5) * 2, (rnd() - .5) * 2], orbit: (rnd() - .5) * .3 };
+      m.scale.setScalar(.6 + rnd() * .9); S.add(m); shapes.push(m);
+    }
+    bloom = new THREE.Group(); bloom.position.set(0, 0, -22); S.add(bloom);           // the blossom: three rings of fire petals
+    const pg = flat(new THREE.SphereGeometry(1, 6, 4)); pg.scale(.5, 1.7, .16); pg.translate(0, 1.6, 0);
+    [[6, 1.6, 0], [8, 2.3, .3], [11, 3.1, .15]].forEach(([n, sc, off], ring) => {
+      for (let k = 0; k < n; k++) {
+        const holder = new THREE.Group(); holder.rotation.z = (k + off) / n * Math.PI * 2;
+        const p = new THREE.Mesh(pg, petalMat); p.scale.setScalar(sc); holder.add(p); bloom.add(holder);
+        petals.push({ p, ring });
+      }
+    });
+    const core = new THREE.Mesh(flat(new THREE.IcosahedronGeometry(1.2, 1)), new THREE.ShaderMaterial({ uniforms: U(.95), vertexShader: VS, fragmentShader: FS }));
+    bloom.add(core); bloom.userData.core = core;
+  }
+  function frame(now) {
+    if (!on) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; t += dt;
+    const nv = dayNight(t);
+    for (const m of [mat, petalMat, bg.material, bloom.userData.core.material]) { m.uniforms.t.value = t; m.uniforms.night.value = nv; }
+    mat.uniforms.shift.value = t * .015; petalMat.uniforms.shift.value = .62 + Math.sin(t * .2) * .12;
+    for (const m of shapes) {
+      const u = m.userData; m.position.z += dt * 3.2; u.a += u.orbit * dt;
+      m.position.x = Math.cos(u.a) * u.rad; m.position.y = Math.sin(u.a) * u.rad;
+      if (m.position.z > 3) m.position.z -= 66;
+      m.rotation.x += u.spin[0] * dt; m.rotation.y += u.spin[1] * dt;
+    }
+    bloom.rotation.z = t * .12;
+    const open = .35 + .28 * Math.sin(t * .55);                                         // the blossom breathes open and shut
+    for (const { p, ring } of petals) p.rotation.x = -(open + ring * .22);
+    bloom.userData.core.rotation.y = t * .5; bloom.userData.core.scale.setScalar(1 + .08 * Math.sin(t * 2.1));
+    cam.position.set(Math.sin(t * .13) * .9, Math.cos(t * .11) * .5, 0); cam.rotation.z = Math.sin(t * .2) * .16;
+    cam.lookAt(0, 0, -22);
+    R.render(S, cam);
+  }
+  return {
+    start() { if (!R) build(); on = true; prev = performance.now(); $("apollo").classList.add("on"); requestAnimationFrame(frame); },
+    stop() { on = false; $("apollo").classList.remove("on"); setTimeout(() => { if (R) { R.dispose(); R.forceContextLoss(); R = null; } }, 3200); },
+  };
+})();
+
+/* ---- the hymn: burning text; the scroll is driven by the voice ---- */
+const hymn = { units: [], words: [], lines: [], cache: new Map() };
+function buildHymn() {
+  const raw = $("hymn").textContent.replace(/^\s*\n/, "").replace(/\s+$/, ""), el = $("hymntext"), lines = raw.split("\n");
+  el.innerHTML = ""; hymn.units = []; hymn.words = [];
+  let c = 0, unit = null;
+  lines.forEach((line, li) => {
+    if (li) {
+      el.appendChild(document.createTextNode("\n")); c++; if (unit) unit.text += " ";
+      const prev = lines[li - 1].trim();                       // a line with no closing mark before a capital (the heading) stands alone
+      if (prev && !/[.,;:!?\-–—"”']$/.test(prev) && /^[A-Z]/.test(line.trim())) unit = null;
+    }
+    for (const tk of line.split(/(\s+)/)) {
+      if (!tk) continue;
+      if (/^\s+$/.test(tk)) { el.appendChild(document.createTextNode(tk)); c += tk.length; if (unit) unit.text += tk; continue; }
+      if (!unit) { unit = { text: "", c0: c, c1: c }; hymn.units.push(unit); }
+      const w = document.createElement("span"); w.className = "w"; w.textContent = tk;
+      w.style.animationDelay = `${(-Math.random() * 1.3).toFixed(2)}s, ${(-Math.random() * .42).toFixed(2)}s`;
+      el.appendChild(w); hymn.words.push({ el: w, c0: c, c1: c + tk.length });
+      unit.text += tk; c += tk.length; unit.c1 = c;
+      if (/[.;!?]["”’')]*$/.test(tk)) unit = null;              // a sentence (or clause ending in ;) is one spoken piece
+    }
+  });
+  hymn.chars = c;
+  $("hymntitle").innerHTML = [...$("hymn-title").textContent.trim()]
+    .map((ch, i) => ch === " " ? " " : `<span style="animation-delay:${(-i * .23).toFixed(2)}s">${esc(ch)}</span>`).join("");
+}
+function measureHymn() {
+  const ls = [];
+  for (const w of hymn.words) {
+    const top = w.el.offsetTop, L = ls[ls.length - 1];
+    if (!L || Math.abs(L.top - top) > 2) ls.push({ top, h: w.el.offsetHeight, c0: w.c0, c1: w.c1 }); else L.c1 = w.c1;
+  }
+  const step = ls.length > 1 ? (ls[ls.length - 1].top - ls[0].top) / (ls.length - 1) : 20;
+  ls.forEach((L, i) => { L.next = i + 1 < ls.length ? ls[i + 1].top : L.top + step; });
+  hymn.lines = ls; hymn.step = step;
+  hymn.cpl = hymn.chars / Math.max(1, ls.length);                // characters per line, on average
+  const tt = $("hymntitle"); hymn.titleMid = tt.offsetTop + tt.offsetHeight / 2;
+}
+function hymnY(P) {                                              // where in the text character P sits (px from the text's top)
+  const ls = hymn.lines; let i = 0;
+  while (i + 1 < ls.length && ls[i + 1].c0 <= P) i++;
+  const L = ls[i], f = Math.max(0, Math.min(1, (P - L.c0) / Math.max(1, L.c1 - L.c0)));
+  return L.top + L.h / 2 + (f - .5) * (L.next - L.top);        // a line crosses the reading line halfway through being spoken
+}
+async function hymnVoice(i) {
+  if (hymn.cache.has(i)) return hymn.cache.get(i);
+  const p = (async () => {
+    if (!window.meSpeak) return null;
+    const wav = meSpeak.speak(hymn.units[i].text, { rawdata: "arraybuffer", pitch: HYMN_PITCH, speed: HYMN_WPM, variant: HYMN_VARIANT, wordgap: 1 });
+    if (!wav) return null;
+    const buf = await ac.decodeAudioData(wav), d = buf.getChannelData(0);
+    const hold = Math.max(1, Math.round(buf.sampleRate / HYMN_HZ)), q = Math.pow(2, HYMN_BITS - 1);
+    let peak = 0; for (let k = 0; k < d.length; k++) peak = Math.max(peak, Math.abs(d[k]));
+    const norm = peak > 0 ? .9 / peak : 1;
+    for (let k = 0; k < d.length; k += hold) { const v = Math.round(d[k] * norm * q) / q; for (let j = k; j < Math.min(k + hold, d.length); j++) d[j] = v; }
+    let a = 0, b = d.length - 1;                                 // trim the silence at both ends, so voice and scroll line up
+    while (a < b && Math.abs(d[a]) < .02) a++; while (b > a && Math.abs(d[b]) < .02) b--;
+    const out = ac.createBuffer(1, Math.max(1, b - a + 1), buf.sampleRate); out.copyToChannel(d.subarray(a, b + 1), 0);
+    return out;
+  })().catch(() => null);
+  hymn.cache.set(i, p);
+  return p;
+}
+function hymnBus() {                                             // warm, sunny, vibrating, bronze
+  if (hymn.bus) return hymn.bus;
+  const warm = ac.createBiquadFilter(); warm.type = "lowshelf"; warm.frequency.value = 240; warm.gain.value = 5;
+  const bronze = ac.createBiquadFilter(); bronze.type = "peaking"; bronze.frequency.value = 1150; bronze.Q.value = 1.6; bronze.gain.value = 5;
+  const ring = ac.createBiquadFilter(); ring.type = "peaking"; ring.frequency.value = 2700; ring.Q.value = 6; ring.gain.value = 5;
+  const sun = ac.createBiquadFilter(); sun.type = "highshelf"; sun.frequency.value = 4200; sun.gain.value = 2;
+  const dly = ac.createDelay(.05); dly.delayTime.value = .0046; const fb = ac.createGain(); fb.gain.value = .32;   // a short metallic resonance
+  const trem = ac.createGain(); trem.gain.value = HYMN_VOLUME;
+  const lfo = ac.createOscillator(); lfo.frequency.value = 5.4;
+  const tg = ac.createGain(); tg.gain.value = HYMN_VOLUME * .12; lfo.connect(tg).connect(trem.gain);
+  const vib = ac.createGain(); vib.gain.value = 22; lfo.connect(vib);                           // pitch vibrato, in cents
+  lfo.start();
+  warm.connect(bronze).connect(ring).connect(sun); sun.connect(trem); sun.connect(dly); dly.connect(fb).connect(dly); dly.connect(trem);
+  trem.connect(fxOut());
+  return hymn.bus = { input: warm, vib };
+}
+function hymnCrawl() {
+  buildHymn();
+  return (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => new Promise(resolve => {
+    measureHymn();
+    const el = $("hymnwrap"); el.classList.add("on"); $("hymnveil").classList.add("on");
+    const units = hymn.units, cps = HYMN_WPM * 6 / 60;          // characters per second at the base rate
+    const pxps = () => hymn.step * cps / hymn.cpl;              // the same pace, in pixels per second
+    let phase = "lead", rate = 1, lead = $("screen").clientHeight * (1 - HYMN_READ) + hymn.step, ui = 0, P = 0, cur = null, pending = false, gap = 0, extra = 0, held = 0, prev = performance.now();
+    hymnVoice(0);
+    const startUnit = i => {
+      pending = true;
+      hymnVoice(i).then(buf => {
+        pending = false;
+        let src = null;
+        if (buf) {
+          src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
+          const b = hymnBus(); b.vib.connect(src.detune); src.connect(b.input); src.start(); hymn.src = src;
+        }
+        cur = { i, pos: 0, dur: buf ? buf.duration : units[i].text.length / cps, src };   // no voice: the same pace by the clock
+        lyre.sparkle(); lyre.duck(true);
+        if (i + 1 < units.length) hymnVoice(i + 1);
+      });
+    };
+    addEventListener("resize", measureHymn);
+    (function f(now) {
+      const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+      const moving = performance.now() - lastMove < 150;
+      rate += ((moving ? HYMN_FAST : 1) - rate) * Math.min(1, dt * 6);          // speeds up while the mouse moves
+      const sh = $("screen").clientHeight;
+      if (phase === "lead") { lead -= pxps() * rate * dt; if (lead <= 0) { lead = 0; phase = "speak"; startUnit(0); } }
+      else if (phase === "speak") {
+        if (cur) {
+          if (cur.src) cur.src.playbackRate.value = rate;
+          cur.pos += dt * rate;                                   // the voice's own progress moves the text
+          const u = units[cur.i]; P = u.c0 + Math.min(1, cur.pos / cur.dur) * (u.c1 - u.c0);
+          if (cur.pos >= cur.dur) { P = u.c1; cur = null; ui++; gap = HYMN_GAP; lyre.duck(false); }
+        } else if (!pending) {
+          if (gap > 0) gap -= dt * rate;
+          else if (ui < units.length) startUnit(ui);
+          else phase = "post";
+        }
+      } else if (phase === "post") extra += pxps() * rate * dt;
+      let ty = HYMN_READ * sh - hymnY(P) - extra + lead;
+      const rest = sh * .5 - hymn.titleMid;                        // the title, resting mid-screen
+      if ((phase === "post" || phase === "hold") && ty <= rest) {
+        ty = rest;
+        if (phase === "post") phase = "hold";
+        held += dt;
+        if (held >= HYMN_HOLD && !el.dataset.fading) { el.dataset.fading = 1; $("apollofade").classList.add("on"); setTimeout(() => { el.dataset.done = 1; removeEventListener("resize", measureHymn); resolve(); }, 2700); }
+      }
+      el.style.transform = `translateY(${ty.toFixed(1)}px)`;
+      hymn.debug = { phase, P, rate, ui };
+      if (!el.dataset.done) requestAnimationFrame(f);
+    })(prev);
+  }));
+}
+
+/* ---- the dedication, typed out; p3s ---- */
+async function circleNote() {
+  const box = $("circle"), p = $("circletext"), text = $("circle-note").textContent.trim();
+  p.innerHTML = [...text].map(ch => `<span style="visibility:hidden">${esc(ch)}</span>`).join("");
+  box.classList.remove("out"); box.classList.add("show");
+  await wait(700);
+  const spans = p.children;
+  for (let i = 0; i < spans.length; i++) { spans[i].style.visibility = ""; if (text[i].trim()) sfxType(false); await wait(CIRCLE_TYPE_MS); }
+  await wait(CIRCLE_PAUSE * 1000);                                // p3s
+  box.classList.add("out"); await wait(1300); box.classList.remove("show", "out");
+}
+
+/* =====================================================================
+   LYRE — original chiptune for the Lab: D Dorian (the Doric mode), trumpet and harp interweaving,
+   harp "fountains" (arpeggios that rise, then spill down), triangle bass, soft shaker.
+   ===================================================================== */
+const LYRE_BPM = 92, LYRE_VOL = .8;
+const LYRE_CHORDS = ["Dm", "C", "G", "Dm", "F", "C", "G", "Am", "G", "Am", "F", "C", "G", "Em", "Am", "Dm"];
+const LYRE_TONES = { Dm: ["D", "F", "A"], C: ["C", "E", "G"], G: ["G", "B", "D"], F: ["F", "A", "C"], Am: ["A", "C", "E"], Em: ["E", "G", "B"] };
+const LYRE_MELODY = [   // [note, beats] per bar; 4 beats each
+  [["D5", 1.5], ["A4", .5], ["D5", .5], ["E5", .5], ["F5", 1]], [["E5", 1.5], ["C5", .5], ["G4", 2]],
+  [["B4", 1], ["C5", .5], ["D5", .5], ["E5", 1], ["G5", 1]], [["F5", 1.5], ["E5", .5], ["D5", 2]],
+  [["F5", 1], ["A5", 1], ["G5", .5], ["F5", .5], ["E5", 1]], [["E5", .5], ["D5", .5], ["C5", 1], ["G5", 2]],
+  [["G5", 1], ["F5", .5], ["E5", .5], ["D5", 1], ["B4", 1]], [["C5", 1], ["E5", 1], ["A4", 2]],
+  [["G5", 2], ["A5", 1], ["B5", 1]], [["C6", 1.5], ["B5", .5], ["A5", 2]],
+  [["F5", 1], ["G5", 1], ["A5", 1], ["C6", 1]], [["G5", 3], ["E5", 1]],
+  [["D5", 1], ["E5", 1], ["F5", 1], ["G5", 1]], [["A5", 1.5], ["G5", .5], ["E5", 2]],
+  [["C5", 1], ["D5", 1], ["E5", 1], ["B4", 1]], [["D5", 4]],
+];
+const lyre = (() => {
+  const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = n => 12 * (parseInt(n.slice(1)) + 1) + PC[n[0]];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const up = (ch, oct) => {                                      // chord tones rising from the root
+    const pcs = LYRE_TONES[ch].map(n => PC[n]); const out = []; let m = midi(LYRE_TONES[ch][0] + oct);
+    while (out.length < 10) { if (pcs.includes(m % 12)) out.push(m); m++; }
+    return out;
+  };
+  const cache = new WeakMap();
+  const kit = ctx => {
+    if (cache.has(ctx)) return cache.get(ctx);
+    const n = 64, re = new Float32Array(n), im = new Float32Array(n);
+    for (let k = 1; k < n; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * .25);   // 25% pulse
+    const noise = ctx.createBuffer(1, ctx.sampleRate * .1, ctx.sampleRate), d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const k = { pulse: ctx.createPeriodicWave(re, im), noise }; cache.set(ctx, k); return k;
+  };
+  function harp(ctx, out, m, t, v) {
+    const f = hz(m), o = ctx.createOscillator(), o2 = ctx.createOscillator(), o3 = ctx.createOscillator(), h2 = ctx.createGain(), h3 = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = "triangle"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * 2; o3.type = "sine"; o3.frequency.value = f * 3;
+    h2.gain.value = .4; h3.gain.value = .12;
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(11000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(400, f * 1.6), t + 1.1);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .3, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + 1.7);
+    o.connect(lp); o2.connect(h2).connect(lp); o3.connect(h3).connect(lp); lp.connect(g).connect(out);
+    for (const x of [o, o2, o3]) { x.start(t); x.stop(t + 1.75); }
+  }
+  function trumpet(ctx, out, m, t, dur, v) {
+    const f = hz(m), K = kit(ctx), o = ctx.createOscillator(), s = ctx.createOscillator(), sg = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.setPeriodicWave(K.pulse); o.frequency.value = f; s.type = "sawtooth"; s.frequency.value = f * 1.003; sg.gain.value = .35;
+    lfo.frequency.value = 5.6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * .007, t + Math.min(dur, .45));   // vibrato blooms on held notes
+    lfo.connect(lg); lg.connect(o.frequency); lg.connect(s.frequency);
+    lp.type = "lowpass"; lp.Q.value = 2; lp.frequency.setValueAtTime(500, t); lp.frequency.exponentialRampToValueAtTime(3400, t + .05); lp.frequency.exponentialRampToValueAtTime(1900, t + .22);
+    const end = t + dur;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .2, t + .035); g.gain.linearRampToValueAtTime(v * .15, t + .14);
+    g.gain.setValueAtTime(v * .15, Math.max(t + .14, end - .05)); g.gain.linearRampToValueAtTime(0, end + .07);
+    o.connect(lp); s.connect(sg).connect(lp); lp.connect(g).connect(out);
+    for (const x of [o, s, lfo]) { x.start(t); x.stop(end + .1); }
+  }
+  function bass(ctx, out, m, t, dur, v) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = hz(m);
+    g.gain.setValueAtTime(v * .32, t); g.gain.setValueAtTime(v * .32, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur * .95);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur);
+  }
+  function shaker(ctx, out, t, v) {
+    const n = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = kit(ctx).noise;
+    hp.type = "highpass"; hp.frequency.value = 7000; g.gain.setValueAtTime(v * .08, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
+    n.connect(hp).connect(g).connect(out); n.start(t); n.stop(t + .06);
+  }
+  // one bar; B counts from 0 (two bars of harp alone, then the 16-bar song, the arrangement alternating each time round)
+  function bar(ctx, out, B, t0) {
+    const beat = 60 / LYRE_BPM;
+    const intro = B < 2, pass = intro ? 0 : Math.floor((B - 2) / 16), i = intro ? 0 : (B - 2) % 16, ch = intro ? "Dm" : LYRE_CHORDS[i];
+    const lead = pass % 2 === 0;                                // even: trumpet sings, harp fountains; odd: harp sings, trumpet holds
+    const arp = up(ch, 3), shape = [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1];   // the fountain: up, then spilling down
+    if (intro || lead || i % 2 === 0)
+      shape.forEach((k, s) => harp(ctx, out, arp[k], t0 + s * beat / 4, (intro ? .5 : lead ? .42 : .3) * (s < 9 ? .7 + s * .04 : 1.05 - (s - 8) * .07)));
+    if (intro) return;
+    const root = midi(LYRE_TONES[ch][0] + "2"), fifth = up(ch, 2)[2];
+    bass(ctx, out, root, t0, beat * 1.5, 1); bass(ctx, out, fifth, t0 + beat * 2, beat, .9); bass(ctx, out, root, t0 + beat * 3, beat * .9, .9);
+    for (let e = 1; e < 8; e += 2) shaker(ctx, out, t0 + e * beat / 2, 1);
+    let x = 0;
+    for (const [n, d] of LYRE_MELODY[i]) {
+      if (lead) trumpet(ctx, out, midi(n), t0 + x * beat, d * beat * .95, .9);
+      else harp(ctx, out, midi(n) + 12, t0 + x * beat, .85);
+      x += d;
+    }
+    if (!lead) trumpet(ctx, out, up(ch, 4)[1], t0, beat * 3.8, .55);   // the trumpet holds the chord's third beneath
+    else harp(ctx, out, midi(LYRE_MELODY[i][LYRE_MELODY[i].length - 1][0]) + 12, t0 + 3.5 * beat, .35);   // the harp answers the trumpet's last note
+  }
+  function master(ctx, dest) {                                  // a little room around it
+    const g = ctx.createGain(); g.gain.value = LYRE_VOL;
+    const d = ctx.createDelay(1); d.delayTime.value = .33; const fb = ctx.createGain(); fb.gain.value = .28; const wet = ctx.createGain(); wet.gain.value = .22;
+    g.connect(dest); g.connect(d); d.connect(fb).connect(d); d.connect(wet).connect(dest);
+    return g;
+  }
+  const L = { bus: null, duckG: null, out: null, timer: null, B: 0, tNext: 0, on: false };
+  L.start = () => {
+    audio();
+    if (!L.bus) { L.bus = ac.createGain(); L.bus.gain.value = settings.music; L.bus.connect(ac.destination); }
+    L.duckG = ac.createGain(); L.duckG.gain.value = 0; L.duckG.gain.linearRampToValueAtTime(1, ac.currentTime + 3); L.duckG.connect(L.bus);
+    L.out = master(ac, L.duckG); L.B = 0; L.tNext = ac.currentTime + .15; L.on = true;
+    L.timer = setInterval(() => { while (L.on && L.tNext < ac.currentTime + 1.2) { bar(ac, L.out, L.B++, L.tNext); L.tNext += 4 * 60 / LYRE_BPM; } }, 200);
+  };
+  L.stop = (fade = 2) => {
+    if (!L.on) return; L.on = false; clearInterval(L.timer);
+    const g = L.duckG.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
+    const d = L.duckG; setTimeout(() => d.disconnect(), fade * 1000 + 2500);
+  };
+  L.duck = speaking => {                                         // the music leans back while the voice speaks
+    if (!L.on) return; const g = L.duckG.gain, t = ac.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(speaking ? .5 : 1, t + .35);
+  };
+  L.sparkle = () => {                                            // a small rising harp run as each sentence begins
+    if (!L.on) return;
+    const B = Math.max(0, L.B - 1), ch = B < 2 ? "Dm" : LYRE_CHORDS[(B - 2) % 16], run = up(ch, 4).slice(0, 7);
+    run.forEach((m, k) => harp(ac, L.out, m, ac.currentTime + .02 + k * .045, .22));
+  };
+  L.render = async (bars, rate = 44100) => {                     // offline render, for listening to it on its own
+    const len = bars * 4 * 60 / LYRE_BPM + 3, ctx = new OfflineAudioContext(2, Math.ceil(len * rate), rate);
+    const out = master(ctx, ctx.destination);
+    for (let B = 0; B < bars; B++) bar(ctx, out, B, .1 + B * 4 * 60 / LYRE_BPM);
+    return ctx.startRendering();
+  };
+  return L;
+})();
+
+/* =====================================================================
+   SKIP — typing s k i p anywhere jumps to the next checkpoint or crossroads, with a WHOOSH
+   ===================================================================== */
+let skipBuf = "", skipping = false;
+addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input, textarea, [contenteditable]")) return;   // not while typing a name
+  if (e.key.length !== 1) return;
+  skipBuf = (skipBuf + e.key.toLowerCase()).slice(-4);
+  if (skipBuf === "skip") { skipBuf = ""; skip(); }
+});
+function skipTarget() {
+  if (skipping || ch2Started || $("namebox").classList.contains("show")) return null;
+  if (!entering || !progress.cp) return "1";                     // the door, the passage, the Lab -> Blue Drive
+  if (progress.cp === "4a") return $("chora").classList.contains("show") ? "crossroads" : "4a";
+  return { "1": "2", "2": "3", "3": "4a" }[progress.cp] || null;
+}
+function sfxWhoosh() {
+  audio(); const t = ac.currentTime;
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(1.1);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.3;
+  bp.frequency.setValueAtTime(260, t); bp.frequency.exponentialRampToValueAtTime(4200, t + .32); bp.frequency.exponentialRampToValueAtTime(180, t + 1);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .22); g.gain.exponentialRampToValueAtTime(.001, t + 1.05);
+  n.connect(bp).connect(g).connect(fxOut()); n.start(t); n.stop(t + 1.1);
+  const o = ac.createOscillator(), og = ac.createGain();                 // a falling swoop under it
+  o.type = "square"; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(70, t + .8);
+  og.gain.setValueAtTime(.05, t); og.gain.exponentialRampToValueAtTime(.001, t + .85);
+  o.connect(og).connect(fxOut()); o.start(t); o.stop(t + .9);
+}
+function teardown() {                                            // stop whatever scene is running
+  epoch++;
+  done = true;                                                    // the road
+  reader.off = true; try { if (reader.src) reader.src.stop(); } catch (e) {}
+  $("crawl").style.opacity = 0; $("token").classList.remove("show"); $("radio").classList.remove("on");
+  if ($("apollo").classList.contains("on")) { apolloWorld.stop(); lyre.stop(.3); }
+  try { if (hymn.src) hymn.src.stop(); } catch (e) {}
+  $("hymnwrap").dataset.done = 1;
+  for (const id of ["hymnwrap", "hymnveil", "apollofade"]) $(id).classList.remove("on");
+  $("circle").classList.remove("show", "out");
+  closeDialog(); $("choices").classList.remove("show", "fade"); $("antlerpick").classList.remove("show");
+  pan.on = false; pan.choosing = false; $("pan").classList.remove("on", "choosing");
+  breathOn = false; breathGen++; $("breath").classList.remove("on");
+  if (lights) lights.on = false; $("searchlights").classList.remove("on");
+  $("victory").classList.remove("show"); $("invmenu").classList.remove("open"); $("setmenu").classList.remove("open");
+  document.querySelectorAll("#hud .flyer").forEach(f => f.remove());
+  if (note.open) { note.run++; closeNote(); } $("notepop").classList.remove("show");
+  $("passage").style.display = "none"; $("landing").style.display = "none"; $("sound").style.display = "none";
+  snowOn = false; cv.style.display = "none"; doorArt.on = false;
+}
+async function skip() {
+  const target = skipTarget(); if (!target) return;
+  skipping = true;
+  if (target === "crossroads") {                                  // the Chora's crossroads: the majority decides now
+    sfxWhoosh(); const w = $("whoosh"); w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+    setTimeout(() => { w.classList.remove("go"); skipping = false; }, 1150);
+    await new Promise(r => setTimeout(r, 450)); chapter2(); return;
+  }
+  if (!entering) { entering = true; setJingle(false); radioInit(); loadReader(); }
+  sfxWhoosh();
+  const w = $("whoosh"); w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
+  await new Promise(r => setTimeout(r, 380));
+  teardown();
+  const st = $("stage"); st.style.display = "flex"; st.classList.add("show");
+  if (target === "4a" && !progress.side) {                        // jumping the antler choice: the side the cursor rests on (or chance)
+    const r = $("pan").getBoundingClientRect();
+    castChoice(ptrX < 0 || !r.width ? (Math.random() < .5 ? "L" : "R") : ptrX < r.left + r.width / 2 ? "L" : "R");
+  }
+  await new Promise(r => setTimeout(r, 650));                     // old loops finish before new ones start
+  $("hud").classList.remove("on"); inventory.length = 0;
+  if (target === "1") { $("black").style.opacity = 0; CHECKPOINTS["1"].resume(); }
+  else { $("black").style.transition = "none"; $("black").style.opacity = 1; }
+  if (target === "2") resumeAtBreath();
+  if (target === "3") resumeAtAntlers();
+  if (target === "4a") resumeAtChora(progress.side);
+  setTimeout(() => { w.classList.remove("go"); skipping = false; }, 200);
+}
+
+/* =====================================================================
+   THE BLUE MOUSE — every 13 s it runs in at the bottom-right, sleeps, sniffs or eats cheese (3 s), and runs off.
+   Clicking it opens the Stars.
+   ===================================================================== */
+const MOUSE_EVERY = 13, MOUSE_ACT = 3;
+setTimeout(() => {
+  const P = { B: "#5b8de8", E: "#3f6fc9", P: "#ffb3cf", k: "#0b0b1a", n: "#ff7fa8", L: "#a9c8ff", F: "#ffb3cf", T: "#3f6fc9", w: "#d6e4ff", Y: "#ffd34a", h: "#c9971c", c: "#ffe58a" };
+  const body = (top, legs) => [
+    top[0], top[1], top[2], top[3], top[4],
+    ".WBBLLLLLLLLLBBBBB.T".replace("W", "."), "..BBBBBBBBBBBBBBB..T", legs, "..................T.",
+  ];
+  const head = ["......EE............", ".....EPPE.BBBBBB....", "....BBEEBBBBBBBBB...", "...BkBBBBBBBBBBBBB..", "..nBBBBBBBBBBBBBBBTT"];
+  const sniffUp = ["....EE..............", "...EPPE..BBBBBB.....", "..BBEEBBBBBBBBBB....", ".nBkBBBBBBBBBBBBB...", "w.BBBBBBBBBBBBBBBBTT"];
+  const run = [body(head, "...FF.......FF....T."), body(head, "....FF.....FF.....T.")];
+  const sniff = [body(sniffUp, "...F.F.....F.F....T."), body(head.map((r, i) => i === 4 ? r.replace("..n", ".wn") : r), "...F.F.....F.F....T.")];
+  const sleep = [[
+    "....................", ".......BBBBBB.......", ".....BBBBBBBBBB.....", "..EE.BBBBBBBBBBB....", ".EPPEBBBBBBBBBBBB...",
+    ".BBBBBBBBBBBBBBBB...", "nBkkBBBBBBBBBBBBBT..", ".BBBBLLLLLLLBBBBBT..", "..TTTTTTTTTTTTTTT...",
+  ]];
+  const withCheese = bite => body(head, "...F.F.....F.F....T.").map((r, y) => {
+    const cheese = (bite === 0 ? ["c", "Yc", "YYc", "YhYc", "YYYY"] : bite === 1 ? ["", "Y", "Yc", "YhY", "YYYY"] : ["", "", "c", "Yh", "YYY"])[y - 4] || "";
+    return cheese ? cheese + r.slice(cheese.length) : r;
+  });
+  const cheese = [withCheese(0), withCheese(1), withCheese(2)];
+  const svg = rows => pix(rows, P);
+  const el = $("mouse"), bodyEl = $("mousebody");
+  let frameTimer = null;
+  const play = (frames, ms) => { clearInterval(frameTimer); let k = 0; bodyEl.innerHTML = svg(frames[0]); frameTimer = setInterval(() => { k = (k + 1) % frames.length; bodyEl.innerHTML = svg(frames[k]); }, ms); };
+  async function visit() {
+    if (skipping) return;
+    const act = ["sleep", "sniff", "cheese"][Math.random() * 3 | 0];
+    el.className = "on in"; play(run, 110);
+    await new Promise(r => setTimeout(r, 1000));
+    el.className = "on " + act;
+    if (act === "sleep") play(sleep, 600);
+    if (act === "sniff") play(sniff, 180);
+    if (act === "cheese") play(cheese, 1000);
+    await new Promise(r => setTimeout(r, MOUSE_ACT * 1000));
+    el.className = "on out"; play(run, 110);
+    await new Promise(r => setTimeout(r, 1000));
+    clearInterval(frameTimer); el.className = "";
+  }
+  el.addEventListener("click", e => {
+    e.stopPropagation();
+    try { audio(); const t = ac.currentTime; blip("square", 2400, t, .05, .05, fxOut()); blip("square", 3100, t + .06, .07, .05, fxOut()); } catch (err) {}   // squeak
+    setTimeout(() => { location.href = "stars.html"; }, 180);
+  });
+  setInterval(visit, MOUSE_EVERY * 1000);
+}, 0);
+
+/* =====================================================================
+   CHECKPOINTS — remembered players come back to the last one they reached
+   ===================================================================== */
+const CHECKPOINTS = {
+  "1":  { name: "Blue Drive Scene", resume: resumeAtDrive },     // saved as the drive begins
+  "2":  { name: "Breath",           resume: resumeAtBreath },    // saved as the breath appears after the crash
+  "3":  { name: "Antlers",          resume: resumeAtAntlers },   // saved as the Left/Right antler choice appears
+  "4a": { name: "The Chora",        resume: () => resumeAtChora(recall("threshold.side") || "L") },   // saved once an antler is chosen
+};
+function checkpoint(id, side) {
+  progress.cp = id; if (side) progress.side = side;
+  remember("threshold.cp", id); if (side) remember("threshold.side", side);
+}
+function savedCheckpoint() {
+  const cp = recall("threshold.cp") || (recall("threshold.stage") === "chora" ? "4a" : null);   // older saves
+  return CHECKPOINTS[cp] ? cp : null;
+}
+function loadCheckpoint() {
+  const cp = savedCheckpoint();
+  if (cp) CHECKPOINTS[cp].resume();
+  else apolloScene().then(() => { radioStart(); askName().then(startRoad); });   // first time: the Lab, then the Blue Drive
+}
+function resumeAtDrive() {
+  const name = recall("threshold.player");
   radioStart();
-  $("door").classList.add("open");
-  setTimeout(() => {
-    const st = $("stage");
-    st.style.display = "flex";
-    requestAnimationFrame(() => requestAnimationFrame(() => st.classList.add("show")));
-    setTimeout(() => {
-      $("landing").style.display = "none"; $("sound").style.display = "none";
-      snowOn = false; cv.style.display = "none";
-      const back = recall("threshold.stage") === "chora" && recall("threshold.side");
-      back ? resumeAtChora(back) : askName().then(startRoad);
-    }, 1500);
-  }, 1000);
-}, { once: true });
+  if (name) { player.name = name; registerPlayer(name); startRoad(); } else askName().then(startRoad);
+}
+function resumeSetup() {
+  memory.asked = memory.asked || memory.allowed;
+  player.name = recall("threshold.player") || player.name || "";
+  startSnow2();
+  radioScore(AFTER_CRASH_TRACK - 1);                              // Track 3, as after the crash
+}
+async function resumeAtBreath() {
+  resumeSetup();
+  await wait(1500);
+  await encounter(true);
+  await toChora();
+}
+async function resumeAtAntlers() {
+  resumeSetup();
+  checkpoint("3");
+  panShow(); pan.from = pan.to = "split"; pan.p = 1; pan.pulse = true; pan.tgtL = pan.tgtR = .5;
+  startBreath();
+  await wait(2600);
+  castChoice(await chooseAntler(ANTLER_TIMEOUT * 1000));
+  stopBreath();
+  await toChora();
+}
+
+/* ---- Quiz Wall: a returning player must answer before passing ---- */
+function sfxBolts() {                                 // heavy bolts sliding back: chunk ... chunk-chunk
+  audio(); const t0 = ac.currentTime;
+  [0, .32, .46].forEach((d, i) => {
+    const t = t0 + d;
+    const n = ac.createBufferSource(); n.buffer = noiseBuffer(.2);
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700 - i * 120;
+    const g = ac.createGain(); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .16);
+    n.connect(lp).connect(g).connect(fxOut()); n.start(t);
+    const o = ac.createOscillator(), og = ac.createGain();               // the thud
+    o.type = "square"; o.frequency.setValueAtTime(140 - i * 20, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+    og.gain.setValueAtTime(.35, t); og.gain.exponentialRampToValueAtTime(.001, t + .14);
+    o.connect(og).connect(fxOut()); o.start(t); o.stop(t + .15);
+    blip("square", 1900 + i * 140, t + .005, .02, .05, fxOut());          // metal click
+  });
+}
+function sfxWallNo() { audio(); const t = ac.currentTime; blip("square", 90, t, .22, .12, fxOut()); blip("square", 70, t + .05, .25, .1, fxOut()); }
+const QUIZ_WALL = false;                    // the wall is kept but switched off
+setTimeout(function quizWall() {           // runs once the whole script has loaded
+  if (!QUIZ_WALL) return;
+  const returning = memory.allowed && !AT_DOOR && (recall("threshold.player") || recall("threshold.stage"));
+  if (!returning) return;
+  const w = $("quizwall"); w.style.backgroundImage = `url(${stoneTexture()})`;
+  w.classList.add("show");
+  setTimeout(() => $("quizin").focus(), 50);
+  const norm = v => v.toLowerCase().replace(/[“”"'.!?]/g, "").replace(/\s+/g, " ").trim();
+  $("quizform").addEventListener("submit", function submit(e) {
+    e.preventDefault();
+    if (norm($("quizin").value) !== "in the code") {
+      sfxWallNo(); w.classList.remove("wrong"); void w.offsetWidth; w.classList.add("wrong");
+      $("quizin").value = ""; return;
+    }
+    $("quizform").removeEventListener("submit", submit);
+    $("quizin").readOnly = true; $("quizin").blur();
+    w.classList.add("green");                                             // greenlight; ACCEPTED
+    setTimeout(() => { sfxBolts(); w.classList.add("open"); }, 600);      // bolts unlock
+    setTimeout(() => w.classList.add("gone"), 1500);
+    setTimeout(() => { w.classList.remove("show"); enterDoor(true); }, 2500);    // through the passage to the latest checkpoint
+  });
+}, 0);
 
 /* =====================================================================
    ROAD SCENE — 256x192 "DS top screen" renderer
@@ -984,6 +1890,7 @@ const lambert = c => new THREE.MeshLambertMaterial({ color: c });
 function facet(geo) { const g = geo.toNonIndexed(); g.computeVertexNormals(); return g; }  // flat DS-style shading
 
 function startRoad() {
+  checkpoint("1"); done = false;
   requestAnimationFrame(() => requestAnimationFrame(() => $("roadfade").classList.add("clear")));
   renderer = new THREE.WebGLRenderer({ canvas: $("ds"), antialias: false });
   renderer.setPixelRatio(1);
@@ -1050,8 +1957,7 @@ function startRoad() {
   // ---- crawl & token ----
   $("token").innerHTML = antlerSVG();
   $("token").addEventListener("click", startCrash, { once: true });
-  addEventListener("mousemove", () => lastMove = performance.now());
-  addEventListener("touchmove", () => lastMove = performance.now(), { passive: true });
+
 
   $("radio").classList.add("on");
   buildCrawl();
@@ -1173,6 +2079,8 @@ function antlerSVG() {
 
 /* ---- text crawl ---- */
 let crawlY = 1, crawlDone = false, crawlOut = false, crawlOp = 0, lastMove = -1e9;
+addEventListener("mousemove", () => lastMove = performance.now());              // moving the mouse speeds text up, anywhere
+addEventListener("touchmove", () => lastMove = performance.now(), { passive: true });
 function buildCrawl() {
   const txt = id => $(id).textContent.trim();
   $("storytext").innerHTML = txt("story").split(/\n\s*\n/)
@@ -1201,6 +2109,8 @@ function updateCrawl(dt) {
    Each sentence starts when it scrolls past the reading line; faster scrolling speeds the voice up. */
 const reader = { ready: false, items: [], crossed: -1, next: 0, playing: false, src: null, rate: 1, cache: new Map(), off: false };
 function loadReader(paths = ["tts/mespeak.js", "TTS/mespeak.js", "TTS/Mespeak.js", "tts/Mespeak.js"]) {   // either spelling
+  if (window.meSpeak) { reader.ready = true; measureReader(); return; }
+  if (paths.length === 4) { if (reader.loading) return; reader.loading = true; }
   const s = document.createElement("script"); s.src = paths[0]; s.async = true;
   s.onload = () => { reader.ready = !!window.meSpeak; measureReader(); };
   s.onerror = () => { s.remove(); if (paths.length > 1) loadReader(paths.slice(1)); };
@@ -1349,9 +2259,13 @@ function staticFor(secs, level) {
 }
 
 // Called inside the door click: starting playback during a click is what browsers allow.
-function radioStart() {
+function radioInit() {                       // once, during the click on the door
+  if (radio.inited) return; radio.inited = true;
   radioGraph();
   buildEq(); setInterval(lcdTick, 100); setInterval(radioSync, 500);
+}
+function radioStart() {
+  radioInit();
   radio.on = true;
   setMix("HARD");
   radioPlay(DRIVE_TRACK - 1);
@@ -1712,6 +2626,9 @@ async function onCrashEnd() {
   done = true;
   $("radio").classList.remove("on");
   await encounterDone;              // the animal speaks before the Small Victory
+  await toChora();
+}
+async function toChora() {
   $("bagicon").innerHTML = bagSVG();
   $("hud").classList.add("on");     // frame and INV flicker in right before the token
   await wait(1600);
@@ -2037,6 +2954,7 @@ function stopFlashlights() { $("searchlights").classList.remove("on"); setTimeou
 
 /* ---- dialogue with options: big/tremble, left/right alignment, or no continue triangle ---- */
 function say(text, o = {}) {
+  const e0 = epoch;
   return new Promise(resolve => {
     const box = $("dialog"), out = $("dtext"), next = $("dnext");
     if (!box.style.backgroundImage) box.style.backgroundImage = `url(${stoneTexture()})`;
@@ -2052,6 +2970,7 @@ function say(text, o = {}) {
       if (o.noAdvance) { cleanup(); resolve(); } else next.classList.add("on");
     };
     const type = () => {
+      if (e0 !== epoch) return cleanup();
       const s = spans[i++]; s.style.visibility = "";
       const ch = text[i - 1]; if (/[A-Za-z0-9]/.test(ch)) sfxAuh(i);
       if (i >= spans.length) return finish();
@@ -2060,6 +2979,7 @@ function say(text, o = {}) {
     const cleanup = () => { box.removeEventListener("click", advance); removeEventListener("keydown", advance); };
     const advance = e => {
       if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
+      if (e0 !== epoch) return cleanup();
       if (e.type === "keydown") e.preventDefault();
       if (typing) return finish();
       cleanup(); sfxClick(520); next.classList.remove("on");
@@ -2073,6 +2993,7 @@ function closeDialog() { $("dialog").classList.remove("show"); $("dnext").classL
 
 // stone option buttons; resolves with the chosen index, or -1 after the timeout (the options fade)
 function choose(options, timeoutMs) {
+  const e0 = epoch;
   return new Promise(resolve => {
     const box = $("choices");
     box.innerHTML = options.map((o, k) => `<button data-k="${k}" aria-label="${esc(o.trim() || "Say nothing")}">${esc(o) || "&nbsp;"}</button>`).join("");
@@ -2083,7 +3004,7 @@ function choose(options, timeoutMs) {
     const end = k => {
       if (done) return; done = true; clearTimeout(tm); removeEventListener("keydown", keys);
       box.classList.add("fade"); setTimeout(() => box.classList.remove("show", "fade"), 1200);
-      resolve(k);
+      if (e0 === epoch) resolve(k);
     };
     const keys = e => {
       const bs = [...box.querySelectorAll("button")], at = bs.indexOf(document.activeElement);
@@ -2097,6 +3018,7 @@ function choose(options, timeoutMs) {
 
 // Left or right antler. Emphasis follows the cursor; after the timeout the side the cursor rests on wins.
 function chooseAntler(timeoutMs) {
+  const e0 = epoch;
   return new Promise(resolve => {
     pan.choosing = true;
     const pick = $("antlerpick"); pick.classList.add("show");
@@ -2104,6 +3026,7 @@ function chooseAntler(timeoutMs) {
     let done = false;
     const end = side => {
       if (done) return; done = true; clearTimeout(tm);
+      if (e0 !== epoch) return;
       pan.choosing = false; pan.animL = pan.animR = 1;
       pan.tgtL = side === "L" ? 1 : .15; pan.tgtR = side === "R" ? 1 : .15;
       pick.classList.remove("show"); $("pan").classList.remove("choosing");
@@ -2152,6 +3075,7 @@ async function panSequence() {
   await say(PAN_LINES.second, { cls: "right", last: true });
   pan.tgtL = pan.tgtR = .5;
   await wait(600);
+  checkpoint("3");
   return chooseAntler(ANTLER_TIMEOUT * 1000);
 }
 
@@ -2168,12 +3092,13 @@ function askRemember() {
     memory.allowed = true;
     try { localStorage.setItem("threshold.remember", "yes"); } catch (e) {}
     remember("threshold.player", player.name); saveSettings();
-    if (progress.side) { remember("threshold.side", progress.side); remember("threshold.stage", "chora"); }
+    if (progress.cp) remember("threshold.cp", progress.cp);
+    if (progress.side) remember("threshold.side", progress.side);
     m.classList.remove("show"); sfxClick(880);
   };
   $("remNo").onclick = () => { m.classList.remove("show"); sfxClick(300); };
 }
-const progress = { side: null };
+const progress = { side: null, cp: null };
 // asked the first time the cursor leaves the page after the drive has begun
 function watchForLeaving() { document.documentElement.addEventListener("mouseleave", askRemember); }
 
@@ -2231,27 +3156,87 @@ let choraPoll = null, ch2Started = false, choraClicks = 0, choraTotal = 0, moonN
 function choraGate() { if (!ch2Started && choraTotal >= PEOPLE_NEEDED && choraClicks >= CHORA_CLICKS) chapter2(); }
 async function enterChora(side) {
   Moon.get().then(m => { moonNow = m; });                     // the moon as it is right now, for this visit
-  addEventListener("pointerdown", () => { if (!ch2Started) { choraClicks++; choraGate(); } });
+  setTimeout(presentNote, 600);                      // the Note arrives while the count is announced
   $("pan").classList.add("chora");
   $("chorabg").style.backgroundImage = `url(${marbleTexture()})`;
   $("chorabg").classList.add("show"); $("chora").classList.add("show");
+  startDancers();
   $("choraskull").innerHTML = SKULL;
   $("colL").innerHTML = $("colR").innerHTML = COLUMN;
-  const refresh = async () => {
-    const s = await Votes.stats(); renderChora(s, side);
-    choraTotal = s.total; choraGate();
-  };
-  await refresh();
-  choraPoll = setInterval(refresh, 10000);
+  await choraSequence(side);
 }
-function renderChora(s, side) {
-  const mine = side === "L" ? s.L : s.R, pct = s.total ? Math.round(100 * mine / s.total) : 100;
+
+/* ---- the table: the first twelve votes are laid down one by one; the player's is the last ---- */
+const CHORA_SCRIPT = "CGCCGGCGGGG";        // C = coin (right antler), G = grape (left antler), in order
+const CHORA_FIRST = 12;                    // "The First (12-X) Users Have Voted..."
+const CHORA_EMPH = 4.7;                    // seconds of glowing, fiery float on the first line
+const CHORA_STEP = .6, CHORA_SLOW = 1.13;  // seconds before the next token; each gap grows by this factor
+const CHORA_HOLD = 3;                      // p3s after "The First 0 Users Have Voted..."
+const choraLine = x => `The First ${CHORA_FIRST - x} Users Have Voted...`;
+function choraOutcome() {                  // the table's majority (the player's own token included)
+  const side = progress.side || "L";
+  const L = [...CHORA_SCRIPT].filter(c => c === "G").length + (side === "L"), R = CHORA_SCRIPT.length + 1 - L;
+  return L > R ? "L" : R > L ? "R" : null;
+}
+async function choraSequence(side) {
+  const e0 = epoch, line = $("chorafirst"), tally = { L: 0, R: 0 };
+  const paused = () => note.open || $("invmenu").classList.contains("open") || $("notepop").classList.contains("show");
+  const hold = async ms => { await wait(ms); while (paused() && e0 === epoch) await wait(200); if (ch2Started) await new Promise(() => {}); };   // reading the Note pauses the table; a skip ends it
+  $("tokL").innerHTML = $("tokR").innerHTML = ""; $("countL").textContent = 0; $("countR").textContent = 0; $("chorapct").textContent = "";
+  let x = 0;
+  line.textContent = choraLine(x); line.className = "doric chfirst emph";
+  await hold(CHORA_EMPH * 1000);
+  line.className = "doric chfirst";
+  const lay = (c, mine) => {
+    const left = c === "G", el = document.createElement("span");
+    el.className = "tk " + (left ? "grape" : "coin") + (mine ? " mine" : ""); el.innerHTML = left ? GRAPE : COIN;
+    $(left ? "tokL" : "tokR").appendChild(el);
+    tally[left ? "L" : "R"]++; $("countL").textContent = tally.L; $("countR").textContent = tally.R;
+    x++; line.textContent = choraLine(x); line.className = "doric chfirst"; void line.offsetWidth; line.className = "doric chfirst tick";
+    if (left) sfxGrapeSmush(); else sfxHeavyCoin();
+  };
+  let gap = CHORA_STEP;
+  for (const c of CHORA_SCRIPT) { lay(c); await hold(gap * 1000); gap *= CHORA_SLOW; }   // the sequence slows as it goes
+  lay(side === "L" ? "G" : "C", true);                                                   // the player's own token, last
+  const pct = Math.round(100 * tally[side] / (tally.L + tally.R));
   $("chorapct").textContent = `You were among the "${pct}%"`;
-  const row = (n, svg) => svg.repeat(Math.min(n, 24)) + (n > 24 ? `<span>+${n - 24}</span>` : "");
-  $("coinsL").innerHTML = row(s.L, COIN); $("grapesR").innerHTML = row(s.R, GRAPE);
-  $("countL").textContent = s.L; $("countR").textContent = s.R;
-  $("choracount").textContent = `${s.total} people have come.`;
-  $("choramore").textContent = `${Math.max(0, PEOPLE_NEEDED - s.total)} more must to proceed.`;
+  await hold(CHORA_HOLD * 1000);                                                         // p3s
+  sfxCricket();
+  await wait(600);
+  chapter2();
+}
+function sfxHeavyCoin() {                 // a heavy gold coin landing on marble
+  audio(); const t = ac.currentTime, out = fxOut();
+  const th = ac.createOscillator(), tg = ac.createGain();
+  th.type = "sine"; th.frequency.setValueAtTime(170, t); th.frequency.exponentialRampToValueAtTime(60, t + .12);
+  tg.gain.setValueAtTime(.55, t); tg.gain.exponentialRampToValueAtTime(.001, t + .16); th.connect(tg).connect(out); th.start(t); th.stop(t + .17);
+  for (const [d, v] of [[0, 1], [.13, .45], [.21, .2]])                        // the ring, and two small bounces
+    for (const [f, dec] of [[2093, .9], [3390, .6], [5160, .4], [6930, .25]]) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * (1 + d * .02);
+      g.gain.setValueAtTime(.05 * v, t + d); g.gain.exponentialRampToValueAtTime(.0005, t + d + dec * (v > .5 ? 1 : .4));
+      o.connect(g).connect(out); o.start(t + d); o.stop(t + d + dec + .05);
+    }
+}
+function sfxGrapeSmush() {                // a ripe grape pressed flat
+  audio(); const t = ac.currentTime, out = fxOut();
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(.3);
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 6; lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(220, t + .22);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.7, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .26);
+  n.connect(lp).connect(g).connect(out); n.start(t); n.stop(t + .3);
+  const o = ac.createOscillator(), og = ac.createGain();                     // the squelch
+  o.type = "triangle"; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(85, t + .16);
+  og.gain.setValueAtTime(.25, t); og.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(og).connect(out); o.start(t); o.stop(t + .2);
+  for (const d of [.05, .11]) blip("sine", 900 + Math.random() * 500, t + d, .025, .06, out);   // wet pops
+}
+function sfxCricket() {                   // two crickets in the dark
+  audio(); const t0 = ac.currentTime, out = fxOut();
+  for (const [f, off, n] of [[4400, 0, 6], [4750, .27, 5]])
+    for (let c = 0; c < n; c++) for (let p = 0; p < 4; p++) {
+      const t = t0 + off + c * .52 + p * .042, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f + Math.sin(p) * 40;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .03);
+      o.connect(g).connect(out); o.start(t); o.stop(t + .035);
+    }
 }
 function marbleTexture() {
   const c = document.createElement("canvas"); c.width = 96; c.height = 72;
@@ -2264,14 +3249,386 @@ function marbleTexture() {
   return c.toDataURL();
 }
 
+/* =====================================================================
+   THE NOTE — arrives at the Chora, goes to the inventory, opens into a textbox
+   ===================================================================== */
+// Script (verbatim). *...* is shown in italics.
+const NOTE_PAGES = [
+  { text: '*My name is Thorolf van Walsum, and I am currently being held hostage by a small and strange devil. He is like a purple lizard that periodically stabs me unless I eat oranges or drink Vitamin D "Alien Juice" or otherwise have a good time. Thus I confess to you:',
+    tremble: '"Alien Juice"' },
+  { text: 'THIS IS A WIP', wip: true },                              // stays at the top of the box
+  { text: 'The labyrinth expands as we explore it. Ask your questions carefully: as they will determine your path ahead.' },
+  { text: '...' }, { text: '...' }, { text: '...' }, { text: '...' },
+  { text: '. . . .', speed: 260, pause: 1.2 },
+  { text: '. . . .', speed: 720, boost: true, big: true },
+];
+const NOTE_CHARON_LINE = '*You might need this...*';
+const NOTE_TYPE_MS = 34;                                           // default typewriter speed (ms per letter)
+
+/* ---- MACRO "Interaction": hover floats +30%; reverses by itself unless clicked; a click runs the action.
+   done() (passed to the action) lets the element settle back afterwards. ---- */
+function interaction(el, onClick, o = {}) {
+  el.classList.add("ix");
+  el.addEventListener("mouseenter", () => { el.classList.add("ix-on"); if (o.enter) o.enter(el); });
+  el.addEventListener("mouseleave", () => { if (!el.classList.contains("ix-held")) el.classList.remove("ix-on"); if (o.leave) o.leave(el); });
+  el.addEventListener("click", e => {
+    e.stopPropagation(); el.classList.add("ix-held", "ix-on");
+    onClick(e, () => { el.classList.remove("ix-held"); if (!el.matches(":hover")) el.classList.remove("ix-on"); });
+  });
+}
+/* ---- MACRO "ESC": adds the red ESC button to a box; the button or the Escape key pops it and calls onEsc once.
+   Returns a function that removes it quietly. ---- */
+function escMacro(box, onEsc) {
+  const b = document.createElement("button"); b.className = "escbtn"; b.textContent = "ESC"; b.setAttribute("aria-label", "Escape");
+  box.appendChild(b);
+  let gone = false;
+  const go = e => {
+    if (gone) return; if (e) { e.stopPropagation(); e.preventDefault(); }
+    gone = true; removeEventListener("keydown", key); b.classList.add("pop"); sfxPop();
+    setTimeout(() => { b.remove(); onEsc(); }, 360);
+  };
+  const key = e => { if (e.key === "Escape") go(e); };
+  b.addEventListener("click", go); addEventListener("keydown", key);
+  return () => { gone = true; removeEventListener("keydown", key); b.remove(); };
+}
+function sfxPop() {
+  audio(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = "square"; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(180, t + .12);
+  g.gain.setValueAtTime(.14, t); g.gain.exponentialRampToValueAtTime(.001, t + .16);
+  o.connect(g).connect(fxOut()); o.start(t); o.stop(t + .17);
+  blip("square", 2600, t + .01, .02, .05, fxOut());
+}
+function sfxType(boost) {                              // a typewriter key; boost = bass-heavy and louder
+  audio(); const t = ac.currentTime;
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(.05);
+  const f = ac.createBiquadFilter(); f.type = boost ? "lowpass" : "highpass"; f.frequency.value = boost ? 900 : 2400;
+  const g = ac.createGain(); g.gain.setValueAtTime(boost ? .5 : .16, t); g.gain.exponentialRampToValueAtTime(.001, t + (boost ? .09 : .035));
+  n.connect(f).connect(g).connect(fxOut()); n.start(t);
+  blip("square", boost ? 420 : 1700 + Math.random() * 300, t, .012, boost ? .08 : .04, fxOut());
+  if (boost) {
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(40, t + .18);
+    og.gain.setValueAtTime(.7, t); og.gain.exponentialRampToValueAtTime(.001, t + .22);
+    o.connect(og).connect(fxOut()); o.start(t); o.stop(t + .23);
+  }
+}
+function sfxCoin(final) {
+  audio(); const t = ac.currentTime;
+  blip("square", final ? 1568 : 2093, t, .05, .05, fxOut());
+  blip("square", final ? 2093 : 2637, t + .05, final ? .3 : .05, .05, fxOut());
+}
+
+/* ---- the scroll, the coin ---- */
+function scrollSVG() {
+  return pix([".BB..........BB.", "BbbBppppppppBbbB", "BbbBpllllllpBbbB", "BbbBppppppppBbbB", "BbbBpllllllpBbbB", "BbbBppppppppBbbB",
+              "BbbBplllllppBbbB", "BbbBppppRRppBbbB", "BbbBpppRrrRpBbbB", "BbbBppppRRppBbbB", ".BB....R..R..BB.", "......R....R...."],
+    { B: "#5e3a1a", b: "#8a6232", p: "#e9d8a6", l: "#b89b5e", R: "#8e1c2c", r: "#c8364a" }).replace("<svg ", '<svg class="glow" ');
+}
+const COIN_EMBLEM = {
+  skull: ["..oooooo..", ".oooooooo.", "oooooooooo", "oo..oo..oo", "oo..oo..oo", "oooooooooo", ".ooo..ooo.", "..oooooo..", "..o.oo.o..", ".........."],
+  smile: ["..........", "..oo..oo..", "..oo..oo..", "..........", "..........", "o........o", ".o......o.", "..oooooo..", "..........", ".........."],
+};
+function coinSVG(face) {                               // two colours: wheat gold and pumpkin orange
+  const rows = [];
+  for (let y = 0; y < 16; y++) {
+    let r = "";
+    for (let x = 0; x < 16; x++) {
+      const d = Math.hypot(x - 7.5, y - 7.5), e = COIN_EMBLEM[face][y - 3] && COIN_EMBLEM[face][y - 3][x - 3];
+      r += d > 7.7 ? "." : d > 6.5 || e === "o" ? "o" : "g";
+    }
+    rows.push(r);
+  }
+  return pix(rows, { g: "#e6c46a", o: "#e0731c" });
+}
+const coin = { face: "skull", spinning: false };      // face up: the skull, unless :)
+ITEMS.note = { name: "NOTE", svg: scrollSVG, use: (slot, done) => { closeInvQuiet(); done(); openNote(); } };
+ITEMS.coin = { name: "GOLDEN COIN", svg: () => coinSVG(coin.face),
+  enter: slot => coinHover(slot.querySelector("svg") && slot, true), leave: slot => coinHover(slot, false),
+  use: async (slot, done) => { await coinFlip(slot); done(); } };
+
+// spins a coin element: each half turn narrows it to an edge and turns it over
+async function coinTurns(el, halves, stepMs, final) {
+  let face = coin.face;
+  for (let h = 0; h < halves; h++) {
+    const sv = () => el.querySelector("svg");                  // the image turns; its holder may be floating
+    for (const sx of [.7, .35, .08]) { sv().style.transform = `scaleX(${sx})`; await wait(stepMs); }
+    face = h === halves - 1 && final ? final : face === "skull" ? "smile" : "skull";
+    el.innerHTML = coinSVG(face); sfxCoin(false);
+    for (const sx of [.08, .35, .7, 1]) { sv().style.transform = `scaleX(${sx})`; await wait(stepMs); }
+  }
+  return face;
+}
+function coinTarget(holder) { return holder.id === "coinwrap" ? $("coinface") : holder; }
+async function coinHover(holder, on) {                 // while hovered, the coinflip sequence repeats
+  if (!holder) return;
+  holder._spin = on;
+  if (!on || holder._looping) return;
+  holder._looping = true;
+  const el = coinTarget(holder);
+  while (holder._spin && !holder._flipping) await coinTurns(el, 2, 45);
+  holder._looping = false;
+  if (!holder._flipping) el.innerHTML = coinSVG(coin.face);
+}
+async function coinFlip(holder) {                      // a click: it lands 50/50 on the skull or :)
+  if (holder._flipping) return; holder._flipping = true; holder._spin = false;
+  while (holder._looping) await wait(30);
+  const el = coinTarget(holder), final = Math.random() < .5 ? "skull" : "smile";
+  await coinTurns(el, 7, 38, final);
+  coin.face = final; sfxCoin(true);
+  remember("threshold.coin", coin.face);              // the coin keeps this face until the next inventory event
+  el.innerHTML = coinSVG(coin.face);
+  holder._flipping = false;
+}
+
+// inventory slots use the Interaction macro through the grid
+$("grid").addEventListener("mouseover", e => {
+  const s = e.target.closest(".slot"); if (!s || s.contains(e.relatedTarget)) return;
+  const it = ITEMS[inventory[+s.dataset.i]]; if (!it || !it.use) return;
+  s.classList.add("ix", "ix-on"); if (it.enter) it.enter(s);
+});
+$("grid").addEventListener("mouseout", e => {
+  const s = e.target.closest(".slot"); if (!s || s.contains(e.relatedTarget)) return;
+  const it = ITEMS[inventory[+s.dataset.i]]; if (!it || !it.use) return;
+  if (!s.classList.contains("ix-held")) s.classList.remove("ix-on"); if (it.leave) it.leave(s);
+});
+$("grid").addEventListener("click", e => {
+  const s = e.target.closest(".slot"); if (!s) return;
+  const it = ITEMS[inventory[+s.dataset.i]]; if (!it || !it.use) return;
+  e.stopPropagation(); s.classList.add("ix-held", "ix-on");
+  it.use(s, () => { s.classList.remove("ix-held"); if (!s.matches(":hover")) s.classList.remove("ix-on"); });
+});
+
+// popup at the Chora, then into the inventory like the antler
+async function presentNote() {
+  if (inventory.includes("note")) return;
+  $("notepopicon").innerHTML = scrollSVG();
+  sfxCoin(true);
+  $("notepop").classList.add("show");
+  await wait(2400);
+  openInv(); await wait(700);
+  const base = $("screen").getBoundingClientRect(), from = $("notepopicon").getBoundingClientRect();
+  const slot = $("grid").children[inventory.length].getBoundingClientRect();
+  const fly = document.createElement("div"); fly.className = "flyer"; fly.innerHTML = scrollSVG();
+  Object.assign(fly.style, { left: from.left - base.left + "px", top: from.top - base.top + "px", width: from.width + "px" });
+  $("hud").appendChild(fly); fly.getBoundingClientRect();
+  const w = slot.width * .72;
+  Object.assign(fly.style, { left: slot.left - base.left + (slot.width - w) / 2 + "px", top: slot.top - base.top + (slot.height - w * 12 / 16) / 2 + "px", width: w + "px" });
+  $("notepop").classList.remove("show");
+  await wait(950); fly.remove();
+  inventory.push("note"); renderGrid();
+  $("grid").children[inventory.length - 1].classList.add("flash");
+  $("invname").textContent = "NOTE"; sfxClick(990);
+  await wait(1300);
+  closeInv(); $("inv").classList.add("ping"); await wait(800); $("inv").classList.remove("ping");
+}
+
+/* ---- the Note textbox ---- */
+const note = { open: false, run: 0 };
+const ABORT = Symbol("esc");
+function openNote() {
+  if (note.open) return;
+  note.open = true; const run = ++note.run;
+  const box = $("note");
+  ["notewip", "notestage", "notenext", "coinwrap", "charon"].forEach(id => $(id).classList.remove("on"));
+  $("notewip").innerHTML = ""; $("notetext").className = ""; $("notetext").innerHTML = "";
+  box.classList.add("show"); sfxClick(700);
+  escMacro(box, () => { note.run++; closeNote(); });       // the only way out
+  noteSequence(run).catch(e => { if (e !== ABORT) throw e; });
+}
+function closeNote() {
+  note.open = false; charonOn = false;
+  $("note").classList.remove("show"); $("coinwrap").classList.remove("on");
+}
+function nwait(run, ms) { return wait(ms).then(() => { if (note.run !== run) throw ABORT; }); }
+
+// types one page; *...* is italic; o.tremble names a phrase that trembles. Resolves when the diamond is clicked.
+function notePage(run, el, text, o = {}) {
+  return new Promise((resolve, reject) => {
+    el.innerHTML = "";
+    const tr0 = o.tremble ? text.indexOf(o.tremble) : -1, tr1 = tr0 + (o.tremble || "").length;
+    let italic = false, holder = el, word = null; const spans = [];
+    [...text].forEach((ch, i) => {
+      if (ch === "*") { italic = !italic; holder = italic ? el.appendChild(document.createElement("em")) : el; word = null; return; }
+      if (ch === " " || ch === "\n") { holder.appendChild(document.createTextNode(ch)); word = null; return; }   // lines break between words
+      if (!word) { word = holder.appendChild(document.createElement("span")); word.className = "w"; }
+      const sp = document.createElement("span"); sp.textContent = ch; sp.style.visibility = "hidden";
+      if ((i >= tr0 && i < tr1) || o.big || o.wip) { sp.className = "tr"; sp.style.animationDelay = (-Math.random() * .16).toFixed(2) + "s"; }
+      if (o.silk) sp.style.animationDelay = `${(-i * .13).toFixed(2)}s, ${(-i * .21).toFixed(2)}s`;
+      word.appendChild(sp); spans.push([sp, ch]);
+    });
+    let k = 0, typing = true, timer = null;
+    const box = $("note"), next = $("notenext");
+    const stop = () => { clearTimeout(timer); box.removeEventListener("click", click); removeEventListener("keydown", key); };
+    const finish = async () => {
+      typing = false; clearTimeout(timer); spans.forEach(([sp]) => sp.style.visibility = "");
+      if (o.pause) { try { await nwait(run, o.pause * 1000); } catch (e) { stop(); return reject(e); } }
+      if (o.noDiamond) { stop(); return resolve(); }
+      next.classList.add("on");
+    };
+    const type = () => {
+      if (note.run !== run) { stop(); return reject(ABORT); }
+      const [sp, ch] = spans[k++]; sp.style.visibility = "";
+      if (ch.trim()) sfxType(o.boost);
+      if (k >= spans.length) return finish();
+      const sp0 = o.speed || NOTE_TYPE_MS;
+      timer = setTimeout(type, ch === "." && !o.speed ? sp0 * 5 : ch === "," || ch === ":" ? sp0 * 4 : sp0);
+    };
+    const advance = () => {
+      if (note.run !== run) { stop(); return reject(ABORT); }
+      if (typing) { if (!o.speed) finish(); return; }              // slow pages cannot be hurried
+      if (!next.classList.contains("on")) return;
+      stop(); next.classList.remove("on"); sfxClick(620); resolve();
+    };
+    const click = e => { if (e.target.closest(".escbtn, #coinwrap")) return; advance(); };
+    const key = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); advance(); } };
+    box.addEventListener("click", click); addEventListener("keydown", key);
+    timer = setTimeout(type, 250);
+  });
+}
+async function noteSequence(run) {
+  const txt = $("notetext");
+  for (const pg of NOTE_PAGES) {
+    if (pg.wip) { $("notewip").classList.add("on"); await notePage(run, $("notewip"), pg.text, { wip: true }); txt.innerHTML = ""; continue; }
+    txt.className = pg.big ? "big" : "";
+    await notePage(run, txt, pg.text, pg);
+    txt.innerHTML = "";
+  }
+  // Charon
+  txt.className = ""; $("notestage").classList.add("on");
+  startCharon(); await nwait(run, 30); $("charon").classList.add("on");
+  await nwait(run, 2200);
+  txt.className = "silk";
+  await notePage(run, txt, NOTE_CHARON_LINE, { silk: true, speed: 110, noDiamond: true });
+  await nwait(run, 900);
+  // the Golden Coin: flipping from Charon's hand, small, to the middle of the screen, full size
+  const wrap = $("coinwrap"), face = $("coinface"), nb = $("note").getBoundingClientRect(), cb = $("charon").getBoundingClientRect();
+  face.innerHTML = coinSVG(coin.face);
+  wrap.style.transition = "none";
+  const s0 = nb.width * .035;
+  Object.assign(wrap.style, { left: cb.left - nb.left + cb.width * 25 / 64 - s0 / 2 + "px", top: cb.top - nb.top + cb.height * 40 / 96 - s0 / 2 + "px", width: s0 + "px" });
+  wrap.classList.add("on"); wrap.getBoundingClientRect(); wrap.style.transition = "";
+  const sc = $("screen").getBoundingClientRect(), s1 = nb.width * .26;
+  Object.assign(wrap.style, { left: sc.left + sc.width / 2 - nb.left - s1 / 2 + "px", top: sc.top + sc.height * .44 - nb.top - s1 / 2 + "px", width: s1 + "px" });
+  await coinTurns(face, 9, 30, coin.face);
+  if (note.run !== run) throw ABORT;
+  sfxCoin(true);
+  if (!inventory.includes("coin")) { inventory.push("coin"); remember("threshold.coin", coin.face); }   // the coin enters the inventory
+  if (!wrap._ix) { wrap._ix = true; interaction(wrap, async (e, done) => { await coinFlip(wrap); done(); },
+    { enter: () => coinHover(wrap, true), leave: () => coinHover(wrap, false) }); }
+}
+
+// Charon: tall grey boatman, wide-brimmed hat, leaning on a long pole in a slim boat; purple, silver, white
+const CHARON_PAL = ["#120a1c", "#2a1840", "#4a2d6b", "#6e4a96", "#5a5d68", "#7d808c", "#a7adbb", "#c3c9d6", "#e8eaf0", "#f6f7fb"];
+function charonFrame(k) {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 96;
+  const g = c.getContext("2d"), up = [0, 1, 1, 0][k], chest = k === 2 ? 1 : 0;
+  const poly = (col, pts) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+  const ln = (col, w, a, b) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); };
+  for (const [x, y, w] of [[6, 91, 9], [22, 93, 12], [40, 91, 8], [50, 94, 10], [14, 95, 6]]) { g.fillStyle = "#4a2d6b"; g.fillRect(x, y, w, 1); }   // dark water
+  ln("#5a5d68", 3, [8, 5], [57, 96]); ln("#c3c9d6", 1.2, [7.6, 4.6], [56.6, 95.6]);                          // the long pole
+  poly("#2a1840", [[1, 78], [5, 84], [14, 88], [50, 88], [59, 85], [63, 77], [60, 82], [50, 84], [14, 84], [4, 81]]);   // slim boat
+  ln("#c3c9d6", 1, [1.5, 79], [14, 84.4]); ln("#c3c9d6", 1, [14, 84.4], [50, 84.4]); ln("#c3c9d6", 1, [50, 84.4], [62.5, 77.5]);
+  const sy = 34 - up;                                                                                   // the robe, leaning onto the pole
+  poly("#7d808c", [[31 - chest, sy], [44 + chest, sy - 1], [49, 84], [30, 84], [33, 60]]);
+  ln("#5a5d68", 1, [38, sy + 6], [37, 83]); ln("#5a5d68", 1, [43, sy + 8], [45, 83]); ln("#c3c9d6", 1, [31.5, sy + 2], [32.5, 60]);
+  ln("#6e707b".replace("707b", "5d68"), 4, [43, sy + 3], [30, 48]); ln("#7d808c", 4, [34, sy + 2], [26, 40]);              // sleeves
+  g.fillStyle = "#e8eaf0"; g.fillRect(25, 39, 3, 3); g.fillRect(29, 47, 3, 3);                         // hands on the pole
+  poly("#f6f7fb", [[33, 30 - up], [41, 30 - up], [37, 41 - up]]);                                     // white beard
+  g.fillStyle = "#120a1c"; g.fillRect(32, 23 - up, 10, 8);                                             // shadowed face
+  g.fillStyle = "#f6f7fb"; g.fillRect(34, 27 - up, 1, 1); g.fillRect(39, 27 - up, 1, 1);               // eyes
+  g.fillStyle = "#6e4a96"; g.beginPath(); g.ellipse(37, 19 - up, 5.5, 5, 0, Math.PI, 0); g.fill(); g.fillRect(31.5, 18 - up, 11, 4);   // crown
+  g.fillStyle = "#4a2d6b"; g.beginPath(); g.ellipse(37, 22.5 - up, 14, 2.6, 0, 0, 7); g.fill();       // wide brim
+  ln("#a7adbb", 1, [24, 23.5 - up], [50, 23.5 - up]); ln("#c3c9d6", 1, [33, 15 - up], [36, 14 - up]);
+  const img = g.getImageData(0, 0, 64, 96), d = img.data, P = CHARON_PAL.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  for (let i = 0; i < d.length; i += 4) {                                                               // hard pixels, palette only
+    if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
+    let best = P[0], bd = 1e9;
+    for (const q of P) { const e = (q[0] - d[i]) ** 2 + (q[1] - d[i + 1]) ** 2 + (q[2] - d[i + 2]) ** 2; if (e < bd) { bd = e; best = q; } }
+    d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2]; d[i + 3] = 255;
+  }
+  return img;
+}
+let charonOn = false;
+function startCharon() {                               // breathing: three frames and a half-length fourth (3.5 frames)
+  const g = $("charon").getContext("2d"), frames = [0, 1, 2, 1].map(charonFrame), ms = [560, 440, 560, 280];
+  charonOn = true; let k = 0;
+  (function step() { if (!charonOn) return; g.putImageData(frames[k], 0, 0); setTimeout(step, ms[k]); k = (k + 1) % 4; })();
+}
+
+/* ---- the dancers: three translucent grey rings of nymphs and a satyr, after an old painting of a round dance ---- */
+// angles in radians from straight down; positive swings toward the way the dancer faces
+const DANCE_POSES = [
+  { lean: .38, aF: [1.95, 2.3], aB: [-.8, -.5], lF: [.7, .15], lB: [-.6, -1.35], skirt: .9 },      // leaning in, running, one leg kicked back
+  { lean: -.08, aF: [2.2, 2.6], aB: [-1.9, -2.2], lF: [.35, -.1], lB: [-.3, -.9], skirt: 1.1 },    // turned away, both hands held high
+  { lean: -.2, aF: [1.75, 1.95], aB: [-1.75, -1.95], lF: [.18, 0], lB: [-.7, -1.7], skirt: 1, tilt: -.5 }, // arms wide, head thrown back
+  { lean: 0, aF: [2.75, 3.05], aB: [-2.75, -3.05], lF: [.16, .05], lB: [-.16, -.05], horns: 1 },     // the satyr, arms raised overhead
+  { lean: .12, aF: [1.2, 1.5], aB: [-2.5, -2.8], lF: [.35, .1], lB: [-.35, -.7], skirt: .8 },        // one arm up, stepping
+  { lean: .25, aF: [1.65, 1.75], aB: [-.8, -1.1], lF: [.55, .1], lB: [-.45, -.95], drape: 1 },       // striding, reaching to the next hand
+];
+const DANCE_LAYERS = [   // far, middle, near: size, hip line, drift (px/s), spacing, opacity, grey
+  { s: 30, y: 104, v: 4,   gap: 21, op: .1,  col: "#8b9099", flip: 1 },
+  { s: 46, y: 124, v: -6,  gap: 31, op: .15, col: "#a1a6ae", flip: -1 },
+  { s: 70, y: 158, v: 9,   gap: 46, op: .2,  col: "#bcc0c7", flip: 1 },
+];
+const dance = { on: false };
+function drawDancer(g, x, y, s, P, ph, dir) {
+  const sw = k => Math.sin(ph + k) * .16;                       // limbs sway with the step
+  y -= Math.abs(Math.sin(ph)) * s * .035;                        // a small hop on each beat
+  const pt = (x0, y0, a, len) => [x0 + dir * Math.sin(a) * len, y0 + Math.cos(a) * len];
+  const line = (a, b, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+  const hip = [x, y], sh = pt(x, y, Math.PI - P.lean - sw(1) * .4, s * .3);
+  const head = pt(sh[0], sh[1], Math.PI - P.lean - (P.tilt || 0), s * .1);
+  for (const [l1, l2, k] of [[P.lB, 0, 2], [P.lF, 0, 0]]) {      // legs
+    const knee = pt(hip[0], hip[1], l1[0] + sw(k), s * .24), foot = pt(knee[0], knee[1], l1[1] + sw(k) * 1.3, s * .23);
+    line(hip, knee, s * .07); line(knee, foot, s * .055); line(foot, pt(foot[0], foot[1], Math.PI / 2, s * .05), s * .03);
+  }
+  line(hip, sh, s * .12);                                       // torso
+  for (const [a, k] of [[P.aB, 3], [P.aF, 1]]) {                 // arms
+    const el = pt(sh[0], sh[1], a[0] + sw(k) * .6, s * .16), hand = pt(el[0], el[1], a[1] + sw(k) * .8, s * .15);
+    line(sh, el, s * .05); line(el, hand, s * .04);
+  }
+  g.beginPath(); g.arc(head[0], head[1], s * .065, 0, 7); g.fill();
+  if (P.horns) { line(head, pt(head[0], head[1], Math.PI + .5, s * .11), s * .025); line(head, pt(head[0], head[1], Math.PI - .5, s * .11), s * .025); }
+  else { const hair = pt(head[0], head[1], -2.2 + sw(4) * .5, s * .08); line(head, hair, s * .06); }   // hair flying behind
+  if (P.skirt || P.drape) {                                     // cloth, fluttering
+    const top = pt(x, y, Math.PI - P.lean, s * .04), len = s * (P.skirt ? .26 * P.skirt : .14), fl = Math.sin(ph * 2) * s * .04;
+    g.beginPath(); g.moveTo(top[0] - s * .06, top[1]); g.lineTo(top[0] + s * .06, top[1]);
+    g.lineTo(x + dir * (s * .17 + fl), y + len); g.lineTo(x - dir * (s * .2 - fl), y + len * .85); g.closePath(); g.fill();
+  }
+}
+function startDancers() {
+  if (dance.on) return; dance.on = true;
+  const cvs = [...$("dancers").querySelectorAll("canvas")];
+  cvs.forEach((c, i) => { c.style.opacity = DANCE_LAYERS[i].op; });
+  $("dancers").classList.add("show");
+  const t0 = performance.now(); let prev = 0;
+  (function f(now) {
+    if (!dance.on) return;
+    requestAnimationFrame(f);
+    if (now - prev < 125) return; prev = now;                   // 8 frames a second, like an old sprite
+    const t = (now - t0) / 1000, beat = t * Math.PI * 112 / 60;  // one sway every two beats at 112 bpm
+    DANCE_LAYERS.forEach((L, li) => {
+      const g = cvs[li].getContext("2d"); g.clearRect(0, 0, 256, 192);
+      g.fillStyle = g.strokeStyle = L.col; g.lineCap = "round"; g.lineJoin = "round";
+      const loop = 6 * L.gap, off = ((t * L.v) % loop + loop) % loop;
+      for (let i = -6; i * L.gap < 256 + L.gap; i++) {
+        const P = DANCE_POSES[((i % 6) + 6) % 6], dir = (i % 2 ? -1 : 1) * L.flip * Math.sign(L.v);
+        drawDancer(g, i * L.gap + off - L.gap, L.y, L.s, P, beat + i * 1.7 + li, dir);
+      }
+      const img = g.getImageData(0, 0, 256, 192), d = img.data;  // hard pixel edges
+      for (let k = 3; k < d.length; k += 4) d[k] = d[k] > 110 ? 255 : 0;
+      g.putImageData(img, 0, 0);
+    });
+  })(t0);
+}
+
 /* ---- Chapter 2 ---- */
 /* ---- Crossroads: the majority decides Chapter 2; a level vote summons the Justice Table ---- */
 async function chapter2() {
   if (ch2Started) return; ch2Started = true;
   clearInterval(choraPoll);
-  const s = await Votes.stats();
-  const side = s.R > s.L ? "R" : s.L > s.R ? "L" : await justice();     // tie: this player breaks it
-  $("chora").classList.add("out"); $("chorabg").classList.add("out");             // 4 s fade-out, fixed
+  const side = choraOutcome() || await justice();                       // the table's majority (Moon, as the script stands); a tie would summon the Justice Table
+  $("chora").classList.add("out"); $("chorabg").classList.add("out"); $("dancers").classList.add("out"); setTimeout(() => { dance.on = false; }, 4200);             // 4 s fade-out, fixed
   $("pan").style.transition = "opacity 4s steps(12)"; $("pan").classList.remove("on");
   $("snow2").style.transition = "opacity 4s steps(12)"; $("snow2").classList.remove("on");
   radioVolume(0, 4);
@@ -2437,11 +3794,13 @@ function underConstruction() {
 }
 
 async function resumeAtChora(side) {
-  memory.asked = true;
-  player.name = recall("threshold.player") || "";
+  memory.asked = memory.asked || memory.allowed; progress.cp = "4a";
+  player.name = recall("threshold.player") || player.name || "";
   progress.side = side;
   $("bagicon").innerHTML = bagSVG(); $("hud").classList.add("on");
   inventory.push("antler");
+  const savedCoin = recall("threshold.coin");
+  if (savedCoin) { coin.face = savedCoin; inventory.push("coin"); }
   $("gearicon").innerHTML = gearSVG(); $("setwrap").classList.add("on");
   if (recall("threshold.chat")) { $("chaticon").innerHTML = chalkboardSVG(); $("chatwrap").classList.add("on"); }
   startSnow2();
@@ -2650,6 +4009,7 @@ function gearSVG() {
 }
 function applySettings() {
   if (fxBus) fxBus.gain.value = settings.sfx;
+  if (lyre.bus) lyre.bus.gain.value = settings.music;
   if (radio.on) radioVolume(radio.vol, .15);
   for (const k of ["music", "sfx"])
     [...$("m-" + k).children].forEach((s, i) => s.classList.toggle("lit", i < Math.round(settings[k] * 10)));
@@ -2725,9 +4085,11 @@ function rng(seed) {                                   // small seeded random, s
 
 // a timer whose clock runs faster while the cursor is moving
 function waitScaled(sec, speedUp) {
+  const e = epoch;
   return new Promise(res => {
     let acc = 0, prev = performance.now();
     (function f(now) {
+      if (e !== epoch) return;
       acc += (now - prev) / 1000 * (performance.now() - lastMove < 150 ? speedUp : 1); prev = now;
       if (acc >= sec) res(); else requestAnimationFrame(f);
     })(prev);
@@ -2736,13 +4098,15 @@ function waitScaled(sec, speedUp) {
 
 // 2D pixel snow over the black, at the DS's 256x192
 let snow2On = true;
+let snow2Running = false;
 function startSnow2() {
+  snow2On = true; if (snow2Running) return; snow2Running = true;     // never two snowfalls at once
   const c = $("snow2"), g = c.getContext("2d"), fl = [];
   for (let i = 0; i < 140; i++) fl.push({ x: Math.random() * 256, y: Math.random() * 192, v: 6 + Math.random() * 12, p: Math.random() * 6.3, s: Math.random() < .15 ? 2 : 1 });
   c.classList.add("on");
   let prev = performance.now();
   (function f(now) {
-    if (!snow2On) { g.clearRect(0, 0, 256, 192); return; }
+    if (!snow2On) { g.clearRect(0, 0, 256, 192); snow2Running = false; return; }
     const dt = Math.min(.05, (now - prev) / 1000); prev = now;
     g.clearRect(0, 0, 256, 192);
     for (const k of fl) {
@@ -2779,7 +4143,7 @@ function breathFrames() {
 let breathOn = false;
 function startBreath() {
   const c = $("breath"), g = c.getContext("2d"), frames = breathFrames();
-  breathOn = true; c.classList.add("on");
+  breathOn = true; breathGen++; c.classList.add("on");
   let k = 0;
   (function step() {
     if (!breathOn) return;
@@ -2790,7 +4154,8 @@ function startBreath() {
     k = (k + 1) % 5;
   })();
 }
-function stopBreath() { $("breath").classList.remove("on"); setTimeout(() => { breathOn = false; }, 900); }
+let breathGen = 0;
+function stopBreath() { $("breath").classList.remove("on"); const g = breathGen; setTimeout(() => { if (g === breathGen) breathOn = false; }, 900); }
 
 function sfxBreath() {                                // a slow exhale in cold air
   audio(); const t = ac.currentTime;
@@ -2834,6 +4199,7 @@ function stoneTexture() {
 
 // typewriter dialogue; resolves when the player clicks past the continue triangle
 function dialogue(text, last = true) {
+  const e0 = epoch;
   return new Promise(resolve => {
     const box = $("dialog"), out = $("dtext"), next = $("dnext");
     box.style.backgroundImage = `url(${stoneTexture()})`;
@@ -2841,6 +4207,7 @@ function dialogue(text, last = true) {
     let i = 0, typing = true, timer = null;
     const finish = () => { typing = false; clearTimeout(timer); out.textContent = text; next.classList.add("on"); };
     const type = () => {
+      if (e0 !== epoch) { box.removeEventListener("click", advance); removeEventListener("keydown", advance); return; }
       i++; out.textContent = text.slice(0, i);
       const ch = text[i - 1];
       if (/[A-Za-z0-9]/.test(ch)) sfxAuh(i);
@@ -2850,6 +4217,7 @@ function dialogue(text, last = true) {
     const advance = e => {
       if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
       if (e.type === "keydown") e.preventDefault();
+      if (e0 !== epoch) { box.removeEventListener("click", advance); removeEventListener("keydown", advance); return; }
       if (typing) return finish();                               // first press completes the line
       box.removeEventListener("click", advance); removeEventListener("keydown", advance);
       sfxClick(520); if (last) box.classList.remove("show"); resolve();
@@ -2858,16 +4226,20 @@ function dialogue(text, last = true) {
   });
 }
 
-async function encounter() {
-  await waitScaled(BREATH_DELAY, BREATH_SPEEDUP);
+async function encounter(resumed) {
+  if (!resumed) await waitScaled(BREATH_DELAY, BREATH_SPEEDUP);
+  checkpoint("2");
   startBreath(); panShow();                      // the stag's silhouette heaves with the breath
   await wait(2400);
   const pages = ENCOUNTER_LINE.split("&").map(t => t.trim()).filter(Boolean);
   for (let p = 0; p < pages.length; p++) await dialogue(pages[p], false);
-  progress.side = await panSequence();
-  progress.vote = Votes.cast(progress.side);     // recorded as soon as the choice is made
-  remember("threshold.side", progress.side); remember("threshold.stage", "chora");
+  castChoice(await panSequence());
   stopBreath();
+}
+function castChoice(side) {
+  progress.side = side;
+  progress.vote = Votes.cast(side);              // recorded as soon as the choice is made
+  checkpoint("4a", side);
 }
 let encounterDone = Promise.resolve();
 

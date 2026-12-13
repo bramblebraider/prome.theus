@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARS</title>
+<meta name="claude:search" content="An observatory for a narrative puzzle website: through a domed telescope slit, the whole story is drawn as constellations, one star per scene, with checkpoints as ringed stars, choices as forks, the crossroads as a double star, skip routes as comets, and the reader's last checkpoint marked. Drag to pan, scroll to zoom, click a star for its plate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: an old observatory charting a myth. IDEA: the story as a sky; each scene a star, each branch a constellation line.
+     COLOUR/TYPE: void violet sky, brass dome, phosphor cyan lines, gold checkpoints; Uncial for the title, VT323 for plates. */
+  :root { --void: #07040f; --cyan: #7ff6e8; --cyan-dk: #2a8f88; --violet: #c49bff; --gold: #f2c14e; --brass: #b08a3e; --brass-dk: #5a4318; --dim: #5d6a88; --rose: #ff7fa8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--void); color: var(--cyan); font: 21px/1.25 "VT323", monospace; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #sky.drag { cursor: grabbing; }
+  /* the dome: two dark shutters with brass ribs leave a tall slit of sky */
+  .shutter { position: fixed; top: 0; bottom: 0; width: 7vw; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, #141020 0 46px, #0b0814 46px 50px), #110d1c;
+    box-shadow: inset 0 0 0 3px var(--brass-dk); }
+  .shutter::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; background: linear-gradient(90deg, var(--brass), var(--brass-dk)); }
+  #shL { left: 0; } #shL::after { right: 0; } #shR { right: 0; } #shR::after { left: 0; }
+  body::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.22) 2px 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.65)); }
+  header { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 4; text-align: center; pointer-events: none; }
+  h1 { font: 400 clamp(30px, 5vw, 54px)/1 "Uncial Antiqua", serif; letter-spacing: .14em; color: var(--gold);
+    text-shadow: 0 0 10px rgba(242,193,78,.55), 2px 2px 0 #3a2508; }
+  .sub { color: var(--violet); letter-spacing: .12em; font-size: 18px; margin-top: 4px; }
+  .brass { position: fixed; z-index: 4; background: rgba(12,9,22,.9); border: 2px solid var(--brass); padding: 12px 16px;
+    box-shadow: 0 0 0 4px #0b0814, 0 0 0 6px var(--brass-dk), 0 0 24px rgba(242,193,78,.12); }
+  #legend { top: 14px; right: calc(7vw + 14px); font-size: 18px; line-height: 1.35; }
+  #legend b { display: inline-block; width: 26px; text-align: center; }
+  #legend label { display: block; margin-top: 6px; color: var(--violet); cursor: pointer; }
+  #plate { left: calc(7vw + 14px); bottom: 14px; width: min(440px, 70vw); min-height: 120px; }
+  #plate h2 { font: 400 14px/1.5 "Press Start 2P", monospace; color: var(--gold); margin-bottom: 6px; }
+  #plate .kind { color: var(--violet); font-size: 17px; letter-spacing: .08em; margin-bottom: 6px; }
+  #plate p { color: #cfeee9; }
+  #plate .hint { color: var(--dim); }
+  #tools { bottom: 14px; right: calc(7vw + 14px); display: flex; gap: 8px; padding: 8px; }
+  #tools button, #tools a { font: 400 11px/1 "Press Start 2P", monospace; color: var(--cyan); background: #120e22; border: 1px solid var(--cyan-dk);
+    padding: 9px 10px; cursor: pointer; text-decoration: none; }
+  #tools button:hover, #tools a:hover { color: var(--gold); border-color: var(--gold); }
+  #tip { position: fixed; z-index: 5; pointer-events: none; display: none; font-size: 19px; color: var(--gold); background: rgba(7,4,15,.85);
+    border: 1px solid var(--brass-dk); padding: 2px 8px; }
+  @media (max-width: 700px) { .shutter { width: 3vw; } #legend { display: none; } #plate { left: 10px; width: calc(100vw - 20px); bottom: 70px; } #tools { right: 10px; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="shutter" id="shL"></div><div class="shutter" id="shR"></div>
+<header><h1>Stars</h1><div class="sub">THE OBSERVATORY OF THRESHOLD</div></header>
+<div class="brass" id="legend">
+  <div><b style="color:#f2c14e">✶</b> checkpoint</div>
+  <div><b style="color:#e8f6ff">✦</b> scene</div>
+  <div><b style="color:#c49bff">◆</b> choice</div>
+  <div><b style="color:#ff7fa8">✷</b> crossroads</div>
+  <div><b style="color:#7ff6e8">·</b> side path</div>
+  <div><b style="color:#5d6a88">✧</b> sealed / unbuilt</div>
+  <label><input type="checkbox" id="showSkip" checked> skip comets</label>
+  <label><input type="checkbox" id="showReturn" checked> returning paths</label>
+</div>
+<div class="brass" id="plate"><h2>THE STORY, AS A SKY</h2><div class="kind">CLICK A STAR</div>
+  <p class="hint">Drag to move the telescope, scroll or pinch to zoom. Each star is a scene; lines run in the order a player meets them.</p></div>
+<div class="brass" id="tools"><button id="fit">FIT</button><button id="zin">+</button><button id="zout">−</button><a href="index.html">RETURN ▸</a></div>
+<div id="tip"></div>
+<script>
+/* ---- the story's structure (keep in step with index.html) ---- */
+// k: cp = checkpoint, scene, choice, cross = crossroads, side, meta, sealed
+const NODES = [
+  { id: "door", x: 0, y: 0, k: "scene", t: "The Purple Door", d: "The landing: a tall purple door inlaid with three trinity knots between faint columns. '.. * the lab * ..' glows beneath after three seconds." },
+  { id: "quiz", x: 0, y: -1.6, k: "sealed", t: "Quiz Wall", d: "A bolted stone wall asking WHAT IS \"CYBER\"? Built and kept, but sealed for now." },
+  { id: "passage", x: 1, y: 0, k: "scene", t: "The Passage", d: "Through the door: Pan's breath eight times in the dark, 1.2 seconds of black, then 'loading...' pulsing at 112 bpm." },
+  { id: "lab", x: 2, y: -1, k: "scene", t: "The Lab: Fireworld Hymn", d: "First visit only. A blossom-fire world of three shapes around a burning lotus, cycling 18 s day (orange, gold) and 12 s night (purple, silver, watery). The Orphic hymn to Apollo burns upward as a warm bronze voice reads it; the Lyre theme plays." },
+  { id: "dedication", x: 3, y: -1, k: "scene", t: "Dedication", d: "Typed on black: the cyberspace is hosted on behalf of the Prague Circle of Eco-Mythologists. Three seconds' pause." },
+  { id: "name", x: 4, y: -.5, k: "scene", t: "Insert Player Name", d: "The player names themselves; the name is shown above the inventory and in the vote ledger." },
+  { id: "recall", x: 2.4, y: 1.7, k: "side", t: "Remembered", d: "Players who let the site remember them skip the Lab and return straight to their last checkpoint." },
+  { id: "cp1", x: 5, y: 0, k: "cp", cp: "1", t: "Blue Drive", d: "Checkpoint 1. A night drive at DS resolution: pines, snow, the orange radio playing Track 1 on loop. The story rises in warm light and is read aloud; moving the mouse speeds both." },
+  { id: "token", x: 6, y: 0, k: "scene", t: "Antler Token", d: "When the story ends, a silver-gold antler token pulses. Clicking it starts the crash." },
+  { id: "crash", x: 7, y: 0, k: "scene", t: "The Stag", d: "A great stag leaps from the pines. Impact; static; Track 3 rises and loops from here on." },
+  { id: "cp2", x: 8, y: 0, k: "cp", cp: "2", t: "Breath", d: "Checkpoint 2. Snow over black; an animal's breath; a grey stag head. '... I was once ruler of these woods.'" },
+  { id: "before", x: 9, y: 0, k: "choice", t: "Before \"They\" Came", d: "Pan speaks, and offers two answers for fifteen seconds." },
+  { id: "who", x: 10, y: -1.1, k: "scene", t: "\"They who?\"", d: "A bell, a helicopter, search-party flashlights sweeping the forest; Pan tells of the unmoving arms of light." },
+  { id: "silence", x: 10, y: 0, k: "scene", t: "\" \"", d: "The blank answer: Pan goes on without telling of Them." },
+  { id: "timeout", x: 10, y: 1.1, k: "scene", t: "Silence", d: "No answer in fifteen seconds: the options fade, and Pan goes on." },
+  { id: "flute", x: 11, y: 0, k: "scene", t: "My Flute", d: "'They took something from me.' 'My flute.' Thunder; Pan becomes the Green Man." },
+  { id: "divided", x: 12, y: 0, k: "scene", t: "I Was Divided", d: "Pan splits: a Nether Jungle half (purple, green, worms) and a Sun half (marigold, rays). The two melodious children are named." },
+  { id: "cp3", x: 13, y: 0, k: "cp", cp: "3", t: "Antlers", d: "Checkpoint 3. Choose the left antler or the right. After fifteen seconds the side the cursor rests on is chosen. The choice is the vote." },
+  { id: "left", x: 14, y: -1, k: "choice", side: "L", t: "Left Antler", d: "Dyionyssus: the purple, the grapelover. A purple grape on the Chora's table." },
+  { id: "right", x: 14, y: 1, k: "choice", side: "R", t: "Right Antler", d: "Apollo: the radiant, the warm. A golden coin on the Chora's table." },
+  { id: "victory", x: 15, y: 0, k: "scene", t: "Small Victory", d: "The frame and INV flicker in; fanfare; the antler token enters the inventory; the SET wheel appears." },
+  { id: "cp4a", x: 16, y: 0, k: "cp", cp: "4a", t: "The Chora", d: "Checkpoint 4a. Doric marble, three rings of grey dancers, the longhorn skull. The table is laid afresh for each player: grapes for the left antler, coins for the right." },
+  { id: "note", x: 16.4, y: -1.6, k: "side", t: "The Note", d: "A glowing scroll arrives in the inventory. Opened, it types a confession; THIS IS A WIP; the labyrinth expands as we explore it." },
+  { id: "charon", x: 17.4, y: -2.3, k: "side", t: "Charon", d: "The tall grey boatman on his barge pole. 'You might need this...'" },
+  { id: "coin", x: 18.4, y: -2.3, k: "side", t: "Golden Coin", d: "Flips from Charon's hand. Skull face up, unless :). Click to flip, fifty-fifty; the face is kept." },
+  { id: "gate", x: 17, y: 0, k: "scene", t: "The First Twelve", d: "'The First 12 Users Have Voted...' glows and floats; then eleven tokens fall one by one, slowing (coin, grape, coin, coin, grape, grape, coin, grape, grape, grape, grape), the number counting down; last, the player's own token. 'The First 0 Users Have Voted...' Three seconds; crickets. Reading the Note pauses the table." },
+  { id: "cross", x: 18, y: 0, k: "cross", t: "Crossroads", d: "The table's majority decides Chapter 2. As it is laid, the grapes always win: the road leads to the Moon." },
+  { id: "justice", x: 19, y: 1.9, k: "sealed", t: "Justice Table", d: "On a tie, the Justice Table would be summoned and the player made to choose. The table as laid cannot tie, so it is sealed." },
+  { id: "sun", x: 20, y: -1, k: "sealed", side: "R", t: "Sun Scene", d: "Chapter 2 if the right antler won: the Sun, with Track 7. Built, but the table as laid never leads here." },
+  { id: "moon", x: 20, y: 1, k: "scene", side: "L", t: "Moon Scene", d: "Chapter 2: the Moon in its real phase tonight, with Track 5. Every player arrives here." },
+  { id: "ch2", x: 21.3, y: 0, k: "sealed", t: "Under Construction", d: "Chapter 2 continues here. The labyrinth expands as we explore it." },
+  // the observatory's own corner of the sky
+  { id: "mouse", x: 1.5, y: -3.2, k: "meta", t: "The Blue Mouse", d: "Every thirteen seconds, bottom-right, a tiny blue mouse runs in, sleeps, sniffs or eats cheese, and runs off. Click it to come here." },
+  { id: "stars", x: 3, y: -3.2, k: "meta", t: "Stars", d: "This observatory. Also reachable directly by link." },
+  { id: "numbers", x: 4.5, y: -3.2, k: "meta", t: "Numbers", d: "The vote ledger, behind a password. Every antler choice is still recorded here, though no longer shown on the Chora's table." },
+  { id: "forget", x: 6.6, y: -3.2, k: "meta", t: "FORGET ME", d: "The red phial in SET: removes everything remembered about the player and returns them to the door." },
+];
+const EDGES = [
+  ["door", "passage"], ["quiz", "door", "sealed"],
+  ["passage", "lab", "branch"], ["lab", "dedication"], ["dedication", "name"], ["name", "cp1"],
+  ["passage", "recall", "return"], ["recall", "cp1", "return"], ["recall", "cp2", "return"], ["recall", "cp3", "return"], ["recall", "cp4a", "return"],
+  ["cp1", "token"], ["token", "crash"], ["crash", "cp2"], ["cp2", "before"],
+  ["before", "who", "branch"], ["before", "silence", "branch"], ["before", "timeout", "branch"],
+  ["who", "flute"], ["silence", "flute"], ["timeout", "flute"], ["flute", "divided"], ["divided", "cp3"],
+  ["cp3", "left", "branch"], ["cp3", "right", "branch"], ["left", "victory"], ["right", "victory"], ["victory", "cp4a"],
+  ["cp4a", "note", "side"], ["note", "charon", "side"], ["charon", "coin", "side"],
+  ["cp4a", "gate"], ["gate", "cross"],
+  ["cross", "moon"], ["cross", "sun", "sealed"], ["cross", "justice", "sealed"], ["justice", "sun", "sealed"], ["justice", "moon", "sealed"],
+  ["sun", "ch2", "sealed"], ["moon", "ch2", "sealed"],
+  ["mouse", "stars", "meta"], ["numbers", "stars", "meta"], ["forget", "door", "forget"],
+  // skip: s-k-i-p jumps ahead
+  ["door", "cp1", "skip"], ["lab", "cp1", "skip"], ["cp1", "cp2", "skip"], ["cp2", "cp3", "skip"], ["cp3", "cp4a", "skip"], ["cp4a", "cross", "skip"],
+];
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+/* ---- what this player has reached (only if they let the site remember them) ---- */
+const mem = (() => { try { return localStorage.getItem("threshold.remember") === "yes"; } catch (e) { return false; } })();
+const get = k => { try { return mem ? localStorage.getItem(k) : null; } catch (e) { return null; } };
+const here = get("threshold.cp") || (get("threshold.stage") === "chora" ? "4a" : null);
+const mySide = get("threshold.side");
+const hereNode = here ? NODES.find(n => n.cp === here) : null;
+
+/* ---- drawing ---- */
+const cv = document.getElementById("sky"), g = cv.getContext("2d"), tip = document.getElementById("tip");
+const U = 130;                                               // world unit in pixels at zoom 1
+let W, H, DPR, zoom = 1, cx = 10.5 * U, cy = 0, hover = null, picked = null, t0 = performance.now();
+const field = [];                                            // the background sky, in pixel stars
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+  field.length = 0;
+  for (let i = 0; i < W * H / 2600; i++) field.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() < .12 ? 2 : 1, p: Math.random() * 6.3, d: .2 + Math.random() * .8 });
+}
+function fit() {
+  const xs = NODES.map(n => n.x * U), ys = NODES.map(n => n.y * U);
+  const w = Math.max(...xs) - Math.min(...xs) + 2 * U, h = Math.max(...ys) - Math.min(...ys) + 2.6 * U;
+  zoom = Math.min((W * .86) / w, (H * .72) / h); cx = (Math.max(...xs) + Math.min(...xs)) / 2; cy = (Math.max(...ys) + Math.min(...ys)) / 2 - .15 * U;
+}
+const sx = x => (x * U - cx) * zoom + W / 2, sy = y => (y * U - cy) * zoom + H / 2 + 20;
+const COL = { cp: "#f2c14e", scene: "#e8f6ff", choice: "#c49bff", cross: "#ff7fa8", side: "#7ff6e8", meta: "#9cc2ff", sealed: "#5d6a88" };
+const showSkip = document.getElementById("showSkip"), showReturn = document.getElementById("showReturn");
+
+function star(x, y, r, col, tw) {                            // a pixel star: core and cross-shaped rays
+  const p = Math.max(1, Math.round(r / 3));
+  g.fillStyle = col;
+  g.fillRect(Math.round(x - p), Math.round(y - p), p * 2, p * 2);
+  g.globalAlpha *= .75;
+  const L = Math.round(r * (1.6 + .4 * tw));
+  g.fillRect(Math.round(x - L), Math.round(y - p / 2), L * 2, Math.max(1, p));
+  g.fillRect(Math.round(x - p / 2), Math.round(y - L), Math.max(1, p), L * 2);
+  g.globalAlpha /= .75;
+}
+function edgePath(a, b, style) {
+  const x1 = sx(a.x), y1 = sy(a.y), x2 = sx(b.x), y2 = sy(b.y);
+  g.beginPath(); g.moveTo(x1, y1);
+  if (style === "skip") { const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 70 * zoom - Math.abs(x2 - x1) * .12; g.quadraticCurveTo(mx, my, x2, y2); return [x1, y1, mx, my, x2, y2]; }
+  if (style === "return") { const mx = (x1 + x2) / 2, my = Math.max(y1, y2) + 60 * zoom; g.quadraticCurveTo(mx, my, x2, y2); return [x1, y1, mx, my, x2, y2]; }
+  g.lineTo(x2, y2); return [x1, y1, (x1 + x2) / 2, (y1 + y2) / 2, x2, y2];
+}
+function draw(now) {
+  const t = (now - t0) / 1000;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = "#07040f"; g.fillRect(0, 0, W, H);
+  const mw = g.createLinearGradient(0, H * .2, W, H * .9);    // a faint milky way
+  mw.addColorStop(0, "rgba(60,30,110,0)"); mw.addColorStop(.5, "rgba(80,50,140,.18)"); mw.addColorStop(1, "rgba(60,30,110,0)");
+  g.fillStyle = mw; g.fillRect(0, 0, W, H);
+  for (const f of field) {                                     // the far sky drifts a little with the telescope
+    const x = ((f.x - cx * zoom * .04 * f.d) % W + W) % W, y = ((f.y - cy * zoom * .04 * f.d) % H + H) % H;
+    g.globalAlpha = .35 + .4 * Math.sin(t * 1.3 + f.p) ** 2; g.fillStyle = f.s > 1 ? "#e8e2ff" : "#9a92c0";
+    g.fillRect(Math.round(x), Math.round(y), f.s, f.s);
+  }
+  g.globalAlpha = 1;
+  g.strokeStyle = "rgba(127,246,232,.06)"; g.lineWidth = 1;    // the chart's grid: right ascension and declination
+  for (let k = -2; k <= 24; k++) { const x = sx(k); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let k = -4; k <= 3; k++) { const y = sy(k); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+
+  // constellation lines
+  for (const [a, b, style = "main"] of EDGES) {
+    if (style === "skip" && !showSkip.checked) continue;
+    if (style === "return" && !showReturn.checked) continue;
+    const A = byId[a], B = byId[b];
+    const lit = mySide && ((A.side && A.side !== mySide) || (B.side && B.side !== mySide)) ? .35 : 1;
+    g.save(); g.globalAlpha = lit;
+    if (style === "skip") { g.setLineDash([2, 7]); g.strokeStyle = "rgba(242,193,78,.55)"; g.lineWidth = 1.5; }
+    else if (style === "return") { g.setLineDash([6, 6]); g.strokeStyle = "rgba(127,246,232,.4)"; g.lineWidth = 1.5; }
+    else if (style === "side" || style === "meta") { g.setLineDash([3, 5]); g.strokeStyle = "rgba(127,246,232,.55)"; g.lineWidth = 1.5; }
+    else if (style === "sealed") { g.setLineDash([2, 6]); g.strokeStyle = "rgba(93,106,136,.7)"; g.lineWidth = 1.5; }
+    else if (style === "forget") { g.setLineDash([4, 6]); g.strokeStyle = "rgba(226,59,59,.45)"; g.lineWidth = 1.5; }
+    else if (style === "branch") { g.strokeStyle = "rgba(196,155,255,.75)"; g.lineWidth = 2; }
+    else { g.strokeStyle = "rgba(127,246,232,.8)"; g.lineWidth = 2; }
+    const pts = edgePath(A, B, style); g.stroke();
+    if (style === "skip") {                                     // a comet runs each skip route
+      const u = (t * .35 + (a.length + b.length) * .13) % 1, q = 1 - u;
+      const x = q * q * pts[0] + 2 * q * u * pts[2] + u * u * pts[4], y = q * q * pts[1] + 2 * q * u * pts[3] + u * u * pts[5];
+      g.setLineDash([]); g.globalAlpha = lit; star(x, y, 3, "#fff2c0", 0);
+    }
+    g.restore();
+  }
+  // the light that travels the main road, scene by scene
+  const road = ["door", "passage", "lab", "dedication", "name", "cp1", "token", "crash", "cp2", "before", "silence", "flute", "divided", "cp3", "right", "victory", "cp4a", "gate", "cross", "moon", "ch2"];
+  { const s = (t * .55) % (road.length - 1), i = Math.floor(s), f = s - i, A = byId[road[i]], B = byId[road[i + 1]];
+    const x = sx(A.x + (B.x - A.x) * f), y = sy(A.y + (B.y - A.y) * f);
+    const gl = g.createRadialGradient(x, y, 0, x, y, 14); gl.addColorStop(0, "rgba(255,240,190,.75)"); gl.addColorStop(1, "rgba(255,240,190,0)");
+    g.fillStyle = gl; g.fillRect(x - 14, y - 14, 28, 28); }
+
+  // stars
+  g.font = `${Math.round(Math.max(15, Math.min(22, 19 * zoom)))}px VT323, monospace`; g.textAlign = "center";
+  for (const n of NODES) {
+    const x = sx(n.x), y = sy(n.y), col = COL[n.k], h = n === hover || n === picked;
+    const dimmed = mySide && n.side && n.side !== mySide;
+    const tw = Math.sin(t * 2 + n.x * 1.7 + n.y) * .5 + .5;
+    const r = (n.k === "cp" ? 7 : n.k === "cross" ? 6 : n.k === "meta" || n.k === "side" ? 3.5 : 4.5) * Math.max(.7, Math.min(1.6, zoom)) * (h ? 1.4 : 1);
+    g.globalAlpha = dimmed ? .35 : n.k === "sealed" ? .6 : 1;
+    if (n.k === "cp" || h) {                                    // a halo
+      const gl = g.createRadialGradient(x, y, 0, x, y, r * 4); gl.addColorStop(0, col + "88"); gl.addColorStop(1, col + "00");
+      g.fillStyle = gl; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
+    }
+    star(x, y, r, col, tw);
+    if (n.k === "cross") star(x + r * 1.6, y - r * 1.2, r * .7, "#ffd7e4", 1 - tw);   // a double star
+    if (n.k === "cp") { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r * 2.1, 0, 7); g.stroke();
+      g.fillStyle = col; g.fillText("CP " + n.cp, x, y - r * 2.6 - 4); }
+    if (n.k === "choice") { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 2, y); g.lineTo(x, y + r * 2); g.lineTo(x - r * 2, y); g.closePath(); g.stroke(); }
+    g.fillStyle = h ? "#fff6c8" : n.k === "sealed" ? "#7d86a8" : "#cfe7ef";
+    if (zoom >= .62 || h || n.k === "cp" || n.k === "cross") {     // far out, only the landmarks are named
+      const above = n.y < 0 || (n.y === 0 && Math.round(n.x) % 2 === 1 && n.k !== "cp");   // alternate along the main road
+      g.fillText(n.t, x, above ? y - r * 2.4 - (n.k === "cp" ? 22 : 8) : y + r * 2.2 + 16);
+    }
+    g.globalAlpha = 1;
+  }
+  if (hereNode) {                                               // where this player was last
+    const x = sx(hereNode.x), y = sy(hereNode.y), R = 26 + 4 * Math.sin(t * 3);
+    g.strokeStyle = "#ff7fa8"; g.lineWidth = 2;
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + t * .6; g.beginPath(); g.arc(x, y, R, a + .25, a + 1.1); g.stroke(); }
+    g.fillStyle = "#ff7fa8"; g.fillText("YOU WERE LAST HERE", x, y - R - 22);
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ---- the telescope: drag, zoom, pick ---- */
+const at = (mx, my) => { let best = null, bd = 22; for (const n of NODES) { const d = Math.hypot(sx(n.x) - mx, sy(n.y) - my); if (d < bd) { bd = d; best = n; } } return best; };
+let drag = null, moved = 0; const pointers = new Map();
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, cx, cy }; moved = 0; cv.classList.add("drag"); });
+cv.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const prev = pointers.get(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 2) {                                   // pinch
+      const [a, b] = [...pointers.values()], d1 = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const other = [...pointers.entries()].find(([k]) => k !== e.pointerId)[1], d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+      if (d0 > 0) zoom = Math.max(.25, Math.min(3, zoom * d1 / d0)); moved += 10; return;
+    }
+  }
+  if (drag) { moved += Math.abs(e.movementX) + Math.abs(e.movementY); cx = drag.cx - (e.clientX - drag.x) / zoom; cy = drag.cy - (e.clientY - drag.y) / zoom; }
+  hover = at(e.clientX, e.clientY);
+  tip.style.display = hover && !drag ? "block" : "none";
+  if (hover) { tip.textContent = hover.t; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 10 + "px"; }
+  cv.style.cursor = hover ? "pointer" : drag ? "grabbing" : "grab";
+});
+const up = e => {
+  pointers.delete(e.pointerId); cv.classList.remove("drag");
+  if (drag && moved < 6) { const n = at(e.clientX, e.clientY); if (n) show(n); }
+  drag = null;
+};
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const wx = (e.clientX - W / 2) / zoom + cx, wy = (e.clientY - H / 2 - 20) / zoom + cy;
+  zoom = Math.max(.25, Math.min(3, zoom * Math.exp(-e.deltaY * .0015)));
+  cx = wx - (e.clientX - W / 2) / zoom; cy = wy - (e.clientY - H / 2 - 20) / zoom;
+}, { passive: false });
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const KIND = { cp: n => "CHECKPOINT " + n.cp, scene: () => "SCENE", choice: () => "CHOICE", cross: () => "CROSSROADS", side: () => "SIDE PATH", meta: () => "OBSERVATORY", sealed: () => "SEALED" };
+function show(n) {
+  picked = n;
+  const extra = n === hereNode ? "<p style='color:#ff7fa8;margin-top:6px'>You were last here.</p>" : n.side && mySide ? `<p style='color:#c49bff;margin-top:6px'>${n.side === mySide ? "Your side." : "The other side."}</p>` : "";
+  document.getElementById("plate").innerHTML = `<h2>${esc(n.t)}</h2><div class="kind">${KIND[n.k](n)}</div><p>${esc(n.d)}</p>${extra}`;
+}
+document.getElementById("fit").onclick = fit;
+document.getElementById("zin").onclick = () => { zoom = Math.min(3, zoom * 1.25); };
+document.getElementById("zout").onclick = () => { zoom = Math.max(.25, zoom / 1.25); };
+addEventListener("resize", () => { resize(); });
+resize();
+{ const start = hereNode || byId.door; zoom = Math.min(1.1, Math.max(.75, W / 1500)); cx = (start.x + (hereNode ? 0 : 3.2)) * U; cy = .1 * U; }   // close enough to read
+if (hereNode) show(hereNode);
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
