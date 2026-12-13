@@ -83,13 +83,16 @@
       <div class="label">BALANCE</div>
       <div class="meta"><span id="pL">L 0%</span><span id="tot">0 souls</span><span id="pR">R 0%</span></div>
       <div class="bar"><i id="bL" style="background:var(--grape)"></i><i id="bR" style="background:var(--gold)"></i></div>
-      <div class="label" style="margin-top:18px">THRESHOLD TO CHAPTER 2</div>
-      <div class="seg" id="seg"></div>
     </div>
     <div class="panel"><div class="label">LAST 14 DAYS</div><div id="chart"></div></div>
     <div class="panel">
       <div class="label">ENTRIES</div>
       <div class="scroll"><table><thead><tr><th>#</th><th>NAME</th><th>HORN</th><th>WHEN</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="label">ANSWERS &middot; HUMANITY AND NATURE &middot; <span id="an">0</span></div>
+      <div class="meta"><span class="gold" id="aA">A) CANNOT COEXIST 0</span><span class="grape" id="aB">B) CAN COEXIST 0</span></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>NAME</th><th>ASKED</th><th>ANSWER</th><th>WHEN</th></tr></thead><tbody id="arows"></tbody></table></div>
     </div>
     <div class="meta"><span class="mode" id="mode"></span><span id="sync"></span></div>
   </section>
@@ -127,13 +130,20 @@
       const r = await fetch(VOTES_API + "/entries", { headers: { authorization: "Bearer " + word } });
       if (r.status === 401) throw new Error("The word is wrong.");
       if (!r.ok) throw new Error("The Worker did not answer (" + r.status + ").");
-      return r.json();
+      const d = await r.json();
+      try { const a = await fetch(VOTES_API + "/answers", { headers: { authorization: "Bearer " + word } }); const j = a.ok ? await a.json() : {};
+            d.answers = Array.isArray(j.answers) ? j.answers : null; }             // null: an older Worker without /answers
+      catch (e) { d.answers = null; }
+      try { d.version = (await (await fetch(VOTES_API + "/")).json()).version || 1; } catch (e) { d.version = 0; }
+      return d;
     }
     if (word !== LOCAL_WORD) throw new Error("The word is wrong.");
     let entries = [];
     try { entries = JSON.parse(localStorage.getItem("threshold.votes") || "[]").map((e, i) => ({ n: i + 1, ...e })); } catch (e) {}
     const L = entries.filter(e => e.side === "L").length;
-    return { L, R: entries.length - L, total: entries.length, entries };
+    let answers = [];
+    try { answers = JSON.parse(localStorage.getItem("threshold.answers") || "[]").map((a, i) => ({ n: i + 1, ...a })); } catch (e) {}
+    return { L, R: entries.length - L, total: entries.length, entries, answers };
   }
   function render(d) {
     $("nL").textContent = d.L; $("nR").textContent = d.R;
@@ -141,7 +151,6 @@
     const pL = d.total ? Math.round(100 * d.L / d.total) : 0, pR = d.total ? 100 - pL : 0;
     $("pL").textContent = `L ${pL}%`; $("pR").textContent = `R ${pR}%`; $("tot").textContent = `${d.total} soul${d.total === 1 ? "" : "s"}`;
     $("bL").style.width = pL + "%"; $("bR").style.width = pR + "%";
-    $("seg").innerHTML = Array.from({ length: NEEDED }, (_, k) => `<i class="${k < d.total ? "on" : ""}"></i>`).join("");
     const day = 864e5, now = Date.now(), max = Math.max(1, ...[...Array(14)].map((_, k) => d.entries.filter(e => { const t = Date.parse(e.time); return t <= now - k * day && t > now - (k + 1) * day; }).length));
     $("chart").innerHTML = [...Array(14)].map((_, i) => {
       const k = 13 - i, es = d.entries.filter(e => { const t = Date.parse(e.time); return t <= now - k * day && t > now - (k + 1) * day; });
@@ -150,7 +159,13 @@
     }).join("");
     $("rows").innerHTML = d.entries.slice().reverse().map(e => `<tr><td class="n">${esc(e.n)}</td><td>${esc(e.name)}</td><td class="${e.side === "L" ? "grape" : "gold"}">${e.side === "L" ? "LEFT" : "RIGHT"}</td><td class="t">${esc(e.time ? new Date(e.time).toLocaleString() : "")}</td></tr>`).join("")
       || `<tr><td colspan="4" style="color:var(--dim)">No one has chosen yet.</td></tr>`;
-    $("mode").textContent = VOTES_API ? "◈ linked to the Worker" : "◈ local echo: choices kept in this browser";
+    const ans = d.answers || [];
+    const picks = ans.filter(a => a.q === "What do you think?");
+    $("an").textContent = d.answers ? ans.length : "—";
+    $("aA").textContent = `A) CANNOT COEXIST ${picks.filter(a => a.choice === "A").length}`; $("aB").textContent = `B) CAN COEXIST ${picks.filter(a => a.choice === "B").length}`;
+    $("arows").innerHTML = ans.slice().reverse().map(a => `<tr><td class="n">${esc(a.n)}</td><td>${esc(a.name)}</td><td class="${a.choice === "A" ? "gold" : a.choice === "B" ? "grape" : ""}">${esc((a.choice ? a.choice + " · " : "") + (a.q || ""))}</td><td style="color:#e9f6ff;white-space:normal">${esc(a.text)}</td><td>${esc(new Date(a.time).toLocaleString())}</td></tr>`).join("")
+      || `<tr><td colspan="5" style="color:var(--dim)">${d.answers ? "No one has answered yet." : "This Worker is the old one, without answers. Paste the new worker.js into Cloudflare (see worker/README)."}</td></tr>`;
+    $("mode").textContent = VOTES_API ? `◈ linked to the Worker${d.version ? " · version " + d.version : ""}${d.version && d.version < 3 ? " (old: update it)" : ""}` : "◈ local echo: choices and answers kept in this browser only";
     $("sync").textContent = "synced " + new Date().toLocaleTimeString();
   }
   async function open() {

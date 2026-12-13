@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>* THRESHOLD *</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Uncial+Antiqua&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0d1f14;
@@ -300,6 +300,7 @@
     background: #1b1030; box-shadow: inset .6cqw .6cqw 0 #2c1c48, inset -.6cqw -.6cqw 0 #120a20,
       0 0 0 .5cqw #c9a35a, 0 0 0 1cqw #4a2d6b, 0 0 0 1.4cqw #120a20, 1cqw 1cqw 0 1.4cqw rgba(0,0,0,.6); }
   #note.show { display: flex; flex-direction: column; animation: dlgin .4s steps(4) both; }
+  #note.show.fading { animation: fadeout .9s steps(6) forwards; pointer-events: none; }
   #note i.c { position: absolute; width: 1.6cqw; height: 1.6cqw; background: #c9a35a; box-shadow: inset -.4cqw -.4cqw 0 #7d5e28; }
   #note i.c1 { left: -.5cqw; top: -.5cqw; } #note i.c2 { left: -.5cqw; bottom: -.5cqw; } #note i.c3 { right: -.5cqw; bottom: -.5cqw; }
   #notewip { display: none; text-align: center; font-size: 4.2cqw; line-height: 1.3; color: #ffe9a8; margin-bottom: 1.6cqw;
@@ -338,11 +339,15 @@
   #hymnwrap.on, #hymnveil.on { opacity: 1; }
   #hymnveil { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2s steps(8);
     background: linear-gradient(90deg, transparent 4%, rgba(18,2,14,.58) 20%, rgba(18,2,14,.66) 50%, rgba(18,2,14,.58) 80%, transparent 96%); }
-  #hymntext { white-space: pre-line; }
+  #hymntext, #hymnglow { white-space: pre-line; will-change: transform; }
+  #hymnglow { position: absolute; left: 0; right: 0; top: 0; }                   /* one glow for the whole text, painted once */
+  #hymnglow .w { display: inline-block; color: rgba(70,14,0,.9);
+    text-shadow: .12cqw .12cqw 0 #140200, 0 0 .14cqw #140200, 0 0 .7cqw rgba(255,118,24,.8), 0 0 1.5cqw rgba(255,90,20,.35); }
+  #hymntext { position: relative; }
   #hymntext .w { display: inline-block; color: transparent; -webkit-background-clip: text; background-clip: text;
     background-image: linear-gradient(0deg, #fffbe6 0%, #ffe47a 20%, #ffae3a 42%, #ff7a26 62%, #ffd24a 82%, #fffbe6 100%);
-    background-size: 100% 260%; animation: flame 1.3s linear infinite, lick .42s steps(3) infinite;
-    filter: drop-shadow(.12cqw .12cqw 0 #140200) drop-shadow(0 0 .12cqw #140200) drop-shadow(0 0 .7cqw rgba(255,118,24,.7)); }
+    background-size: 100% 260%; }
+  #hymntext .w.lit { animation: flame 1.3s linear infinite, lick .42s steps(3) infinite; }   /* only the lines on screen burn and flicker */
   @keyframes flame { from { background-position: 0 0; } to { background-position: 0 -260%; } }
   @keyframes lick { 0% { transform: skewX(0) scaleY(1); } 33% { transform: skewX(-2deg) scaleY(1.04); } 66% { transform: skewX(1.5deg) scaleY(.98); } }
   #hymntitle { margin-top: 3.2em; font-size: 1.75em; line-height: 1.4; color: #ffe7a3; white-space: nowrap;
@@ -386,6 +391,96 @@
   #mousez { position: absolute; left: 40%; top: -40%; font: 12px "Press Start 2P", monospace; color: #9cc2ff; display: none; }
   #mouse.sleep #mousez { display: block; animation: zzz 1s steps(4) infinite; }
   @keyframes zzz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(12px, -16px); opacity: 0; } }
+
+  /* ---- Chapter 2, the Moon: the sign sinks; moonlit words; the grapevine cursor; the wisp; Moon Scene A ---- */
+  #ucwrap.sink { animation: ucsink 1.6s steps(12) forwards; }
+  @keyframes ucsink { 0% { transform: translate(-50%, 0); } 10% { transform: translate(-52%, 2%); } 20% { transform: translate(-48%, 6%); } 30% { transform: translate(-51%, 14%); }
+    45% { transform: translate(-49%, 40%); } 60% { transform: translate(-51%, 80%); } 100% { transform: translate(-50%, 260%); } }
+  #moontext { position: absolute; left: 8%; right: 8%; top: 71%; text-align: center; font-family: "Uncial Antiqua", serif; font-size: 2.9cqw; line-height: 1.5;
+    filter: drop-shadow(0 0 .5cqw rgba(200,212,255,.65)) drop-shadow(.15cqw .15cqw 0 #05060f); transition: opacity .9s steps(6); }
+  #moontext.gone { opacity: 0; }
+  #moontext .l { display: inline-block; opacity: 0; transition: opacity .55s ease-out; color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(100deg, #8d9ccc 0%, #f2f5ff 30%, #b9c4e6 50%, #ffffff 65%, #8f9cc8 100%); background-size: 400% 100%;
+    animation: moonshim 3.6s ease-in-out infinite; }
+  #moontext .l.on { opacity: 1; }
+  @keyframes moonshim { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  #moonnext { position: absolute; right: 7%; bottom: 7%; width: 2.2cqw; height: 2.2cqw; background: #dfe6ff; display: none;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: inset -.5cqw -.5cqw 0 #7d8ac0; animation: dpulse .9s steps(3) infinite; }
+  #moonnext.on { display: block; }
+  #vine { position: fixed; left: 0; top: 0; width: 32px; height: 32px; z-index: 95; pointer-events: none; opacity: 0; transition: opacity 1.2s steps(6);
+    background-size: 100% 100%; image-rendering: pixelated; }
+  #vine.on { opacity: 1; }
+  body.vinecursor, body.vinecursor * { cursor: none !important; }
+  #screen > #wisp { opacity: 0; pointer-events: none; transition: opacity 1.6s steps(8); z-index: 6; }
+  #screen > #wisp.on { opacity: 1; }
+  #scenea { position: absolute; inset: 0; display: none; z-index: 5; }
+  #scenea.show { display: block; }
+  #sceneacv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #scenea h2 { position: absolute; top: 7%; left: 0; right: 0; text-align: center; font-size: 4.4cqw; }
+  #wipe { position: absolute; inset: 0; z-index: 9; pointer-events: none; display: none;
+    background: repeating-linear-gradient(90deg, #12061c 0 6px, #2a0f3e 6px 8px); }
+  #wipe.go { display: block; animation: wipe 1.6s steps(16) forwards; }
+  @keyframes wipe { 0% { clip-path: inset(0 100% 0 0); } 45%, 55% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+
+  /* ---- shared: the pulsing continue diamond ---- */
+  .dmd { position: absolute; right: 7%; bottom: 7%; width: 2.2cqw; height: 2.2cqw; background: #dfe6ff; display: none; z-index: 3;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow: inset -.5cqw -.5cqw 0 #7d8ac0; animation: dpulse .9s steps(3) infinite; }
+  .dmd.on { display: block; }
+  #circlenext { background: #f2c14e; box-shadow: inset -.5cqw -.5cqw 0 #a8741c; }
+  /* the Small Victory can be shown before the frame has arrived */
+  #hud.gift { display: block; }
+  #hud.gift:not(.on) .frame, #hud.gift:not(.on) #inv, #hud.gift:not(.on) #setwrap, #hud.gift:not(.on) #chatwrap { visibility: hidden; }
+
+  /* ---- Moon Scene A: the passage, word by word ---- */
+  #atext { position: absolute; left: 10%; right: 10%; top: 22%; bottom: 14%; display: flex; flex-direction: column; justify-content: center; gap: 1.2em;
+    font-family: "IM Fell English", Georgia, serif; font-size: 2.35cqw; line-height: 1.55; color: #e4e2f6; text-align: left;
+    text-shadow: 0 0 .6cqw rgba(190,196,255,.45), .15cqw .15cqw 0 #05030a; pointer-events: none; transition: opacity 1s steps(6); }
+  #atext::before { content: ""; position: absolute; inset: -6% -5%; z-index: -1; background: radial-gradient(ellipse at center, rgba(8,5,16,.78) 55%, rgba(8,5,16,0) 75%); }
+  #atext.gone { opacity: 0; }
+  #atext p { margin: 0; }
+  #atext .wd { opacity: 0; display: inline-block; transform: translateY(.25em); filter: blur(.12cqw); transition-property: opacity, transform, filter; transition-timing-function: ease-out; }
+  #atext .wd.on { opacity: 1; transform: none; filter: none; }
+  #atext .big { font-size: 1.9em; line-height: 1.25; color: #d9c4ff; text-shadow: 0 0 .9cqw rgba(170,120,255,.6), .15cqw .15cqw 0 #05030a; }
+  #atext .big.on { animation: ntremble .16s steps(2) infinite; }
+  #atext .cite { text-align: right; font-size: .92em; color: #c7c9e2; white-space: pre-line; }
+  #atext .ch, #btext .ch, #askq .ch { visibility: hidden; } #atext .ch.on, #btext .ch.on, #askq .ch.on { visibility: visible; }
+  #scenea .dmd, #sceneb .dmd { right: 6%; bottom: 6%; }
+
+  /* ---- Moon Scene B: the lily pond; fireflies; the question ---- */
+  #sceneb { position: absolute; inset: 0; display: none; z-index: 5; }
+  #sceneb.show { display: block; animation: fadein 3s steps(10) both; }
+  #scenebcv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  #screen > #flies { opacity: 0; pointer-events: none; z-index: 7; transition: opacity 4s steps(12); }
+  #screen > #flies.on { opacity: 1; }
+  #btext { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-family: "IM Fell English", Georgia, serif; font-size: 4.2cqw; letter-spacing: .2em;
+    color: #e8e6ff; text-shadow: 0 0 .8cqw rgba(200,206,255,.6), .2cqw .2cqw 0 #05030a; transition: opacity 1s steps(6); }
+  #btext.gone { opacity: 0; }
+  #askbox { position: absolute; left: 50%; top: 50%; width: 60cqw; padding: 3.2cqw 3cqw; transform: translate(-50%, -50%) scale(0); text-align: center; display: none;
+    background-size: 48cqw auto; image-rendering: pixelated; box-shadow: inset .6cqw .6cqw 0 #5a5752, inset -.6cqw -.6cqw 0 #121110, 0 0 0 .6cqw #0c0b0a, 0 0 4cqw rgba(170,150,255,.25); }
+  #askbox.show { display: block; animation: swirlin 1.4s steps(14) forwards; }
+  @keyframes swirlin { 0% { transform: translate(-50%, -50%) rotate(-540deg) scale(0); opacity: 0; } 70% { opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(0) scale(1); opacity: 1; } }
+  #askq { font-family: "Uncial Antiqua", serif; font-size: 3cqw; color: #e3dfd4; min-height: 1.4em; text-shadow: -.15cqw -.15cqw 0 #0e0d0c, .15cqw .15cqw 0 #6b6760; }
+  #askq .dots { display: inline-block; width: 1.6em; text-align: left; }
+  #askq.long { font-family: "IM Fell English", Georgia, serif; font-size: 2.35cqw; line-height: 1.5; text-align: left; white-space: pre-line; }
+  #askbox #asknext { right: 2.2cqw; bottom: 1.6cqw; background: #e3dfd4; box-shadow: inset -.5cqw -.5cqw 0 #6b6760; }
+  #askpick { display: none; flex-direction: column; gap: 1.4cqw; margin-top: 2.4cqw; }
+  #askpick.on { display: flex; animation: fadein .8s steps(5) both; }
+  #askpick button { font: 1.6cqw/1.5 "Press Start 2P", monospace; color: #e8e6e0; text-align: left; border: none; cursor: pointer; padding: 1.2cqw 1.6cqw;
+    background: #2a2826 center/24cqw auto; image-rendering: pixelated; box-shadow: inset .35cqw .35cqw 0 #5a5752, inset -.35cqw -.35cqw 0 #121110, 0 0 0 .3cqw #0c0b0a;
+    transition: transform .15s steps(2), filter .15s steps(2); }
+  #askpick button:hover { transform: scale(1.03); filter: brightness(1.25); }
+  #askpick button.picked { animation: pickblink .24s steps(1) 5; filter: brightness(1.5) drop-shadow(0 0 1cqw rgba(255,240,180,.7)); }
+  @keyframes pickblink { 50% { filter: brightness(.6); } }
+  #askpick button.other { opacity: .25; transition: opacity .6s steps(4); }
+  body.vinecursor #askpick button { cursor: none !important; }
+  #askrow { display: flex; gap: 1cqw; justify-content: center; margin-top: 2.4cqw; visibility: hidden; }
+  #askrow.drop { visibility: visible; animation: dropin .9s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes dropin { 0% { transform: translateY(-60cqw); } 100% { transform: none; } }
+  #askin { flex: 1; min-width: 0; font: 1.7cqw "Press Start 2P", monospace; color: #e8e6e0; background: #141312; border: none; outline: none; padding: 1.1cqw 1.2cqw;
+    box-shadow: inset .4cqw .4cqw 0 #050505, inset -.4cqw -.4cqw 0 #3c3a37; caret-color: #e8e6e0; }
+  #askrow button { font: 2cqw "Press Start 2P", monospace; color: #e8e6e0; background: #2a2826; border: none; padding: 0 1.4cqw; cursor: pointer;
+    box-shadow: inset -.3cqw -.3cqw 0 #121110, inset .3cqw .3cqw 0 #5a5752; }
+  body.vinecursor #askin { cursor: text !important; }
 
   /* ---- MACRO "ESC": red glossy pulsing button, top-right; a click or the Escape key pops it and ends the process ---- */
   .escbtn { position: absolute; top: -2cqw; right: -2cqw; z-index: 4; padding: .9cqw 1.3cqw; border: none; cursor: pointer;
@@ -801,6 +896,21 @@ hear, blessed one, the initiates' cry,
 supplicants, for you to be their saviour.
 </script>
 <script type="text/plain" id="hymn-title">To Apollo, by Orpheus</script>
+<!-- ============ MOON SCENE A: the passage, in parts (verbatim); *...* is italic ============ -->
+<script type="text/plain" id="moona-1">When biology talked of evolution, it always put an *organism* at the beginning--an organism which still had tohave, in every instance, no matter how simple it was thought to be, the main characteristic of an organism: it had to be a self-established whole.</script>
+<script type="text/plain" id="moona-2">[...] But in the dialectic advanced by the study of religion, evolution does not proceed from a simple form of life t a more complex and higher form but from the</script>
+<script type="text/plain" id="moona-3">Lifeless to the Alive</script>
+<script type="text/plain" id="moona-cite">-- Walter F. Otto, 
+*Dionysus, Myth and Cult*</script>
+<script type="text/plain" id="moona-year">1965</script>
+<script type="text/plain" id="moonb-q1">A recurrent question in class is: "Is it possible for humanity to live in harmony with nature;</script>
+<script type="text/plain" id="moonb-q2">or, in another way, evolutionarily speaking, *are we fucked?*</script>
+<script type="text/plain" id="moonb-q3">What do you think?</script>
+<script type="text/plain" id="moonb-a">Humanity cannot coexist with nature</script>
+<script type="text/plain" id="moonb-b">Humanity can coexist with nature</script>
+<script type="text/plain" id="moonb-whynot">Why not?</script>
+<script type="text/plain" id="moonb-why">Why?</script>
+<script type="text/plain" id="moonb-thanks">Thanks!. To be continued</script>
 <script type="text/plain" id="circle-note">This is a cyberspace hosted on behalf of the self-declaredly official Prague Circle of Eco-Mythologists, reliant on and indebted to GitHub +your invested engagement, as well as many other crutches....</script>
 <!-- ================================================== -->
 <canvas id="snow"></canvas>
@@ -823,6 +933,7 @@ supplicants, for you to be their saviour.
   <p id="lab">.. * the lab * .. </p>
 </main>
 <div id="whoosh" aria-hidden="true"></div>
+<div id="vine" aria-hidden="true"></div>
 <button id="mouse" aria-label="A small blue mouse" title=""><span id="mousebody"></span><span id="mousez">z</span></button>
 <div id="passage"><canvas id="pbreath" width="64" height="40"></canvas><div id="loading">loading...</div></div>
 <button id="sound" aria-pressed="false">&#9834; SOUND OFF</button>
@@ -862,9 +973,9 @@ supplicants, for you to be their saviour.
     <div id="black"></div>
     <canvas id="apollo" width="256" height="192"></canvas>
     <div id="hymnveil"></div>
-    <div id="hymnwrap"><div id="hymntext"></div><div id="hymntitle"></div></div>
+    <div id="hymnwrap"><div id="hymnglow" aria-hidden="true"></div><div id="hymntext"></div><div id="hymntitle"></div></div>
     <div id="apollofade"></div>
-    <div id="circle"><p id="circletext"></p></div>
+    <div id="circle"><p id="circletext"></p><div id="circlenext" class="dmd" aria-hidden="true"></div></div>
     <div id="chorabg"></div>
     <div id="dancers"><canvas width="256" height="192"></canvas><canvas width="256" height="192"></canvas><canvas width="256" height="192"></canvas></div>
     <canvas id="searchlights" width="256" height="192"></canvas>
@@ -882,7 +993,17 @@ supplicants, for you to be their saviour.
     </div>
     <canvas id="justice" width="96" height="72"></canvas>
     <div id="ch2"><canvas id="scene2" width="256" height="192"></canvas><h2 class="doric">Chapter 2</h2><div id="phase"></div>
+      <div id="moontext"></div><div id="moonnext" aria-hidden="true"></div>
       <div id="ucwrap"><canvas id="uc" width="64" height="40"></canvas><div class="ucl">UNDER CONSTRUCTION</div></div></div>
+    <canvas id="wisp" width="256" height="192"></canvas>
+    <div id="scenea"><canvas id="sceneacv" width="256" height="192"></canvas><h2 class="doric">Moon · Scene A</h2>
+      <div id="atext"></div><div id="anext" class="dmd" aria-hidden="true"></div></div>
+    <div id="sceneb"><canvas id="scenebcv" width="256" height="192"></canvas>
+      <div id="btext"></div><div id="bnext" class="dmd" aria-hidden="true"></div>
+      <form id="askbox" autocomplete="off"><p id="askq"></p><div id="askpick"></div><div id="asknext" class="dmd" aria-hidden="true"></div><div id="askrow"><input id="askin" maxlength="300" spellcheck="false" aria-label="Your answer"><button type="submit" aria-label="Send">&#8629;</button></div></form>
+    </div>
+    <canvas id="flies" width="256" height="192"></canvas>
+    <div id="wipe"></div>
     <div id="hud">
       <div class="frame"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
       <button id="inv" aria-label="Inventory"><span id="bagicon"></span>INV.</button>
@@ -1259,12 +1380,13 @@ setTimeout(() => { $("lcolL").innerHTML = $("lcolR").innerHTML = COLUMN; }, 0);
    THE LAB (first visit) — a blossom-fire world of three shapes; the Orphic hymn to Apollo burns
    upward and is read aloud; then the dedication. The scroll follows the voice, so they always match.
    ===================================================================== */
-const HYMN_SPEED = 3.33;       // 333% of the first pace (118 wpm): the scroll, and the voice with it
+const HYMN_SPEED = 3.33;       // 333% of the first pace (118 wpm). The hymn is no longer read aloud; the scroll keeps this pace
 const HYMN_WPM = Math.round(118 * HYMN_SPEED);   // reading speed (words per minute); the scroll moves exactly with it
 const HYMN_FAST = 2;           // voice and scroll speed while the mouse moves
 const HYMN_VARIANT = "m3", HYMN_PITCH = 34;   // warm, low
 const HYMN_HZ = 16000, HYMN_BITS = 10;        // the 16-bit filter: sample-and-hold + bit depth
 const HYMN_VOLUME = .95;
+const HYMN_PACE = .8;          // silent pacing, matched to how fast the voice used to read
 const HYMN_READ = .62;         // the line being read sits here (0 top, 1 bottom)
 const HYMN_GAP = .22 / HYMN_SPEED;   // seconds between sentences
 const HYMN_HOLD = 4;           // seconds the title rests mid-screen before the scene fades
@@ -1410,6 +1532,7 @@ function buildHymn() {
     }
   });
   hymn.chars = c;
+  $("hymnglow").innerHTML = el.innerHTML;                         // the glow layer: the same words, in the same places
   $("hymntitle").innerHTML = [...$("hymn-title").textContent.trim()]
     .map((ch, i) => ch === " " ? " " : `<span style="animation-delay:${(-i * .23).toFixed(2)}s">${esc(ch)}</span>`).join("");
 }
@@ -1474,20 +1597,9 @@ function hymnCrawl() {
     const units = hymn.units, cps = HYMN_WPM * 6 / 60;          // characters per second at the base rate
     const pxps = () => hymn.step * cps / hymn.cpl;              // the same pace, in pixels per second
     let phase = "lead", rate = 1, lead = $("screen").clientHeight * (1 - HYMN_READ) + hymn.step, ui = 0, P = 0, cur = null, pending = false, gap = 0, extra = 0, held = 0, prev = performance.now();
-    hymnVoice(0);
-    const startUnit = i => {
-      pending = true;
-      hymnVoice(i).then(buf => {
-        pending = false;
-        let src = null;
-        if (buf) {
-          src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
-          const b = hymnBus(); b.vib.connect(src.detune); src.connect(b.input); src.start(); hymn.src = src;
-        }
-        cur = { i, pos: 0, dur: buf ? buf.duration : units[i].text.length / cps, src };   // no voice: the same pace by the clock
-        lyre.sparkle(); lyre.duck(true);
-        if (i + 1 < units.length) hymnVoice(i + 1);
-      });
+    const startUnit = i => {                                       // no voice: the text keeps the same pace by the clock
+      cur = { i, pos: 0, dur: units[i].text.length / (cps * HYMN_PACE), src: null };
+      lyre.sparkle();                                              // a small harp run as each sentence begins
     };
     addEventListener("resize", measureHymn);
     (function f(now) {
@@ -1501,7 +1613,7 @@ function hymnCrawl() {
           if (cur.src) cur.src.playbackRate.value = rate;
           cur.pos += dt * rate;                                   // the voice's own progress moves the text
           const u = units[cur.i]; P = u.c0 + Math.min(1, cur.pos / cur.dur) * (u.c1 - u.c0);
-          if (cur.pos >= cur.dur) { P = u.c1; cur = null; ui++; gap = HYMN_GAP; lyre.duck(false); }
+          if (cur.pos >= cur.dur) { P = u.c1; cur = null; ui++; gap = HYMN_GAP; }
         } else if (!pending) {
           if (gap > 0) gap -= dt * rate;
           else if (ui < units.length) startUnit(ui);
@@ -1517,6 +1629,13 @@ function hymnCrawl() {
         if (held >= HYMN_HOLD && !el.dataset.fading) { el.dataset.fading = 1; $("apollofade").classList.add("on"); setTimeout(() => { el.dataset.done = 1; removeEventListener("resize", measureHymn); resolve(); }, 2700); }
       }
       el.style.transform = `translateY(${ty.toFixed(1)}px)`;
+      if (now - (hymn.litAt || 0) > 200) {                        // a few times a second: light the lines in view, douse the rest
+        hymn.litAt = now;
+        for (const L of hymn.lines) {
+          const vis = L.top + ty > -sh * .1 && L.top + ty < sh * 1.1;
+          if (vis !== !!L.lit) { L.lit = vis; for (const w of hymn.words) if (w.c0 >= L.c0 && w.c1 <= L.c1) w.el.classList.toggle("lit", vis); }
+        }
+      }
       hymn.debug = { phase, P, rate, ui };
       if (!el.dataset.done) requestAnimationFrame(f);
     })(prev);
@@ -1532,7 +1651,41 @@ async function circleNote() {
   const spans = p.children;
   for (let i = 0; i < spans.length; i++) { spans[i].style.visibility = ""; if (text[i].trim()) sfxType(false); await wait(CIRCLE_TYPE_MS); }
   await wait(CIRCLE_PAUSE * 1000);                                // p3s
+  $("circlenext").classList.add("on");                            // diamond
+  await new Promise(r => { const go = e => { if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
+    removeEventListener("pointerdown", go); removeEventListener("keydown", go); r(); }; addEventListener("pointerdown", go); addEventListener("keydown", go); });
+  $("circlenext").classList.remove("on"); sfxClick(620);
+  if (!inventory.includes("note") && !inventory.includes("coin")) await giveItem("note", "NOTE");   // Small Victory: the Note
   box.classList.add("out"); await wait(1300); box.classList.remove("show", "out");
+}
+// a Small Victory: the popup, then the item flies into the inventory; works before the frame has arrived
+async function giveItem(id, label) {
+  const hud = $("hud"), early = !hud.classList.contains("on");
+  if (early) hud.classList.add("gift");
+  const v = $("victory");
+  v.querySelector(".hd").textContent = "* SMALL VICTORY *"; v.children[1].textContent = "YOU HAVE COLLECTED:";
+  $("victoryicon").innerHTML = ITEMS[id].svg(); v.querySelector(".it").lastChild.textContent = " 1 " + label;
+  fanfare(); v.classList.add("show");
+  await wait(2600);
+  openInv(); await wait(700);
+  const base = $("screen").getBoundingClientRect(), from = $("victoryicon").getBoundingClientRect();
+  const slot = $("grid").children[inventory.length].getBoundingClientRect(), w = slot.width * .72;
+  const fly = document.createElement("div"); fly.className = "flyer"; fly.innerHTML = ITEMS[id].svg();
+  Object.assign(fly.style, { left: from.left - base.left + "px", top: from.top - base.top + "px", width: from.width + "px" });
+  hud.appendChild(fly); fly.getBoundingClientRect();
+  Object.assign(fly.style, { left: slot.left - base.left + (slot.width - w) / 2 + "px", top: slot.top - base.top + (slot.height - w * .75) / 2 + "px", width: w + "px" });
+  v.classList.remove("show");
+  await wait(950); fly.remove();
+  inventory.push(id); renderGrid();
+  $("grid").children[inventory.length - 1].classList.add("flash");
+  $("invname").textContent = label; sfxClick(990);
+  if (id === "note") { progress.note = true; remember("threshold.note", "1"); }
+  await wait(1300);
+  closeInv(); await wait(500);
+  if (early) hud.classList.remove("gift");
+}
+function restoreNote() {                                         // a returning player keeps the Note they were given in the Lab
+  if ((progress.note || recall("threshold.note")) && !(progress.noteUsed || recall("threshold.noteUsed")) && !inventory.includes("note")) inventory.push("note");
 }
 
 /* =====================================================================
@@ -1787,6 +1940,641 @@ setTimeout(() => {
 }, 0);
 
 /* =====================================================================
+   THE MOON, CONTINUED — the sign sinks; the Original Majority; the grapevine cursor; the wisp; Moon Scene A
+   ===================================================================== */
+const MOON_LINES = ["The Original Majority of Players Chose the Left Antler.", "Thus, our story begins from below."];   // verbatim
+const MOON_LETTER_MS = 65;
+const MOON_AUTO = 6;                  // seconds a From Below line waits at its diamond before moving on by itself
+async function moonStory() {
+  await wait(2400 + 2000);                                         // the Moon fades in; p2s
+  sfxRumble(); $("ucwrap").classList.add("sink");                  // the sign sinks into the ground
+  await wait(1600 + 2000);                                         // p2s
+  await moonLine(MOON_LINES[0], 2);                                // p2s, diamond
+  await moonLine(MOON_LINES[1], 0);                                // diamond
+  vineCursor();                                                    // the grapevine cursor fades in
+  await nextClick();
+  await wispScene();
+  await smokeAndWipe();
+}
+function moonLine(text, pauseS) {
+  const e0 = epoch, box = $("moontext"), next = $("moonnext");
+  box.classList.remove("gone");
+  box.innerHTML = [...text].map(ch => ch === " " ? " " : `<span class="l" style="animation-delay:${(-Math.random() * 3.6).toFixed(2)}s">${esc(ch)}</span>`).join("");
+  const ls = [...box.querySelectorAll(".l")];
+  sfxAutumnWind(ls.length * MOON_LETTER_MS / 1000 + 1.6);
+  return new Promise(async resolve => {
+    for (const l of ls) { if (e0 !== epoch) return; l.classList.add("on"); await wait(MOON_LETTER_MS); }   // by letter
+    await wait(pauseS * 1000 + 500);
+    next.classList.add("on");
+    let auto = null;
+    const go = e => {
+      if (e && e.type === "keydown" && !["Enter", " "].includes(e.key)) return;
+      clearTimeout(auto); removeEventListener("pointerdown", go); removeEventListener("keydown", go);
+      if (e0 !== epoch) return;
+      next.classList.remove("on"); sfxClick(620); box.classList.add("gone");
+      setTimeout(resolve, 900);
+    };
+    addEventListener("pointerdown", go); addEventListener("keydown", go);
+    auto = setTimeout(go, MOON_AUTO * 1000);                     // moves on by itself after 6 s; a click is quicker
+  });
+}
+const nextClick = () => new Promise(r => addEventListener("pointerdown", function f() { removeEventListener("pointerdown", f); r(); }));
+
+// the cursor: a small purple grapevine tendril, four looping 8-bit frames
+function vineFrames() {
+  return [0, 1, 2, 3].map(k => {
+    const c = document.createElement("canvas"); c.width = c.height = 16; const g = c.getContext("2d");
+    const px = (x, y, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), 1, 1); };
+    const ph = k * Math.PI / 2;
+    for (let s = 0; s <= 9; s += .25) px(s * .55 + Math.sin(s * .7 + ph) * .7, s, s < 1 ? "#e0b8ff" : "#7a3aa0");     // the stem; its tip is the pointer
+    const ex = 9 * .55 + Math.sin(9 * .7 + ph) * .7, ey = 9;
+    for (let a = 0; a < 9; a += .2) { const r = 3.2 - a * .3; px(ex + 1.5 + Math.cos(a + ph) * r, ey + Math.sin(a + ph) * r * .9, "#a35ad6"); }   // the curling tendril
+    for (const [dx, dy] of [[-2, 2], [-3, 3], [-1, 3], [-2, 4], [-3, 5]]) px(4 + dx + Math.sin(ph) * .4, 9 + dy, "#4b1f6e");   // grapes
+    px(2 + Math.sin(ph) * .4, 11, "#c79ae8");
+    for (const [dx, dy] of [[0, 0], [1, 0], [1, -1], [2, -1], [0, 1]]) px(6 + dx, 6 + dy, "#3e7a34");                 // a leaf
+    return c.toDataURL();
+  });
+}
+function vineCursor() {
+  const v = $("vine"), frames = vineFrames(); let k = 0;
+  v.style.backgroundImage = `url(${frames[0]})`;
+  setInterval(() => { k = (k + 1) % 4; v.style.backgroundImage = `url(${frames[k]})`; }, 170);
+  const move = e => { v.style.transform = `translate(${e.clientX - 2}px, ${e.clientY - 1}px)`; };
+  addEventListener("pointermove", move); addEventListener("pointerdown", move);
+  if (ptrX >= 0) v.style.transform = `translate(${ptrX - 2}px, ${ptrY - 1}px)`;
+  document.body.classList.add("vinecursor"); v.classList.add("on");
+}
+
+// the wisp: three loosely pulsing circles; creeps toward a still mouse, flees a moving one in zigzags.
+// Clicking where all three overlap catches it.
+const WISP_APPROACH = 13, WISP_FLEE = 74;                          // pixels per second (of 256)
+function wispScene() {
+  return new Promise(resolve => {
+    const c = $("wisp"), g = c.getContext("2d"), sr = () => $("screen").getBoundingClientRect();
+    const toWisp = (x, y) => { const r = sr(); return [(x - r.left) / r.width * 256, (y - r.top) / r.height * 192]; };
+    let [mx, my] = ptrX >= 0 ? toWisp(ptrX, ptrY) : [128, 96];
+    const w = { x: mx < 128 ? 210 : 46, y: my < 96 ? 150 : 50, t: 0, frozen: false, burst: 0 };
+    const circles = () => [0, 1, 2].map(i => {
+      const a = w.t * .4 + i * 2.094, d = 4 + 1.3 * Math.sin(w.t * 1.3 + i), r = 8.5 + 1.6 * Math.sin(w.t * 1.7 + i * 2);
+      return { x: w.x + Math.cos(a) * d, y: w.y + Math.sin(a) * d, r, col: ["168,172,184", "255,255,255", "255,240,170"][i] };
+    });
+    c.classList.add("on");
+    let prev = performance.now();
+    const onDown = e => {
+      const [x, y] = toWisp(e.clientX, e.clientY);
+      if (w.frozen) return;
+      if (circles().every(k => Math.hypot(x - k.x, y - k.y) <= k.r)) {   // caught, where all three overlap
+        w.frozen = true; removeEventListener("pointerdown", onDown); sfxHash();
+        setTimeout(() => resolve(w), 1000);                              // p1s
+      } else w.burst = .5;                                               // a near miss: it darts away
+    };
+    addEventListener("pointerdown", onDown);
+    (function f(now) {
+      const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+      if (!w.frozen) {
+        w.t += dt;
+        if (ptrX >= 0) [mx, my] = toWisp(ptrX, ptrY);
+        const dx = mx - w.x, dy = my - w.y, dist = Math.hypot(dx, dy) || 1;
+        const moving = performance.now() - lastMove < 220 || w.burst > 0;
+        w.burst = Math.max(0, w.burst - dt);
+        if (moving) {                                                     // flee, zigzagging
+          const ux = -dx / dist, uy = -dy / dist, zig = Math.sign(Math.sin(w.t * 9)) * .9;
+          w.x += (ux - uy * zig) * WISP_FLEE * dt; w.y += (uy + ux * zig) * WISP_FLEE * dt;
+        } else if (dist > .6) { w.x += dx / dist * WISP_APPROACH * dt; w.y += dy / dist * WISP_APPROACH * dt; }   // creep closer
+        w.x = Math.max(14, Math.min(242, w.x)); w.y = Math.max(14, Math.min(178, w.y));          // never off the screen
+      }
+      g.clearRect(0, 0, 256, 192);
+      g.globalCompositeOperation = "lighter";
+      for (const k of circles()) {
+        const gr = g.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.r * 1.6);
+        gr.addColorStop(0, `rgba(${k.col},.5)`); gr.addColorStop(.62, `rgba(${k.col},.32)`); gr.addColorStop(.63, `rgba(${k.col},.12)`); gr.addColorStop(1, `rgba(${k.col},0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(k.x, k.y, k.r * 1.6, 0, 7); g.fill();
+        g.strokeStyle = `rgba(${k.col},.42)`; g.lineWidth = 1; g.beginPath(); g.arc(k.x, k.y, k.r, 0, 7); g.stroke();   // a faint rim, so the overlap can be found
+      }
+      g.globalCompositeOperation = "source-over";
+      if (!w.done) requestAnimationFrame(f);
+    })(prev);
+    wispState = w;
+  });
+}
+let wispState = null;
+async function smokeAndWipe() {                                    // purple smoke bubbles up from the wisp; a wipe; Moon Scene A
+  const c = $("wisp"), g = c.getContext("2d"), w = wispState, R = rng(9);
+  const bubbles = Array.from({ length: 70 }, (_, i) => ({ x: w.x + (R() - .5) * 10, y: w.y + (R() - .5) * 10, r: 1 + R() * 3, v: 8 + R() * 26, dx: (R() - .5) * 30, t0: i * .022 }));
+  sfxBubbles(1.8);
+  const t0 = performance.now();
+  await new Promise(res => (function f(now) {
+    const t = (now - t0) / 1000;
+    g.globalAlpha = .9; g.fillStyle = "rgba(20,6,30,.08)"; g.fillRect(0, 0, 256, 192); g.globalAlpha = 1;
+    for (const b of bubbles) {
+      const u = t - b.t0; if (u < 0) continue;
+      const y = b.y - b.v * u, x = b.x + b.dx * u + Math.sin(u * 5 + b.r) * 2, r = b.r + u * 9;
+      g.fillStyle = `rgba(${150 + (b.r * 20 | 0)},${60 + (b.r * 8 | 0)},210,${Math.max(0, .5 - u * .2)})`;
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.strokeStyle = `rgba(230,190,255,${Math.max(0, .35 - u * .15)})`; g.lineWidth = .6; g.stroke();
+    }
+    if (t < 1.8) requestAnimationFrame(f); else res();
+  })(t0));
+  $("wipe").classList.add("go"); sfxWhoosh();
+  await wait(750);                                                 // under the wipe: change scene
+  w.done = true; c.classList.remove("on"); g.clearRect(0, 0, 256, 192);
+  $("ch2").classList.remove("show"); moonSceneA();
+  await wait(900); $("wipe").classList.remove("go");
+}
+
+// Moon Scene A: below the moonlit forest, among the roots (a shell for what comes next)
+function moonSceneA() {
+  const c = $("sceneacv"), g = c.getContext("2d"), R = rng(57);
+  $("scenea").classList.add("show");
+  const base = document.createElement("canvas"); base.width = 256; base.height = 192; const b = base.getContext("2d");
+  for (let y = 0; y < 192; y++) for (let x = 0; x < 256; x++) {   // earth in layers, dithered
+    const n = fbm(x * .05, y * .07), band = y / 192 + (n - .5) * .25;
+    const v = Math.min(4, Math.max(0, Math.floor(band * 5 + BAYER4[(y & 3) * 4 + (x & 3)] - .5)));
+    b.fillStyle = ["#1a1330", "#150f26", "#110b1e", "#0c0816", "#08050f"][v]; b.fillRect(x, y, 1, 1);
+  }
+  b.strokeStyle = "#2b1d3c"; b.lineCap = "round";                  // roots reaching down from the pines above
+  for (let k = 0; k < 14; k++) {
+    let x = 10 + R() * 236, y = 0, wdt = 3 + R() * 2;
+    while (y < 192 && wdt > .4) { const nx = x + (R() - .5) * 14, ny = y + 6 + R() * 10; b.lineWidth = wdt; b.beginPath(); b.moveTo(x, y); b.lineTo(nx, ny); b.stroke(); x = nx; y = ny; wdt *= .9; }
+  }
+  const t0 = performance.now();
+  (function f(now) {
+    const t = (now - t0) / 1000;
+    g.drawImage(base, 0, 0);
+    for (let k = 0; k < 5; k++) {                                   // thin shafts of moonlight through the soil
+      const x = 40 + k * 44 + Math.sin(t * .3 + k) * 4, gr = g.createLinearGradient(x, 0, x + 18, 140);
+      gr.addColorStop(0, "rgba(190,200,255,.16)"); gr.addColorStop(1, "rgba(190,200,255,0)");
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 5, 0); g.lineTo(x + 24, 140); g.lineTo(x + 14, 140); g.fill();
+    }
+    requestAnimationFrame(f);
+  })(t0);
+  moonAStory();
+}
+
+/* =====================================================================
+   MOON SCENE A — the passage word by word on a winter wind, a whispering voice, the Wolf Koleda;
+   then a thump, the night chorus, and MOON SCENE B — the lily pond, ". . .", and the question
+   ===================================================================== */
+const WORD_MIN = .8, WORD_MAX = 1.4, WORD_OVERLAP = .4;   // seconds per word (by length); each overlaps the next
+const VOICE_SHARE = .45;                                  // the voice lasts this share of a word's entry (at least 50% shorter)
+const CITE_MS = 55, YEAR_MS = 420, DOTS_MS = 520;         // typewriter speeds: the citation, "1965", ". . ."
+const wordDur = w => { const n = w.replace(/[^\p{L}\p{N}]/gu, "").length; return WORD_MIN + (WORD_MAX - WORD_MIN) * Math.min(1, Math.max(0, (n - 2) / 10)); };
+const tokens = text => {                                  // words with their punctuation; *...* italic
+  const out = []; let ital = false;
+  for (const raw of text.split(/(\s+)/)) {
+    if (!raw) continue;
+    if (/^\s+$/.test(raw)) { out.push({ space: raw }); continue; }
+    let w = raw, i0 = ital;
+    if (w.startsWith("*")) { ital = true; i0 = true; w = w.slice(1); }
+    if (/\*[^\p{L}\p{N}]*$/u.test(w)) { w = w.replace(/\*([^\p{L}\p{N}]*)$/u, "$1"); ital = false; }
+    out.push({ w, ital: i0 });
+  }
+  return out;
+};
+function waitDiamond(id) {
+  return new Promise(r => {
+    $(id).classList.add("on");
+    const go = e => { if (e.type === "keydown" && !["Enter", " "].includes(e.key)) return; if (e.target.closest && e.target.closest("input")) return;
+      removeEventListener("pointerdown", go); removeEventListener("keydown", go); $(id).classList.remove("on"); sfxClick(620); r(); };
+    addEventListener("pointerdown", go); addEventListener("keydown", go);
+  });
+}
+// lays words into el one by one; returns when the last has arrived
+async function wordsIn(el, text, o = {}) {
+  const toks = tokens(text), spans = [];
+  for (const t of toks) {
+    if (t.space) { el.appendChild(document.createTextNode(t.space.includes("\n") ? "\n" : " ")); continue; }
+    const sp = document.createElement(t.ital ? "em" : "span"); sp.className = "wd" + (o.cls ? " " + o.cls : ""); sp.textContent = t.w;
+    el.appendChild(sp); spans.push(sp);
+  }
+  let at = 0;
+  const timeline = spans.map(sp => { const d = wordDur(sp.textContent) * (o.slow || 1), s0 = at; at += d - WORD_OVERLAP; return { sp, d, s0 }; });
+  const total = at + WORD_OVERLAP;
+  if (o.wind !== false) sfxWinterWind(total + .6);
+  const t0 = performance.now(), e0 = epoch;
+  for (const { sp, d, s0 } of timeline) {
+    const lag = s0 * 1000 - (performance.now() - t0); if (lag > 0) await wait(lag);
+    if (e0 !== epoch) return;
+    sp.style.transitionDuration = d + "s"; sp.classList.add("on");
+    sfxWhisper(sp.textContent, d * VOICE_SHARE, o.low);
+  }
+  await wait(timeline.length ? timeline[timeline.length - 1].d * 1000 : 0);
+}
+async function typeIn(el, text, ms, slowSfx) {                     // by letter, with typewriter keys
+  const toks = tokens(text), chars = [];
+  for (const t of toks) {
+    if (t.space) { el.appendChild(document.createTextNode(t.space.includes("\n") ? "\n" : t.space)); continue; }
+    const holder = el.appendChild(document.createElement(t.ital ? "em" : "span"));
+    for (const ch of t.w) { const c = holder.appendChild(document.createElement("span")); c.className = "ch"; c.textContent = ch; chars.push(c); }
+  }
+  for (const c of chars) { c.classList.add("on"); sfxType(!!slowSfx); await wait(ms); }
+}
+async function moonAStory() {
+  koleda.start();
+  const box = $("atext"), txt = id => $(id).textContent.trim();
+  box.innerHTML = ""; box.classList.remove("gone");
+  await wait(1800);
+  const p1 = box.appendChild(document.createElement("p"));
+  await wordsIn(p1, txt("moona-1"));
+  await wait(2000); await waitDiamond("anext");                    // p2s, diamond
+  box.innerHTML = "";
+  const p2 = box.appendChild(document.createElement("p"));
+  await wordsIn(p2, txt("moona-2"));
+  p2.appendChild(document.createTextNode(" "));
+  await wordsIn(p2, txt("moona-3"), { cls: "big", slow: 1.8, low: true });   // large, trembling, slow, faintly purple
+  await wait(2000);                                                // p2s
+  const cite = box.appendChild(document.createElement("p")); cite.className = "cite";
+  await typeIn(cite, txt("moona-cite"), CITE_MS);
+  cite.appendChild(document.createTextNode("\n"));
+  await typeIn(cite, txt("moona-year"), YEAR_MS, true);            // slow typewriter
+  await waitDiamond("anext");
+  // thump; the music stops; p2s; the night chorus comes up; Moon Scene B
+  sfxThump(); koleda.stop(.05); box.classList.add("gone");
+  $("scenea").style.transition = "opacity 1.2s steps(6)"; $("scenea").style.opacity = 0;
+  await wait(2000);
+  nature.start(); earthTones.start(); fireflies(true);
+  await wait(6000);                                                // the night sounds have come in
+  $("scenea").classList.remove("show"); moonSceneB();
+  await wait(3000 + 4000);                                         // fade in, p4s
+  await waitDiamond("bnext");
+  const b = $("btext"); b.textContent = ""; b.classList.remove("gone");
+  await typeIn(b, ". . .", DOTS_MS);                               // slow, medium-large
+  await waitDiamond("bnext");
+  b.classList.add("gone");
+  await ask();
+}
+async function ask() {
+  const box = $("askbox"), q = $("askq"), row = $("askrow"), inp = $("askin"), pick = $("askpick"), T = id => $(id).textContent.trim();
+  box.style.backgroundImage = `url(${stoneTexture()})`;
+  q.textContent = ""; q.className = "long"; pick.classList.remove("on"); row.classList.remove("drop"); row.style.visibility = "";
+  box.classList.add("show"); sfxSwirl();
+  await wait(1500);
+  await typeIn(q, T("moonb-q1"), 38);
+  q.appendChild(document.createTextNode("\n"));
+  await typeIn(q, T("moonb-q2"), 38);
+  await waitDiamond("asknext");                                    // diamond
+  q.textContent = ""; q.className = "";
+  await typeIn(q, T("moonb-q3"), 45);                              // "What do you think?"
+  // two choices, in stone
+  pick.innerHTML = "";
+  const opts = [["A", T("moonb-a"), T("moonb-whynot")], ["B", T("moonb-b"), T("moonb-why")]];
+  opts.forEach(([k, label]) => { const bt = document.createElement("button"); bt.type = "button"; bt.dataset.k = k; bt.textContent = `${k}) ${label}`;
+    bt.style.backgroundImage = `url(${stoneTexture()})`; pick.appendChild(bt); });
+  await wait(500); pick.classList.add("on");
+  const [k, label, why] = await new Promise(r => pick.onclick = e => { const bt = e.target.closest("button"); if (bt) { pick.onclick = null; r(opts.find(o => o[0] === bt.dataset.k)); } });
+  [...pick.children].forEach(bt => bt.classList.add(bt.dataset.k === k ? "picked" : "other"));
+  sfxBell();                                                       // confirmed: a blink and a chime
+  Answers.send(T("moonb-q3"), `${k}) ${label}`, k);                // the choice is recorded at once
+  await wait(1500);
+  pick.classList.remove("on");
+  q.textContent = ""; await typeIn(q, why, 60);                    // "Why not?" or "Why?"
+  await wait(600);
+  inp.value = ""; row.classList.add("drop"); sfxFall(); setTimeout(() => inp.focus(), 900);
+  const answer = await new Promise(r => box.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (v) r(v); else { sfxClick(180); inp.focus(); } });
+  inp.blur(); sfxClick(880);
+  Answers.send(why, answer, k);                                    // and the reason
+  row.style.visibility = "hidden"; row.classList.remove("drop");
+  q.innerHTML = `${esc(T("moonb-thanks"))}<span class="dots">.</span>`;
+  const dots = q.querySelector(".dots"); let n = 1;
+  setInterval(() => { n = n % 3 + 1; dots.textContent = ".".repeat(n); }, 600);   // ".", "..", "..."
+  setTimeout(announceFeature, 3000);                               // the chalk board unlocks
+}
+
+/* ---- Moon Scene B: a lily pond at midnight, the Moon small in the sky ---- */
+function moonCanvas(r, m) {
+  const k = Math.cos(2 * Math.PI * m.p), c = document.createElement("canvas"); c.width = c.height = 2 * r + 1; const g = c.getContext("2d");
+  for (let y = -r; y <= r; y++) { const w = Math.sqrt(r * r - y * y);
+    for (let x = -r; x <= r; x++) { if (x * x + y * y > r * r) continue;
+      const lit = m.p < .5 ? x > k * w : x < -k * w, n = fbm((x + 40) * .45, (y + 40) * .45), crater = n < .38;
+      g.fillStyle = lit ? (crater ? "#a9b0bd" : n > .62 ? "#f4f6fa" : "#d7dce5") : (crater ? "#0b0f20" : "#131a30"); g.fillRect(x + r, y + r, 1, 1); } }
+  return c;
+}
+function moonSceneB() {
+  const c = $("scenebcv"), g = c.getContext("2d"), m = moonNow || moonPhase(), moon = moonCanvas(12, m), R = rng(88), H = 96;   // H: the water line
+  $("sceneb").classList.add("show");
+  const sky = document.createElement("canvas"); sky.width = 256; sky.height = 192; const sg = sky.getContext("2d");
+  skyBands(sg, ["#02030a", "#05071a", "#0a0e26", "#121634", "#1a1640"], 0, H);
+  const stars = Array.from({ length: 60 }, () => [R() * 256 | 0, R() * (H - 20) | 0, R() * 6.3]);
+  pineRow(sg, "#05040e", H, 23);
+  const pads = Array.from({ length: 16 }, (_, i) => ({ x: 16 + R() * 224, y: H + 10 + R() * 80, r: 5 + R() * 7, ph: R() * 6.3, flower: i % 4 === 0 }));
+  const reeds = Array.from({ length: 26 }, (_, i) => ({ x: i < 13 ? R() * 40 : 216 + R() * 40, h: 18 + R() * 26, ph: R() * 6.3, cat: R() < .4 }));
+  const t0 = performance.now(), mx = 196, my = 26;
+  (function f(now) {
+    const t = (now - t0) / 1000;
+    g.drawImage(sky, 0, 0, 256, H, 0, 0, 256, H);
+    for (const [x, y, ph] of stars) { g.fillStyle = `rgba(220,228,255,${.3 + .6 * Math.abs(Math.sin(t * .7 + ph))})`; g.fillRect(x, y, 1, 1); }
+    const glow = g.createRadialGradient(mx, my, 10, mx, my, 34); glow.addColorStop(0, `rgba(170,180,230,${.16 * m.lit + .04})`); glow.addColorStop(1, "rgba(170,180,230,0)");
+    g.fillStyle = glow; g.fillRect(mx - 40, my - 40, 80, 80);
+    if (isDisco(m)) { discoSpots(g, mx, my + 20, t, 256, 192); drawDisco(g, mx, my, 12, t); } else g.drawImage(moon, mx - 12, my - 12);
+    g.drawImage(sky, 0, H - 30, 256, 30, 0, H - 30, 256, 30);               // the treeline over the moon glow
+    for (let y = H; y < 192; y++) {                                          // dark water, with the sky mirrored and rippling
+      const d = (y - H) / 96, off = Math.sin(y * .55 + t * 1.6) * (1 + d * 2.5);
+      g.fillStyle = `rgb(${6 + d * 4 | 0},${8 + d * 6 | 0},${22 + d * 10 | 0})`; g.fillRect(0, y, 256, 1);
+      const ry = H - (y - H) * .9; if (ry > 2) { g.globalAlpha = .35 * (1 - d); g.drawImage(sky, 0, ry, 256, 1, off, y, 256, 1); g.globalAlpha = 1; }
+    }
+    for (let k = 0; k < 18; k++) {                                           // the moon's path on the water
+      const y = H + 4 + k * 4.6, w = 3 + k * .7 + Math.sin(t * 2 + k) * 1.5, x = mx + Math.sin(t * 1.3 + k * 1.7) * (1 + k * .25);
+      g.fillStyle = `rgba(220,228,255,${(.55 - k * .025) * (.5 + .5 * m.lit)})`; g.fillRect(Math.round(x - w / 2), Math.round(y), Math.round(w), 1);
+    }
+    for (const p of pads) {                                                  // lily pads, bobbing; a few white flowers
+      const y = p.y + Math.sin(t * .8 + p.ph) * .8, rx = p.r * (1 + (p.y - H) / 140), ry = rx * .38;
+      g.fillStyle = "#123a24"; g.beginPath(); g.ellipse(p.x, y, rx, ry, 0, 0, 7); g.fill();
+      g.fillStyle = "#1f5a34"; g.beginPath(); g.ellipse(p.x, y - .6, rx * .85, ry * .75, 0, 0, 7); g.fill();
+      g.fillStyle = "#0a1810"; g.beginPath(); g.moveTo(p.x, y); g.lineTo(p.x + rx, y - ry * .4); g.lineTo(p.x + rx, y + ry * .4); g.fill();   // the notch
+      if (p.flower) { g.fillStyle = "#f1ecff"; g.fillRect(p.x - 2, y - 3, 4, 2); g.fillRect(p.x - 1, y - 4, 2, 1); g.fillStyle = "#f6c8e6"; g.fillRect(p.x - 3, y - 2, 6, 1); g.fillStyle = "#ffe48a"; g.fillRect(p.x, y - 3, 1, 1); }
+    }
+    if ((t % 3.7) < 2) { const rt = (t % 3.7) / 2, rx = 70 + (Math.floor(t / 3.7) * 53) % 120, ry = H + 30 + (Math.floor(t / 3.7) * 29) % 50;   // a ripple
+      g.strokeStyle = `rgba(200,210,255,${.35 * (1 - rt)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx, ry, 2 + rt * 14, 1 + rt * 5, 0, 0, 7); g.stroke(); }
+    for (const r of reeds) {                                                 // reeds and cattails at the edges, swaying
+      const sw = Math.sin(t * .9 + r.ph) * 2, base = 192 - (r.x < 128 ? 4 : 6);
+      g.strokeStyle = "#0b1a10"; g.lineWidth = 1; g.beginPath(); g.moveTo(r.x, base); g.quadraticCurveTo(r.x, base - r.h * .6, r.x + sw, base - r.h); g.stroke();
+      if (r.cat) { g.fillStyle = "#2a1a10"; g.fillRect(Math.round(r.x + sw) - 1, Math.round(base - r.h) + 2, 2, 6); }
+    }
+    if ($("sceneb").classList.contains("show")) requestAnimationFrame(f);
+  })(t0);
+}
+// fireflies: small yellow-green lights drifting and blinking, over everything
+function fireflies(on) {
+  const c = $("flies"), g = c.getContext("2d"), R = rng(31);
+  if (!on) { c.classList.remove("on"); return; }
+  c.classList.add("on");
+  const fl = Array.from({ length: 34 }, () => ({ x: R() * 256, y: 60 + R() * 130, vx: (R() - .5) * 6, vy: (R() - .5) * 3, ph: R() * 6.3, sp: .4 + R() * .9 }));
+  let prev = performance.now();
+  (function f(now) {
+    const dt = Math.min(.05, (now - prev) / 1000), t = now / 1000; prev = now;
+    g.clearRect(0, 0, 256, 192);
+    for (const k of fl) {
+      k.vx += (R() - .5) * 8 * dt; k.vy += (R() - .5) * 6 * dt; k.vx *= .98; k.vy *= .98;
+      k.x = (k.x + k.vx * dt + 256) % 256; k.y = Math.max(40, Math.min(188, k.y + k.vy * dt));
+      const b = Math.max(0, Math.sin(t * k.sp * 2 + k.ph)) ** 3;
+      if (b < .05) continue;
+      const gr = g.createRadialGradient(k.x, k.y, 0, k.x, k.y, 5); gr.addColorStop(0, `rgba(230,255,140,${.6 * b})`); gr.addColorStop(1, "rgba(230,255,140,0)");
+      g.fillStyle = gr; g.fillRect(k.x - 5, k.y - 5, 10, 10);
+      g.fillStyle = `rgba(250,255,200,${b})`; g.fillRect(Math.round(k.x), Math.round(k.y), 1, 1);
+    }
+    if (c.classList.contains("on")) requestAnimationFrame(f);
+  })(prev);
+}
+
+/* ---- voices and sounds ---- */
+// a whispery, moaning, feminine "animal" voice: breath through vowel formants, a soft sighing tone under it
+const VOWEL_F = { a: [800, 1250], e: [500, 2000], i: [330, 2500], o: [520, 900], u: [380, 950], y: [360, 2300] };
+function sfxWhisper(word, dur, low) {
+  audio(); const t0 = ac.currentTime + .02, out = fxOut();
+  const vowels = (word.toLowerCase().match(/[aeiouy]/g) || ["a"]).slice(0, 5), n = Math.max(1, Math.min(vowels.length, Math.round(dur / .14)));
+  const seg = dur / n, base = (low ? 300 : 410) * (1 + (word.length % 5) * .03);
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i * seg, [f1, f2] = VOWEL_F[vowels[i % vowels.length]];
+    const src = ac.createBufferSource(); src.buffer = noiseBuffer(seg + .1);
+    const mix = ac.createGain(); mix.gain.value = 1;
+    for (const [f, q, v] of [[f1, 7, .9], [f2, 9, .55]]) {
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(f * 1.06, t); bp.frequency.linearRampToValueAtTime(f * .94, t + seg); bp.Q.value = q;
+      const gv = ac.createGain(); gv.gain.value = v; src.connect(bp).connect(gv).connect(mix);
+    }
+    const o = ac.createOscillator(), og = ac.createGain();                // the moan: a soft tone sliding down
+    o.type = "sine"; o.frequency.setValueAtTime(base * (1.12 - i * .03), t); o.frequency.exponentialRampToValueAtTime(base * (.86 - i * .02), t + seg);
+    og.gain.value = .12; o.connect(og).connect(mix);
+    const env = ac.createGain(); env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(.32, t + seg * .3); env.gain.linearRampToValueAtTime(0, t + seg * .98);
+    mix.connect(env).connect(out); src.start(t); src.stop(t + seg + .05); o.start(t); o.stop(t + seg + .02);
+  }
+}
+function sfxWinterWind(dur) {
+  audio(); const t = ac.currentTime, out = fxOut();
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(dur + .5);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 3; bp.frequency.setValueAtTime(900, t);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .23; lg.gain.value = 500; lfo.connect(lg).connect(bp.frequency);   // the whistle rises and falls
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.26, t + 1.2); g.gain.setValueAtTime(.26, t + Math.max(1.2, dur - 1)); g.gain.linearRampToValueAtTime(0, t + dur + .4);
+  const gust = ac.createOscillator(), gg = ac.createGain(); gust.frequency.value = .41; gg.gain.value = .1; gust.connect(gg).connect(g.gain);
+  n.connect(bp).connect(lp).connect(g).connect(out);
+  for (const x of [n, lfo, gust]) { x.start(t); x.stop(t + dur + .5); }
+}
+function sfxThump() {
+  audio(); const t = ac.currentTime, out = fxOut(), o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + .25);
+  g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(g).connect(out); o.start(t); o.stop(t + .42);
+  const n = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain(); n.buffer = noiseBuffer(.1); lp.type = "lowpass"; lp.frequency.value = 400;
+  ng.gain.setValueAtTime(.6, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08); n.connect(lp).connect(ng).connect(out); n.start(t);
+}
+function sfxSwirl() {
+  audio(); const t = ac.currentTime, out = fxOut(), n = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = noiseBuffer(1.5); bp.type = "bandpass"; bp.Q.value = 4;
+  for (let k = 0; k < 6; k++) bp.frequency.setValueAtTime(k % 2 ? 2400 - k * 200 : 700 + k * 150, t + k * .22);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .3); g.gain.linearRampToValueAtTime(0, t + 1.4);
+  n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + 1.5);
+}
+function sfxFall() {                                              // a falling whistle and a stone landing
+  audio(); const t = ac.currentTime, out = fxOut(), o = ac.createOscillator(), g = ac.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(260, t + .8);
+  g.gain.setValueAtTime(.08, t); g.gain.linearRampToValueAtTime(.06, t + .75); g.gain.exponentialRampToValueAtTime(.001, t + .85); o.connect(g).connect(out); o.start(t); o.stop(t + .9);
+  setTimeout(sfxThump, 820);
+}
+
+/* ---- the night chorus: spring peepers and crickets, looping ---- */
+const nature = (() => {
+  const N = { on: false };
+  N.start = () => {
+    audio(); N.on = true;
+    N.bus = ac.createGain(); N.bus.gain.setValueAtTime(0, ac.currentTime); N.bus.gain.linearRampToValueAtTime(1, ac.currentTime + 6); N.bus.connect(fxOut());
+    const peepers = Array.from({ length: 7 }, (_, i) => ({ f: 2750 + i * 85, next: Math.random() * 2, every: .9 + Math.random() * .8 }));
+    let crk = 0;
+    N.timer = setInterval(() => {
+      const now = ac.currentTime;
+      for (const p of peepers) if (now >= p.next) {                  // "peep": a short rising whistle
+        const t = now + Math.random() * .1, o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(p.f * .86, t); o.frequency.exponentialRampToValueAtTime(p.f, t + .09);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .13);
+        o.connect(g).connect(N.bus); o.start(t); o.stop(t + .14); p.next = now + p.every * (.8 + Math.random() * .4);
+      }
+      if (now >= crk) {                                             // two crickets, trilling
+        for (const [f, off] of [[4400, 0], [4750, .27]]) for (let k = 0; k < 4; k++) {
+          const t = now + off + k * .042, o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .03);
+          o.connect(g).connect(N.bus); o.start(t); o.stop(t + .035);
+        }
+        crk = now + .52;
+      }
+    }, 90);
+  };
+  N.stop = () => { if (!N.on) return; N.on = false; clearInterval(N.timer); };
+  return N;
+})();
+
+/* =====================================================================
+   WOLF KOLEDA — original music for Moon Scene A, after a 17th-century Central-European yule dance:
+   3/4, A minor; piano looping over 4 bars ("moonlight" fountains of triplets), bass over 6, the harmonica's
+   own dance tune over 12 (3 x 4; all three meet again every 12 bars), and a wolf howling and echoing
+   at bars 15, 16, 17 and 18 of every 20.
+   ===================================================================== */
+const KOLEDA_BPM = 96, KOLEDA_VOL = .6;
+const KOLEDA_CHORDS = ["Am", "G", "F", "E"];
+const KOLEDA_BASS = ["A2", "E2", "A2", "E2", "C3", "E2"];
+const KOLEDA_TUNE = [   // the harmonica: [note, beats], 3 beats a bar, 12 bars
+  [["E5", .5], ["D5", .5], ["C5", .5], ["B4", .5], ["A4", 1]], [["B4", .5], ["C5", .5], ["D5", 1], ["G4", 1]],
+  [["A4", .5], ["C5", .5], ["F5", 1], ["E5", .5], ["D5", .5]], [["E5", 1.5], ["D5", .5], ["B4", .5], ["G#4", .5]],
+  [["A5", 1], ["G5", .5], ["E5", .5], ["C5", .5], ["E5", .5]], [["D5", .5], ["B4", .5], ["G5", 1], ["D5", 1]],
+  [["C5", .5], ["D5", .5], ["E5", .5], ["F5", .5], ["A5", 1]], [["G#5", 1], ["E5", 1], ["B4", 1]],
+  [["C6", .5], ["B5", .5], ["A5", .5], ["E5", .5], ["C5", 1]], [["B4", .5], ["D5", .5], ["G5", .5], ["F5", .5], ["E5", .5], ["D5", .5]],
+  [["C5", 1], ["A4", .5], ["C5", .5], ["F5", 1]], [["E5", 1], ["B4", .5], ["G#4", .5], ["E4", 1]],
+];
+const KOLEDA_TONES = { Am: ["A", "C", "E"], G: ["G", "B", "D"], F: ["F", "A", "C"], E: ["E", "G#", "B"] };
+const musicEngine = (BPM, beatsPerBar, barFn, vol) => {
+  const L = { on: false };
+  const master = (ctx, dest) => { const g = ctx.createGain(); g.gain.value = vol;
+    const d = ctx.createDelay(1); d.delayTime.value = .29; const fb = ctx.createGain(); fb.gain.value = .3; const wet = ctx.createGain(); wet.gain.value = .24;
+    g.connect(dest); g.connect(d); d.connect(fb).connect(d); d.connect(wet).connect(dest); return g; };
+  const barLen = beatsPerBar * 60 / BPM;
+  L.start = () => {
+    audio(); if (L.on) return;
+    if (!lyre.bus) { lyre.bus = ac.createGain(); lyre.bus.gain.value = settings.music; lyre.bus.connect(ac.destination); }
+    L.g = ac.createGain(); L.g.gain.setValueAtTime(0, ac.currentTime); L.g.gain.linearRampToValueAtTime(1, ac.currentTime + 2.5); L.g.connect(lyre.bus);
+    L.out = master(ac, L.g); L.B = 0; L.tNext = ac.currentTime + .15; L.on = true;
+    L.timer = setInterval(() => { while (L.on && L.tNext < ac.currentTime + 1.2) { barFn(ac, L.out, L.B++, L.tNext, 60 / BPM); L.tNext += barLen; } }, 200);
+  };
+  L.stop = (fade = 2) => { if (!L.on) return; L.on = false; clearInterval(L.timer);
+    const g = L.g.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade);
+    const d = L.g; setTimeout(() => d.disconnect(), fade * 1000 + 600); };
+  L.render = async (bars, rate = 44100) => {
+    const ctx = new OfflineAudioContext(2, Math.ceil((bars * barLen + 4) * rate), rate), out = master(ctx, ctx.destination);
+    for (let B = 0; B < bars; B++) barFn(ctx, out, B, .1 + B * barLen, 60 / BPM);
+    return ctx.startRendering();
+  };
+  return L;
+};
+const NOTE_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const nMidi = n => { const m = n.match(/^([A-G])(#|b)?(-?\d)$/); return 12 * (+m[3] + 1) + NOTE_PC[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); };
+const mHz = m => 440 * Math.pow(2, (m - 69) / 12);
+function chordRun(tones, oct, n) { const pcs = tones.map(t => nMidi(t + "0") % 12); const out = []; let m = nMidi(tones[0] + oct); while (out.length < n) { if (pcs.includes(m % 12)) out.push(m); m++; } return out; }
+function iPiano(ctx, out, m, t, v) {                     // a piano: hammered partials, slightly stretched, dying away
+  const f = mHz(m), dec = Math.max(.8, 3.2 - (m - 48) * .05), g = ctx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .22, t + .005); g.gain.exponentialRampToValueAtTime(v * .08, t + .25); g.gain.exponentialRampToValueAtTime(.0005, t + dec);
+  g.connect(out);
+  [[1, 1], [2.004, .42], [3.012, .18], [4.03, .08], [5.05, .04]].forEach(([k, a]) => {
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.type = "sine"; o.frequency.value = f * k; og.gain.value = a;
+    o.connect(og).connect(g); o.start(t); o.stop(t + dec + .05); });
+}
+function iBass(ctx, out, m, t, dur, v) {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.value = mHz(m); o2.type = "sine"; o2.frequency.value = mHz(m) / 2;
+  lp.type = "lowpass"; lp.frequency.value = 700;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .4, t + .01); g.gain.exponentialRampToValueAtTime(v * .18, t + .3); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(lp); o2.connect(lp); lp.connect(g).connect(out); for (const x of [o, o2]) { x.start(t); x.stop(t + dur + .02); }
+}
+function iHarmonica(ctx, out, m, t, dur, v) {             // reeds: a narrow pulse through a mouth-shaped filter; breath; a little bend into each note
+  const f = mHz(m), re = new Float32Array(32), im = new Float32Array(32);
+  for (let k = 1; k < 32; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * .32);
+  const o = ctx.createOscillator(); o.setPeriodicWave(ctx.createPeriodicWave(re, im));
+  o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .07);
+  const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.4; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * .008, t + Math.min(dur, .35)); vib.connect(vg).connect(o.frequency);
+  const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1300; bp.Q.value = .8;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .2, t + .04); g.gain.setValueAtTime(v * .18, t + Math.max(.05, dur - .06)); g.gain.linearRampToValueAtTime(0, t + dur + .05);
+  const n = ctx.createBufferSource(), nb = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (dur + .1)), ctx.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; n.buffer = nb;
+  const nf = ctx.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = f * 2; nf.Q.value = 2; const ng = ctx.createGain(); ng.gain.value = .25;
+  o.connect(bp).connect(lp).connect(g); n.connect(nf).connect(ng).connect(g); g.connect(out);
+  for (const x of [o, vib, n]) { x.start(t); x.stop(t + dur + .1); }
+}
+function iHowl(ctx, out, t, v, k) {                      // a wolf: a rising, wavering howl that falls away; each one further off
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f0 = 290 + k * 14;
+  o.type = "sawtooth"; o2.type = "sine";
+  for (const x of [o, o2]) { x.frequency.setValueAtTime(f0, t); x.frequency.exponentialRampToValueAtTime(f0 * 1.75, t + .55); x.frequency.setValueAtTime(f0 * 1.75, t + 1.5); x.frequency.exponentialRampToValueAtTime(f0 * 1.25, t + 2.6); }
+  const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 6.2; vg.gain.value = 7; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+  const f1 = ctx.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = 700; f1.Q.value = 3;
+  const f2 = ctx.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = 1150; f2.Q.value = 4;
+  const sg = ctx.createGain(); sg.gain.value = .5;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .2, t + .35); g.gain.setValueAtTime(v * .2, t + 1.8); g.gain.exponentialRampToValueAtTime(.001, t + 2.8);
+  o.connect(f1).connect(g); o.connect(f2).connect(g); o2.connect(sg).connect(g);
+  const echo = ctx.createDelay(1.5); echo.delayTime.value = .62; const efb = ctx.createGain(); efb.gain.value = .5; const ew = ctx.createGain(); ew.gain.value = .55;
+  const elp = ctx.createBiquadFilter(); elp.type = "lowpass"; elp.frequency.value = 1400;
+  g.connect(out); g.connect(echo); echo.connect(elp).connect(efb).connect(echo); elp.connect(ew).connect(out);
+  for (const x of [o, o2, vib]) { x.start(t); x.stop(t + 2.9); }
+}
+function koledaBar(ctx, out, B, t0, beat) {
+  const ch = KOLEDA_CHORDS[B % 4], run = chordRun(KOLEDA_TONES[ch], 3, 6);
+  [0, 2, 3, 4, 5, 4, 3, 2, 1].forEach((k, i) => iPiano(ctx, out, run[k], t0 + i * beat / 3, (i === 0 ? .95 : .6) * (i < 5 ? .8 + i * .05 : 1 - (i - 4) * .06)));   // moonlight: a triplet fountain, up and over
+  iPiano(ctx, out, run[0] - 12, t0, .7);
+  const bn = nMidi(KOLEDA_BASS[B % 6]);
+  iBass(ctx, out, bn, t0, beat * 1.9, 1); iBass(ctx, out, bn + 7, t0 + beat * 2, beat * .9, .8);
+  let x = 0;
+  for (const [n, d] of KOLEDA_TUNE[B % 12]) { iHarmonica(ctx, out, nMidi(n), t0 + x * beat, d * beat * .92, B < 4 ? .55 : .9); x += d; }   // ecstatic, the dance itself
+  const h = B % 20; if (h >= 14 && h <= 17) iHowl(ctx, out, t0 + beat * .5, [1, .75, .55, .4][h - 14], h - 14);
+}
+const koleda = musicEngine(KOLEDA_BPM, 3, koledaBar, KOLEDA_VOL);
+
+/* =====================================================================
+   EARTH TONES — original new-age synth for Moon Scene B: slow warm pads, a low drone,
+   and bell melodies wandering on a pentatonic scale.
+   ===================================================================== */
+const EARTH_BPM = 60, EARTH_VOL = 1.1;
+const EARTH_CHORDS = [["C3", "G3", "B3", "D4", "E4"], ["A2", "E3", "G3", "B3", "C4"], ["F2", "C3", "E3", "A3", "B3"], ["G2", "D3", "A3", "B3", "E4"]];
+const EARTH_SCALE = ["C5", "D5", "E5", "G5", "A5", "C6", "D6"];
+function iPad(ctx, out, m, t, dur, v) {
+  const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1100, t + dur / 2); lp.frequency.linearRampToValueAtTime(600, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .05, t + dur * .35); g.gain.linearRampToValueAtTime(0, t + dur + 1.5);
+  for (const d of [-7, 0, 7]) { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = mHz(m); o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + dur + 1.6); }
+  lp.connect(g).connect(out);
+}
+function iBell(ctx, out, m, t, v) {                       // a soft FM bell
+  const f = mHz(m), c = ctx.createOscillator(), md = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+  c.type = "sine"; c.frequency.value = f; md.type = "sine"; md.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * 1.6, t); mg.gain.exponentialRampToValueAtTime(f * .05, t + 1.6);
+  md.connect(mg).connect(c.frequency);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .12, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + 3.2);
+  c.connect(g).connect(out); c.start(t); md.start(t); c.stop(t + 3.3); md.stop(t + 3.3);
+}
+function earthBar(ctx, out, B, t0, beat) {               // one bar = 8 beats (8 s at 60 bpm)
+  const ch = EARTH_CHORDS[B % 4];
+  ch.forEach(n => iPad(ctx, out, nMidi(n), t0, beat * 8, 1));
+  if (B % 2 === 0) iBass(ctx, out, nMidi(ch[0]) - 12, t0, beat * 16, .5);
+  const R = rng(1000 + B); let k = (B * 3) % EARTH_SCALE.length, x = .5;
+  while (x < 7.5) { iBell(ctx, out, nMidi(EARTH_SCALE[k]), t0 + x * beat, .7 + R() * .3); k = Math.max(0, Math.min(EARTH_SCALE.length - 1, k + [-2, -1, 1, 2, 1, -1][R() * 6 | 0])); x += [.75, 1, 1.5, 1, .5][R() * 5 | 0]; }
+}
+const earthTones = musicEngine(EARTH_BPM, 8, earthBar, EARTH_VOL);
+
+/* ---- sounds for the Moon ---- */
+function sfxRumble() {
+  audio(); const t = ac.currentTime, out = fxOut();
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(2.4);
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 140; lp.Q.value = 2;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.4, t + .3); g.gain.linearRampToValueAtTime(1, t + 1.4); g.gain.exponentialRampToValueAtTime(.001, t + 2.3);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 9; lg.gain.value = .5; lfo.connect(lg).connect(g.gain);
+  n.connect(lp).connect(g).connect(out); n.start(t); n.stop(t + 2.4); lfo.start(t); lfo.stop(t + 2.4);
+  const o = ac.createOscillator(), og = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(52, t); o.frequency.linearRampToValueAtTime(34, t + 2);
+  og.gain.setValueAtTime(.35, t); og.gain.exponentialRampToValueAtTime(.001, t + 2.2); o.connect(og).connect(out); o.start(t); o.stop(t + 2.3);
+}
+function sfxAutumnWind(dur) {
+  audio(); const t = ac.currentTime, out = fxOut();
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(dur + .5);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 2.2;
+  bp.frequency.setValueAtTime(380, t); bp.frequency.linearRampToValueAtTime(900, t + dur * .4); bp.frequency.linearRampToValueAtTime(320, t + dur);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32, t + .8); g.gain.linearRampToValueAtTime(.18, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur + .4);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = .7; lg.gain.value = .12; lfo.connect(lg).connect(g.gain);   // gusts
+  n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + dur + .5); lfo.start(t); lfo.stop(t + dur + .5);
+  for (let k = 0; k < dur * 4; k++) {                               // dry leaves skittering
+    const tt = t + .3 + Math.random() * dur, s = ac.createBufferSource(); s.buffer = noiseBuffer(.05);
+    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3500;
+    const sg = ac.createGain(); sg.gain.setValueAtTime(.05, tt); sg.gain.exponentialRampToValueAtTime(.001, tt + .04);
+    s.connect(hp).connect(sg).connect(out); s.start(tt); s.stop(tt + .05);
+  }
+}
+function sfxHash() {                                                // "hhash": a breathy hiss, stopped short
+  audio(); const t = ac.currentTime, out = fxOut();
+  const n = ac.createBufferSource(); n.buffer = noiseBuffer(.5);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1; bp.frequency.setValueAtTime(2600, t); bp.frequency.linearRampToValueAtTime(4800, t + .3);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.7, t + .05); g.gain.setValueAtTime(.6, t + .26); g.gain.exponentialRampToValueAtTime(.001, t + .42);
+  n.connect(bp).connect(g).connect(out); n.start(t); n.stop(t + .5);
+}
+function sfxBubbles(dur) {
+  audio(); const t = ac.currentTime, out = fxOut();
+  for (let k = 0; k < dur * 14; k++) {
+    const tt = t + Math.random() * dur, o = ac.createOscillator(), g = ac.createGain(), f = 280 + Math.random() * 520;
+    o.type = "sine"; o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * 2.2, tt + .06);
+    g.gain.setValueAtTime(.08, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .08);
+    o.connect(g).connect(out); o.start(tt); o.stop(tt + .09);
+  }
+}
+
+/* =====================================================================
    CHECKPOINTS — remembered players come back to the last one they reached
    ===================================================================== */
 const CHECKPOINTS = {
@@ -1809,12 +2597,12 @@ function loadCheckpoint() {
   else apolloScene().then(() => { radioStart(); askName().then(startRoad); });   // first time: the Lab, then the Blue Drive
 }
 function resumeAtDrive() {
-  const name = recall("threshold.player");
+  const name = recall("threshold.player"); restoreNote();
   radioStart();
   if (name) { player.name = name; registerPlayer(name); startRoad(); } else askName().then(startRoad);
 }
 function resumeSetup() {
-  memory.asked = memory.asked || memory.allowed;
+  memory.asked = memory.asked || memory.allowed; restoreNote();
   player.name = recall("threshold.player") || player.name || "";
   startSnow2();
   radioScore(AFTER_CRASH_TRACK - 1);                              // Track 3, as after the crash
@@ -2589,6 +3377,7 @@ function fanfare() {
 
 async function smallVictory() {
   $("victoryicon").innerHTML = antlerSVG();
+  { const v = $("victory"); v.querySelector(".hd").textContent = "* SMALL VICTORY *"; v.children[1].textContent = "YOU HAVE COLLECTED:"; v.querySelector(".it").lastChild.textContent = " 1 ANTLER TOKEN"; }
   fanfare();
   $("victory").classList.add("show");
   await wait(2600);
@@ -3093,6 +3882,9 @@ function askRemember() {
     try { localStorage.setItem("threshold.remember", "yes"); } catch (e) {}
     remember("threshold.player", player.name); saveSettings();
     if (progress.cp) remember("threshold.cp", progress.cp);
+    if (progress.pid) remember("threshold.pid", progress.pid);
+    if (progress.note) remember("threshold.note", "1");
+    if (progress.noteUsed) { remember("threshold.noteUsed", "1"); if (inventory.includes("coin")) remember("threshold.coin", coin.face); }
     if (progress.side) remember("threshold.side", progress.side);
     m.classList.remove("show"); sfxClick(880);
   };
@@ -3103,11 +3895,26 @@ const progress = { side: null, cp: null };
 function watchForLeaving() { document.documentElement.addEventListener("mouseleave", askRemember); }
 
 /* ---- votes: a shared counter if VOTES_API is set, otherwise kept in this browser ---- */
+// each player gets a random id, so players sharing one internet connection are still counted apart
+function playerId() {
+  if (!progress.pid) progress.pid = recall("threshold.pid") || (Math.random().toString(36).slice(2, 10) + Date.now().toString(36));
+  remember("threshold.pid", progress.pid);
+  return progress.pid;
+}
+const Answers = {
+  async send(q, text, choice = "") {
+    const a = { name: player.name || "NAMELESS", q, text, choice, time: new Date().toISOString() };
+    if (VOTES_API) {
+      try { const r = await fetch(VOTES_API + "/answer", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...a, id: playerId() }) }); if (r.ok) return; } catch (e) {}
+    }
+    try { const all = JSON.parse(localStorage.getItem("threshold.answers") || "[]"); all.push(a); localStorage.setItem("threshold.answers", JSON.stringify(all)); } catch (e) {}
+  },
+};
 const Votes = {
   local() { try { return JSON.parse(localStorage.getItem("threshold.votes") || "[]"); } catch (e) { return []; } },
   async cast(side) {
     if (VOTES_API) {
-      try { const r = await fetch(VOTES_API + "/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: player.name, side }) });
+      try { const r = await fetch(VOTES_API + "/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: player.name, side, id: playerId() }) });
             if (r.ok) return await r.json(); } catch (e) {}
     }
     const all = this.local(); all.push({ name: player.name, side, time: new Date().toISOString() });
@@ -3400,7 +4207,7 @@ $("grid").addEventListener("click", e => {
 
 // popup at the Chora, then into the inventory like the antler
 async function presentNote() {
-  if (inventory.includes("note")) return;
+  if (inventory.includes("note") || inventory.includes("coin") || recall("threshold.noteUsed")) return;   // once: the Note is used up when the coin is taken
   $("notepopicon").innerHTML = scrollSVG();
   sfxCoin(true);
   $("notepop").classList.add("show");
@@ -3432,7 +4239,7 @@ function openNote() {
   ["notewip", "notestage", "notenext", "coinwrap", "charon"].forEach(id => $(id).classList.remove("on"));
   $("notewip").innerHTML = ""; $("notetext").className = ""; $("notetext").innerHTML = "";
   box.classList.add("show"); sfxClick(700);
-  escMacro(box, () => { note.run++; closeNote(); });       // the only way out
+  note.escOff = escMacro(box, () => { note.run++; closeNote(); });       // a way out
   noteSequence(run).catch(e => { if (e !== ABORT) throw e; });
 }
 function closeNote() {
@@ -3512,9 +4319,37 @@ async function noteSequence(run) {
   await coinTurns(face, 9, 30, coin.face);
   if (note.run !== run) throw ABORT;
   sfxCoin(true);
-  if (!inventory.includes("coin")) { inventory.push("coin"); remember("threshold.coin", coin.face); }   // the coin enters the inventory
-  if (!wrap._ix) { wrap._ix = true; interaction(wrap, async (e, done) => { await coinFlip(wrap); done(); },
+  if (!wrap._ix) { wrap._ix = true; interaction(wrap, async (e, done) => { done(); await coinToInventory(wrap); },
     { enter: () => coinHover(wrap, true), leave: () => coinHover(wrap, false) }); }
+}
+// clicked: the Golden Coin flips its way into the inventory, and the Note fades away (it is used up)
+async function coinToInventory(wrap) {
+  if (wrap._taken) return; wrap._taken = true; wrap._spin = false;
+  while (wrap._looping) await wait(30);
+  note.run++;                                                   // the Note's own sequence ends here
+  if (note.escOff) note.escOff();
+  const final = Math.random() < .5 ? "skull" : "smile";          // where it lands, fifty-fifty
+  const from = $("coinface").getBoundingClientRect();
+  const fly = document.createElement("div"); fly.className = "flyer"; fly.innerHTML = coinSVG(coin.face);
+  const base = $("screen").getBoundingClientRect();
+  Object.assign(fly.style, { left: from.left - base.left + "px", top: from.top - base.top + "px", width: from.width + "px", zIndex: 30 });
+  $("hud").appendChild(fly); wrap.classList.remove("on");
+  $("note").classList.add("fading");                              // the Note interface fades out
+  setTimeout(() => { closeNote(); $("note").classList.remove("fading"); }, 900);
+  openInv(); await wait(500);
+  const ni = inventory.indexOf("note");                           // the Note is consumed
+  if (ni >= 0) { inventory.splice(ni, 1); renderGrid(); }
+  remember("threshold.noteUsed", "1"); progress.noteUsed = true;
+  const slot = $("grid").children[inventory.length].getBoundingClientRect(), w = slot.width * .72;
+  fly.getBoundingClientRect();
+  Object.assign(fly.style, { transition: "left 1.1s steps(10), top 1.1s steps(10), width 1.1s steps(10)",
+    left: slot.left - base.left + (slot.width - w) / 2 + "px", top: slot.top - base.top + (slot.height - w) / 2 + "px", width: w + "px" });
+  coin.face = await coinTurns(fly, 7, 34, final);                 // the golden coinflip, all the way in
+  sfxCoin(true); fly.remove();
+  inventory.push("coin"); renderGrid(); remember("threshold.coin", coin.face);
+  $("grid").children[inventory.length - 1].classList.add("flash");
+  $("invname").textContent = "GOLDEN COIN"; sfxClick(990);
+  await wait(1300); closeInv();
 }
 
 // Charon: tall grey boatman, wide-brimmed hat, leaning on a long pole in a slim boat; purple, silver, white
@@ -3639,7 +4474,8 @@ async function chapter2() {
   if (side === "R") sunScene(); else moonScene();
   radioResume((side === "R" ? SUN_TRACK : MOON_TRACK) - 1);
   underConstruction();
-  setTimeout(announceFeature, 4500);
+  if (side === "R") setTimeout(announceFeature, 4500);
+  else moonStory();                                                // the story goes on, from below
 }
 
 // the Justice Table: marble table, golden balance whose beam settles level; the player must choose
@@ -3744,6 +4580,31 @@ const Moon = {
     return moonPhase();
   },
 };
+// at 100% lit, the Moon is a disco ball: mirrored tiles turning, facets flashing in colour, coloured lights sweeping the night
+const isDisco = m => Math.round(m.lit * 100) >= 100;
+function drawDisco(g, cx, cy, r, t) {
+  const tile = Math.PI / (r > 20 ? 11 : 7);
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+    const d2 = x * x + y * y; if (d2 > r * r) continue;
+    const z = Math.sqrt(r * r - d2), lon = Math.atan2(x, z) + t * .9, lat = Math.asin(y / r);
+    const tu = lon / tile, tv = lat / tile, iu = Math.floor(tu), iv = Math.floor(tv);
+    if (tu - iu < .12 || tv - iv < .12) { g.fillStyle = "#3a3d4a"; g.fillRect(cx + x, cy + y, 1, 1); continue; }   // the seams between mirrors
+    const h = Math.abs(Math.sin(iu * 12.9898 + iv * 78.233) * 43758.5453) % 1, shade = .45 + .55 * z / r;
+    const flash = Math.sin(t * 7 + h * 40) > .82;
+    if (flash) g.fillStyle = `hsl(${(h * 360 + t * 90) % 360}, 95%, ${60 + 25 * shade}%)`;
+    else { const v = Math.round((120 + 110 * h * shade + 25 * shade)); g.fillStyle = `rgb(${v},${v},${Math.min(255, v + 14)})`; }
+    g.fillRect(cx + x, cy + y, 1, 1);
+  }
+}
+function discoSpots(g, cx, cy, t, W, H) {
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (let k = 0; k < 9; k++) {
+    const a = t * .6 + k * 2 * Math.PI / 9, d = 40 + 70 * (.5 + .5 * Math.sin(t * .9 + k)), x = cx + Math.cos(a) * d * 1.6, y = cy + Math.sin(a) * d * .9 + 20;
+    const gr = g.createRadialGradient(x, y, 0, x, y, 9); gr.addColorStop(0, `hsla(${(k * 40 + t * 120) % 360}, 100%, 65%, .55)`); gr.addColorStop(1, "hsla(0,0%,0%,0)");
+    g.fillStyle = gr; g.fillRect(x - 9, y - 9, 18, 18);
+  }
+  g.restore();
+}
 function moonScene() {
   const c = $("scene2"), g = c.getContext("2d"), m = moonNow || moonPhase(), k = Math.cos(2 * Math.PI * m.p);
   $("phase").textContent = `${m.name} · ${Math.round(m.lit * 100)}% LIT`;
@@ -3771,7 +4632,8 @@ function moonScene() {
     const glow = g.createRadialGradient(cx, cy, r, cx, cy, r + 26);
     glow.addColorStop(0, `rgba(170,180,230,${.18 * m.lit + .03})`); glow.addColorStop(1, "rgba(170,180,230,0)");
     g.fillStyle = glow; g.fillRect(cx - r - 30, cy - r - 30, 2 * r + 60, 2 * r + 60);
-    g.drawImage(moon, cx - r, cy - r);
+    if (isDisco(m)) { discoSpots(g, cx, cy, t, 256, 192); drawDisco(g, cx, cy, r, t); }
+    else g.drawImage(moon, cx - r, cy - r);
     pineRow(g, "#0a0718", 160, 31); pineRow(g, "#03030a", 176, 37);
     requestAnimationFrame(draw);
   })(t0);
@@ -3800,7 +4662,8 @@ async function resumeAtChora(side) {
   $("bagicon").innerHTML = bagSVG(); $("hud").classList.add("on");
   inventory.push("antler");
   const savedCoin = recall("threshold.coin");
-  if (savedCoin) { coin.face = savedCoin; inventory.push("coin"); }
+  restoreNote();
+  if (savedCoin && recall("threshold.noteUsed")) { coin.face = savedCoin; inventory.push("coin"); }   // only once the Note has been resolved with Charon
   $("gearicon").innerHTML = gearSVG(); $("setwrap").classList.add("on");
   if (recall("threshold.chat")) { $("chaticon").innerHTML = chalkboardSVG(); $("chatwrap").classList.add("on"); }
   startSnow2();

@@ -71,8 +71,8 @@ const NODES = [
   { id: "door", x: 0, y: 0, k: "scene", t: "The Purple Door", d: "The landing: a tall purple door inlaid with three trinity knots between faint columns. '.. * the lab * ..' glows beneath after three seconds." },
   { id: "quiz", x: 0, y: -1.6, k: "sealed", t: "Quiz Wall", d: "A bolted stone wall asking WHAT IS \"CYBER\"? Built and kept, but sealed for now." },
   { id: "passage", x: 1, y: 0, k: "scene", t: "The Passage", d: "Through the door: Pan's breath eight times in the dark, 1.2 seconds of black, then 'loading...' pulsing at 112 bpm." },
-  { id: "lab", x: 2, y: -1, k: "scene", t: "The Lab: Fireworld Hymn", d: "First visit only. A blossom-fire world of three shapes around a burning lotus, cycling 18 s day (orange, gold) and 12 s night (purple, silver, watery). The Orphic hymn to Apollo burns upward as a warm bronze voice reads it; the Lyre theme plays." },
-  { id: "dedication", x: 3, y: -1, k: "scene", t: "Dedication", d: "Typed on black: the cyberspace is hosted on behalf of the Prague Circle of Eco-Mythologists. Three seconds' pause." },
+  { id: "lab", x: 2, y: -1, k: "scene", t: "The Lab: Fireworld Hymn", d: "First visit only. A blossom-fire world of three shapes around a burning lotus, cycling 18 s day (orange, gold) and 12 s night (purple, silver, watery). The Orphic hymn to Apollo burns upward, silently; the Lyre theme plays." },
+  { id: "dedication", x: 3, y: -1, k: "scene", t: "Dedication", d: "Typed on black: the cyberspace is hosted on behalf of the Prague Circle of Eco-Mythologists. Three seconds' pause; the diamond; then a Small Victory: the Note, given to the player." },
   { id: "name", x: 4, y: -.5, k: "scene", t: "Insert Player Name", d: "The player names themselves; the name is shown above the inventory and in the vote ledger." },
   { id: "recall", x: 2.4, y: 1.7, k: "side", t: "Remembered", d: "Players who let the site remember them skip the Lab and return straight to their last checkpoint." },
   { id: "cp1", x: 5, y: 0, k: "cp", cp: "1", t: "Blue Drive", d: "Checkpoint 1. A night drive at DS resolution: pines, snow, the orange radio playing Track 1 on loop. The story rises in warm light and is read aloud; moving the mouse speeds both." },
@@ -90,19 +90,26 @@ const NODES = [
   { id: "right", x: 14, y: 1, k: "choice", side: "R", t: "Right Antler", d: "Apollo: the radiant, the warm. A golden coin on the Chora's table." },
   { id: "victory", x: 15, y: 0, k: "scene", t: "Small Victory", d: "The frame and INV flicker in; fanfare; the antler token enters the inventory; the SET wheel appears." },
   { id: "cp4a", x: 16, y: 0, k: "cp", cp: "4a", t: "The Chora", d: "Checkpoint 4a. Doric marble, three rings of grey dancers, the longhorn skull. The table is laid afresh for each player: grapes for the left antler, coins for the right." },
-  { id: "note", x: 16.4, y: -1.6, k: "side", t: "The Note", d: "A glowing scroll arrives in the inventory. Opened, it types a confession; THIS IS A WIP; the labyrinth expands as we explore it." },
+  { id: "note", x: 16.4, y: -1.6, k: "side", t: "The Note", d: "Given in the Lab (or here in the Chora, to anyone who skipped it). Opened from the inventory, it types a confession; THIS IS A WIP; the labyrinth expands as we explore it." },
   { id: "charon", x: 17.4, y: -2.3, k: "side", t: "Charon", d: "The tall grey boatman on his barge pole. 'You might need this...'" },
-  { id: "coin", x: 18.4, y: -2.3, k: "side", t: "Golden Coin", d: "Flips from Charon's hand. Skull face up, unless :). Click to flip, fifty-fifty; the face is kept." },
+  { id: "coin", x: 18.4, y: -2.3, k: "side", t: "Golden Coin", d: "Flips from Charon's hand. Skull face up, unless :). Clicked, it flips its way into the inventory, landing skull or :) at fifty-fifty, and the Note fades away, used up. In the inventory it can be flipped again." },
   { id: "gate", x: 17, y: 0, k: "scene", t: "The First Twelve", d: "'The First 12 Users Have Voted...' glows and floats; then eleven tokens fall one by one, slowing (coin, grape, coin, coin, grape, grape, coin, grape, grape, grape, grape), the number counting down; last, the player's own token. 'The First 0 Users Have Voted...' Three seconds; crickets. Reading the Note pauses the table." },
   { id: "cross", x: 18, y: 0, k: "cross", t: "Crossroads", d: "The table's majority decides Chapter 2. As it is laid, the grapes always win: the road leads to the Moon." },
   { id: "justice", x: 19, y: 1.9, k: "sealed", t: "Justice Table", d: "On a tie, the Justice Table would be summoned and the player made to choose. The table as laid cannot tie, so it is sealed." },
   { id: "sun", x: 20, y: -1, k: "sealed", side: "R", t: "Sun Scene", d: "Chapter 2 if the right antler won: the Sun, with Track 7. Built, but the table as laid never leads here." },
-  { id: "moon", x: 20, y: 1, k: "scene", side: "L", t: "Moon Scene", d: "Chapter 2: the Moon in its real phase tonight, with Track 5. Every player arrives here." },
-  { id: "ch2", x: 21.3, y: 0, k: "sealed", t: "Under Construction", d: "Chapter 2 continues here. The labyrinth expands as we explore it." },
+  { id: "moon", x: 20, y: 1, k: "scene", side: "L", t: "Moon Scene", d: "Chapter 2: the Moon in its real phase tonight, with Track 5. Every player arrives here. On a full moon (100% lit) it turns into a disco ball." },
+  { id: "below", x: 21.2, y: 1, up: 1, k: "scene", t: "From Below", d: "In the Moon scene the under-construction sign sinks with a rumble. In shimmering moonlit letters, on an autumn wind: 'The Original Majority of Players Chose the Left Antler.' 'Thus, our story begins from below.' Each line moves on by itself after six seconds, or sooner with a click." },
+  { id: "vine", x: 22.2, y: 1, k: "scene", t: "The Grapevine", d: "The pointer becomes a small purple grapevine tendril, curling in four frames. It stays from here on." },
+  { id: "wisp", x: 23.2, y: 1, up: 1, k: "choice", t: "The Wisp", d: "Three loosely pulsing circles, grey, white and faint yellow. Keep the mouse still and it creeps closer; move it and it flees in zigzags. Click where all three circles overlap: it freezes, hisses, and bursts into purple smoke." },
+  { id: "scenea", x: 24.4, y: 1, k: "scene", t: "Moon Scene A", d: "Below the moonlit forest, among the roots. The Wolf Koleda plays. Walter F. Otto's words arrive one by one on a winter wind, whispered: from the Lifeless to the Alive." },
+  { id: "chorus", x: 25.6, y: 1, up: 1, k: "scene", t: "Night Chorus", d: "A thump; the music stops. Spring peepers and crickets come up in the dark; fireflies; Earth Tones begins." },
+  { id: "sceneb", x: 26.8, y: 1, k: "scene", t: "Moon Scene B", d: "A lily pond at midnight, the Moon small in the sky above the pines, its light trembling on the water. '. . .'" },
+  { id: "ask", x: 28, y: 1, up: 1, k: "choice", t: "What Do You Think?", d: "A stone box swirls in with a recurrent question from class: can humanity live in harmony with nature, or, evolutionarily speaking, are we done for? Then: A) Humanity cannot coexist with nature, or B) it can. The choice blinks and chimes, and asks 'Why not?' or 'Why?'. Both the choice and the reason go into the ledger (see Numbers). 'Thanks!. To be continued...' The chalk board unlocks." },
+  { id: "ch2", x: 29.2, y: 1, k: "sealed", t: "To Be Continued", d: "The labyrinth expands as we explore it." },
   // the observatory's own corner of the sky
   { id: "mouse", x: 1.5, y: -3.2, k: "meta", t: "The Blue Mouse", d: "Every thirteen seconds, bottom-right, a tiny blue mouse runs in, sleeps, sniffs or eats cheese, and runs off. Click it to come here." },
   { id: "stars", x: 3, y: -3.2, k: "meta", t: "Stars", d: "This observatory. Also reachable directly by link." },
-  { id: "numbers", x: 4.5, y: -3.2, k: "meta", t: "Numbers", d: "The vote ledger, behind a password. Every antler choice is still recorded here, though no longer shown on the Chora's table." },
+  { id: "numbers", x: 4.5, y: -3.2, k: "meta", t: "Numbers", d: "The ledger, behind a password: every antler choice (no longer shown on the Chora's table), and every answer to the Moon Scene B question, with its A or B." },
   { id: "forget", x: 6.6, y: -3.2, k: "meta", t: "FORGET ME", d: "The red phial in SET: removes everything remembered about the player and returns them to the door." },
 ];
 const EDGES = [
@@ -116,7 +123,7 @@ const EDGES = [
   ["cp4a", "note", "side"], ["note", "charon", "side"], ["charon", "coin", "side"],
   ["cp4a", "gate"], ["gate", "cross"],
   ["cross", "moon"], ["cross", "sun", "sealed"], ["cross", "justice", "sealed"], ["justice", "sun", "sealed"], ["justice", "moon", "sealed"],
-  ["sun", "ch2", "sealed"], ["moon", "ch2", "sealed"],
+  ["sun", "ch2", "sealed"], ["moon", "below"], ["below", "vine"], ["vine", "wisp"], ["wisp", "scenea"], ["scenea", "chorus"], ["chorus", "sceneb"], ["sceneb", "ask"], ["ask", "ch2", "sealed"], ["ask", "numbers", "meta"],
   ["mouse", "stars", "meta"], ["numbers", "stars", "meta"], ["forget", "door", "forget"],
   // skip: s-k-i-p jumps ahead
   ["door", "cp1", "skip"], ["lab", "cp1", "skip"], ["cp1", "cp2", "skip"], ["cp2", "cp3", "skip"], ["cp3", "cp4a", "skip"], ["cp4a", "cross", "skip"],
@@ -168,7 +175,7 @@ function edgePath(a, b, style) {
   g.lineTo(x2, y2); return [x1, y1, (x1 + x2) / 2, (y1 + y2) / 2, x2, y2];
 }
 function draw(now) {
-  const t = (now - t0) / 1000;
+  const t = Math.max(0, (now - t0) / 1000);                   // the first frame can come a moment before t0
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.fillStyle = "#07040f"; g.fillRect(0, 0, W, H);
   const mw = g.createLinearGradient(0, H * .2, W, H * .9);    // a faint milky way
@@ -181,7 +188,7 @@ function draw(now) {
   }
   g.globalAlpha = 1;
   g.strokeStyle = "rgba(127,246,232,.06)"; g.lineWidth = 1;    // the chart's grid: right ascension and declination
-  for (let k = -2; k <= 24; k++) { const x = sx(k); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let k = -2; k <= 31; k++) { const x = sx(k); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   for (let k = -4; k <= 3; k++) { const y = sy(k); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
 
   // constellation lines
@@ -207,7 +214,7 @@ function draw(now) {
     g.restore();
   }
   // the light that travels the main road, scene by scene
-  const road = ["door", "passage", "lab", "dedication", "name", "cp1", "token", "crash", "cp2", "before", "silence", "flute", "divided", "cp3", "right", "victory", "cp4a", "gate", "cross", "moon", "ch2"];
+  const road = ["door", "passage", "lab", "dedication", "name", "cp1", "token", "crash", "cp2", "before", "silence", "flute", "divided", "cp3", "right", "victory", "cp4a", "gate", "cross", "moon", "below", "vine", "wisp", "scenea", "chorus", "sceneb", "ask"];
   { const s = (t * .55) % (road.length - 1), i = Math.floor(s), f = s - i, A = byId[road[i]], B = byId[road[i + 1]];
     const x = sx(A.x + (B.x - A.x) * f), y = sy(A.y + (B.y - A.y) * f);
     const gl = g.createRadialGradient(x, y, 0, x, y, 14); gl.addColorStop(0, "rgba(255,240,190,.75)"); gl.addColorStop(1, "rgba(255,240,190,0)");
@@ -232,7 +239,7 @@ function draw(now) {
     if (n.k === "choice") { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 2, y); g.lineTo(x, y + r * 2); g.lineTo(x - r * 2, y); g.closePath(); g.stroke(); }
     g.fillStyle = h ? "#fff6c8" : n.k === "sealed" ? "#7d86a8" : "#cfe7ef";
     if (zoom >= .62 || h || n.k === "cp" || n.k === "cross") {     // far out, only the landmarks are named
-      const above = n.y < 0 || (n.y === 0 && Math.round(n.x) % 2 === 1 && n.k !== "cp");   // alternate along the main road
+      const above = n.up || n.y < 0 || (n.y === 0 && Math.round(n.x) % 2 === 1 && n.k !== "cp");   // alternate along the main road
       g.fillText(n.t, x, above ? y - r * 2.4 - (n.k === "cp" ? 22 : 8) : y + r * 2.2 + 16);
     }
     g.globalAlpha = 1;
