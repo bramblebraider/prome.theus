@@ -164,7 +164,7 @@
   .rbtns button:active { box-shadow: inset .3cqw .3cqw 0 #111; }
 
   /* ---- post-crash interface ---- */
-  #hud { position: absolute; inset: 0; pointer-events: none; display: none; }
+  #hud { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 12; }   /* above every scene, once it has arrived */
   #hud.on { display: block; animation: flickin 1.3s steps(1) both; }
   @keyframes flickin {
     0% { opacity: 0 } 8% { opacity: 1 } 15% { opacity: 0 } 27% { opacity: .8 } 33% { opacity: 0 }
@@ -396,6 +396,7 @@
 
   /* ---- Chapter 2, the Moon: the sign sinks; moonlit words; the grapevine cursor; the wisp; Moon Scene A ---- */
   #ucwrap.sink { animation: ucsink 1.6s steps(12) forwards; }
+  #ucwrap.gone { display: none; }
   @keyframes ucsink { 0% { transform: translate(-50%, 0); } 10% { transform: translate(-52%, 2%); } 20% { transform: translate(-48%, 6%); } 30% { transform: translate(-51%, 14%); }
     45% { transform: translate(-49%, 40%); } 60% { transform: translate(-51%, 80%); } 100% { transform: translate(-50%, 260%); } }
   #moontext { position: absolute; left: 8%; right: 8%; top: 71%; text-align: center; font-family: "Uncial Antiqua", serif; font-size: 2.9cqw; line-height: 1.5;
@@ -459,6 +460,8 @@
   #btext.gone { opacity: 0; }
   #askbox { position: absolute; left: 50%; top: 50%; width: 60cqw; padding: 3.2cqw 3cqw; transform: translate(-50%, -50%) scale(0); text-align: center; display: none;
     background-size: 48cqw auto; image-rendering: pixelated; box-shadow: inset .6cqw .6cqw 0 #5a5752, inset -.6cqw -.6cqw 0 #121110, 0 0 0 .6cqw #0c0b0a, 0 0 4cqw rgba(170,150,255,.25); }
+  #askbox .thud { display: inline-block; animation: thud .35s steps(4) both; }
+  @keyframes thud { 0% { transform: translateY(-.6em) scale(1.3); opacity: 0; } 50% { transform: translateY(.08em) scale(.96); opacity: 1; } 100% { transform: none; } }
   #askbox.show { display: block; animation: swirlin 1.4s steps(14) forwards; }
   @keyframes swirlin { 0% { transform: translate(-50%, -50%) rotate(-540deg) scale(0); opacity: 0; } 70% { opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(0) scale(1); opacity: 1; } }
   #askq { font-family: "Uncial Antiqua", serif; font-size: 3cqw; color: #e3dfd4; min-height: 1.4em; text-shadow: -.15cqw -.15cqw 0 #0e0d0c, .15cqw .15cqw 0 #6b6760; }
@@ -998,7 +1001,7 @@ supplicants, for you to be their saviour.
       <div id="moontext"></div><div id="moonnext" aria-hidden="true"></div>
       <div id="ucwrap"><canvas id="uc" width="64" height="40"></canvas><div class="ucl">UNDER CONSTRUCTION</div></div></div>
     <canvas id="wisp" width="256" height="192"></canvas>
-    <div id="scenea"><canvas id="sceneacv" width="256" height="192"></canvas><h2 class="doric">Moon · Scene A</h2>
+    <div id="scenea"><canvas id="sceneacv" width="256" height="192"></canvas>
       <div id="atext"></div><div id="anext" class="dmd" aria-hidden="true"></div></div>
     <div id="sceneb"><canvas id="scenebcv" width="256" height="192"></canvas>
       <div id="btext"></div><div id="bnext" class="dmd" aria-hidden="true"></div>
@@ -1243,7 +1246,7 @@ function sfxCrash() {
    DOOR -> ROAD
    ===================================================================== */
 let entering = false;
-const CHECKPOINT_IDS = ["1", "2", "3", "4a"];
+const CHECKPOINT_IDS = ["1", "2", "3", "4a", "4b"];
 const starJump = (() => {                                 // set by the Stars: enter the story at this checkpoint
   try { const j = JSON.parse(sessionStorage.getItem("threshold.jump") || "null"); sessionStorage.removeItem("threshold.jump"); return j && CHECKPOINT_IDS.includes(j.cp) ? j : null; } catch (e) { return null; }
 })();
@@ -1877,7 +1880,7 @@ function teardown() {                                            // stop whateve
   // Chapter 2, the Moon scenes and what they started
   ch2Started = false; clearInterval(choraPoll);
   for (const id of ["chora", "chorabg", "dancers"]) $(id).classList.remove("show", "out"); dance.on = false;
-  $("ch2").classList.remove("show", "sun", "moon"); $("ucwrap").classList.remove("sink");
+  $("ch2").classList.remove("show", "sun", "moon"); $("ucwrap").classList.remove("sink", "gone");
   $("moontext").innerHTML = ""; for (const id of ["moonnext", "anext", "bnext", "circlenext", "asknext"]) $(id).classList.remove("on");
   if (wispState) wispState.done = true; $("wisp").classList.remove("on");
   $("scenea").classList.remove("show"); $("scenea").style.opacity = ""; $("atext").innerHTML = "";
@@ -1911,6 +1914,7 @@ async function warpTo(target) {
   if (target === "2") resumeAtBreath();
   if (target === "3") resumeAtAntlers();
   if (target === "4a") resumeAtChora(progress.side);
+  if (target === "4b") resumeAtWisp();
   setTimeout(() => { w.classList.remove("go"); skipping = false; }, 200);
 }
 
@@ -1978,6 +1982,33 @@ async function moonStory() {
   await moonLine(MOON_LINES[1], 0);                                // diamond
   vineCursor();                                                    // the grapevine cursor fades in
   await nextClick();
+  checkpoint("4b");                                                // checkpoint 4b: The Wisp
+  await wispScene();
+  await smokeAndWipe();
+}
+// returning to checkpoint 4b: the moonlit Chapter 2, the grapevine cursor, the items, and the wisp
+function restoreHud() {
+  $("bagicon").innerHTML = bagSVG(); $("hud").classList.add("on");
+  if (!inventory.includes("antler")) inventory.push("antler");
+  const savedCoin = recall("threshold.coin");
+  restoreNote();
+  if (savedCoin && recall("threshold.noteUsed") && !inventory.includes("coin")) { coin.face = savedCoin; inventory.push("coin"); }
+  applyGifts(); renderGrid();
+  $("gearicon").innerHTML = gearSVG(); $("setwrap").classList.add("on");
+  if (recall("threshold.chat")) { $("chaticon").innerHTML = chalkboardSVG(); $("chatwrap").classList.add("on"); }
+}
+async function resumeAtWisp() {
+  memory.asked = memory.asked || memory.allowed; progress.cp = "4b";
+  player.name = recall("threshold.player") || player.name || "";
+  progress.side = progress.side || recall("threshold.side") || "L";
+  restoreHud();
+  ch2Started = true;
+  $("ucwrap").classList.add("gone");                              // the sign has already sunk
+  $("ch2").classList.add("show", "moon"); moonScene();
+  radioResume(MOON_TRACK - 1);
+  vineCursor();
+  await wait(2600);
+  checkpoint("4b");
   await wispScene();
   await smokeAndWipe();
 }
@@ -2021,6 +2052,7 @@ function vineFrames() {
   });
 }
 function vineCursor() {
+  if ($("vine").classList.contains("on")) return;                  // already the grapevine
   const v = $("vine"), frames = vineFrames(); let k = 0;
   v.style.backgroundImage = `url(${frames[0]})`;
   setInterval(() => { k = (k + 1) % 4; v.style.backgroundImage = `url(${frames[k]})`; }, 170);
@@ -2181,7 +2213,7 @@ async function wordsIn(el, text, o = {}) {
     const lag = s0 * 1000 - (performance.now() - t0); if (lag > 0) await wait(lag);
     if (e0 !== epoch) return;
     sp.style.transitionDuration = d + "s"; sp.classList.add("on");
-    sfxWhisper(sp.textContent, d * VOICE_SHARE, o.low);
+    sayWord(sp.textContent, d * VOICE_SHARE, o.low);
   }
   await wait(timeline.length ? timeline[timeline.length - 1].d * 1000 : 0);
 }
@@ -2195,7 +2227,9 @@ async function typeIn(el, text, ms, slowSfx) {                     // by letter,
   for (const c of chars) { c.classList.add("on"); sfxType(!!slowSfx); await wait(ms); }
 }
 async function moonAStory() {
-  koleda.start();
+  koleda.start(); loadReader();
+  for (const id of ["moona-1", "moona-2", "moona-3"])                // prepare each word's voice ahead
+    for (const t of tokens($(id).textContent)) if (t.w) { const w = t.w.replace(/[^\p{L}\p{N}'’-]+/gu, " ").replace(/-{2,}/g, " ").trim(); if (w && window.meSpeak) wordBuffer(w, id === "moona-3"); }
   const box = $("atext"), txt = id => $(id).textContent.trim();
   box.innerHTML = ""; box.classList.remove("gone");
   await wait(1800);
@@ -2228,15 +2262,30 @@ async function moonAStory() {
   b.classList.add("gone");
   await ask();
 }
+async function askThumped(el, text) {                             // plain words typed; *italic* words enter by word, with a thump
+  const toks = tokens(text), cut = toks.findIndex(t => t.ital);
+  const head = cut < 0 ? toks : toks.slice(0, cut), tail = cut < 0 ? [] : toks.slice(cut);
+  await typeIn(el, head.map(t => t.space ?? t.w).join(""), 38);
+  if (!tail.length) return;
+  await wait(500);
+  const e0 = epoch;
+  for (const t of tail) {
+    if (e0 !== epoch) return;
+    if (t.space) { el.appendChild(document.createTextNode(" ")); continue; }
+    const w = el.appendChild(document.createElement(t.ital ? "em" : "span")); w.className = "thud"; w.textContent = t.w;
+    sfxThump(); await wait(650);
+  }
+}
 async function ask() {
   const box = $("askbox"), q = $("askq"), row = $("askrow"), inp = $("askin"), pick = $("askpick"), T = id => $(id).textContent.trim();
   box.style.backgroundImage = `url(${stoneTexture()})`;
   q.textContent = ""; q.className = "long"; pick.classList.remove("on"); row.classList.remove("drop"); row.style.visibility = "";
   box.classList.add("show"); sfxSwirl();
   await wait(1500);
-  await typeIn(q, T("moonb-q1"), 38);
-  q.appendChild(document.createTextNode("\n"));
-  await typeIn(q, T("moonb-q2"), 38);
+  await typeIn(q, T("moonb-q1"), 38);                              // first text-event
+  await waitDiamond("asknext");                                    // diamond
+  q.textContent = "";
+  await askThumped(q, T("moonb-q2"));                              // second: the *italic* words land one by one, each with a thump
   await waitDiamond("asknext");                                    // diamond
   q.textContent = ""; q.className = "";
   await typeIn(q, T("moonb-q3"), 45);                              // "What do you think?"
@@ -2342,7 +2391,35 @@ function fireflies(on) {
 }
 
 /* ---- voices and sounds ---- */
-// a whispery, moaning, feminine "animal" voice: breath through vowel formants, a soft sighing tone under it
+// each word read aloud by meSpeak: a whispering feminine voice, sighing slightly downward, never longer than its share
+const MOONA_VARIANT = "whisperf", MOONA_PITCH = 62, MOONA_WPM = 135, MOONA_VOLUME = 1.4;
+const wordVoices = new Map();
+function wordBuffer(text, low) {
+  const key = text + (low ? "|low" : "");
+  if (!wordVoices.has(key)) wordVoices.set(key, (async () => {
+    if (!window.meSpeak) return null;
+    const wav = meSpeak.speak(text, { rawdata: "arraybuffer", variant: MOONA_VARIANT, pitch: low ? MOONA_PITCH - 22 : MOONA_PITCH, speed: MOONA_WPM, wordgap: 0 });
+    if (!wav) return null;
+    const buf = await ac.decodeAudioData(wav), d = buf.getChannelData(0);
+    let a = 0, b = d.length - 1; while (a < b && Math.abs(d[a]) < .01) a++; while (b > a && Math.abs(d[b]) < .01) b--;   // trim the silence
+    const out = ac.createBuffer(1, Math.max(1, b - a + 1), buf.sampleRate); out.copyToChannel(d.subarray(a, b + 1), 0);
+    return out;
+  })().catch(() => null));
+  return wordVoices.get(key);
+}
+async function sayWord(word, maxDur, low) {
+  const text = word.replace(/[^\p{L}\p{N}'’-]+/gu, " ").replace(/-{2,}/g, " ").trim();
+  if (!text) return;                                                 // "[...]" and the like are not read
+  if (!window.meSpeak) { loadReader(); return sfxWhisper(word, maxDur, low); }   // the voice not loaded yet: the breathy sound instead
+  const buf = await wordBuffer(text, low); if (!buf) return sfxWhisper(word, maxDur, low);
+  audio(); const t = ac.currentTime, src = ac.createBufferSource(); src.buffer = buf;
+  src.playbackRate.value = Math.max(1, buf.duration / maxDur);       // at least 50% shorter than the word's entry
+  src.detune.setValueAtTime(0, t); src.detune.linearRampToValueAtTime(-90, t + buf.duration / src.playbackRate.value);   // a slight sigh downward
+  const warm = ac.createBiquadFilter(); warm.type = "lowshelf"; warm.frequency.value = 300; warm.gain.value = 4;
+  const g = ac.createGain(); g.gain.value = MOONA_VOLUME;
+  src.connect(warm).connect(g).connect(fxOut()); src.start(t);
+}
+// the breathy fallback voice: breath through vowel formants, a soft sighing tone under it
 const VOWEL_F = { a: [800, 1250], e: [500, 2000], i: [330, 2500], o: [520, 900], u: [380, 950], y: [360, 2300] };
 function sfxWhisper(word, dur, low) {
   audio(); const t0 = ac.currentTime + .02, out = fxOut();
@@ -2628,13 +2705,15 @@ const CHECKPOINTS = {
   "2":  { name: "Breath",           resume: resumeAtBreath },    // saved as the breath appears after the crash
   "3":  { name: "Antlers",          resume: resumeAtAntlers },   // saved as the Left/Right antler choice appears
   "4a": { name: "The Chora",        resume: () => resumeAtChora(recall("threshold.side") || "L") },   // saved once an antler is chosen
+  "4b": { name: "The Wisp",         resume: resumeAtWisp },    // saved as the wisp appears in the moonlit Chapter 2
 };
 function checkpoint(id, side) {
   progress.cp = id; if (side) progress.side = side;
   remember("threshold.cp", id); if (side) remember("threshold.side", side);
 }
 function savedCheckpoint() {
-  const cp = recall("threshold.cp") || (recall("threshold.stage") === "chora" ? "4a" : null);   // older saves
+  let cp = recall("threshold.cp") || (recall("threshold.stage") === "chora" ? "4a" : null);     // older saves
+  if (cp === "5") cp = "4b";                                       // The Wisp's first name
   return CHECKPOINTS[cp] ? cp : null;
 }
 function loadCheckpoint() {
