@@ -45,6 +45,8 @@
   #door.open { transform: rotateY(-102deg); }
   #lab { position: relative; z-index: 1; white-space: pre; font-family: "Uncial Antiqua", serif; font-size: clamp(16px, 2.6vh, 30px);
     letter-spacing: .12em; color: #e9d29a; opacity: 0; text-shadow: 0 0 .6em rgba(240,198,110,.55), 0 0 1.6em rgba(220,170,80,.25); }
+  #starsframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 120; background: #07040f; }
+  #jumpnote { position: relative; z-index: 1; font: 12px "Press Start 2P", monospace; color: #c49bff; letter-spacing: .08em; text-shadow: 0 0 8px rgba(196,155,255,.6); animation: labin 1.5s steps(6) both; opacity: .9; }
   #lab.show { animation: labin 3s ease-out forwards, labglow 5s ease-in-out 3s infinite; }
   @keyframes labin { to { opacity: .62; } }
   @keyframes labglow { 50% { text-shadow: 0 0 .8em rgba(250,214,130,.7), 0 0 2em rgba(230,180,90,.35); } }
@@ -332,7 +334,7 @@
   #coinface svg { width: 100%; display: block; filter: drop-shadow(0 0 1cqw rgba(240,190,90,.4)); }
 
   /* ---- THE LAB, first visit: blossom-fire world, burning hymn, breeze title, dedication ---- */
-  #screen > #apollo { opacity: 0; transition: opacity 3s steps(10); }
+  #screen > #apollo { opacity: 0; transition: opacity 3s steps(10); pointer-events: none; }   /* never catches clicks, even when faded out */
   #screen > #apollo.on { opacity: 1; }
   #hymnwrap { position: absolute; left: 8%; right: 8%; top: 0; text-align: center; pointer-events: none; opacity: 0; will-change: transform;
     font-family: "Uncial Antiqua", serif; font-size: 2.6cqw; line-height: 1.95; transition: opacity 2s steps(8); }
@@ -379,8 +381,8 @@
   @keyframes whooshword { 0% { transform: translate(40%, -50%) skewX(-14deg); opacity: 0; } 20% { opacity: 1; } 60% { transform: translate(-60%, -50%) skewX(-14deg); opacity: 1; } 100% { transform: translate(-160%, -50%) skewX(-14deg); opacity: 0; } }
 
   /* ---- the blue mouse: every 13 s, bottom-right; click it for the Stars ---- */
-  #mouse { position: fixed; right: 14px; bottom: 12px; z-index: 75; width: 66px; padding: 0; border: none; background: none; cursor: pointer;
-    display: none; }
+  #mouse { position: fixed; right: 10px; bottom: 8px; z-index: 75; width: 20px; padding: 6px; box-sizing: border-box; border: none; background: none; cursor: pointer;
+    display: none; opacity: .5; }                     /* the mouse itself is 8 px wide; the padding is only there to make it clickable */
   #mouse.on { display: block; }
   #mouse.in { animation: mousein 1s steps(8) forwards; }
   #mouse.out { animation: mouseout 1s steps(8) forwards; }
@@ -388,9 +390,9 @@
   @keyframes mouseout { from { transform: translateX(0) scaleX(-1); } to { transform: translateX(160%) scaleX(-1); } }
   #mouse:hover #mousebody svg { filter: drop-shadow(0 0 4px rgba(127,180,255,.9)); }
   #mousebody svg { width: 100%; display: block; image-rendering: pixelated; }
-  #mousez { position: absolute; left: 40%; top: -40%; font: 12px "Press Start 2P", monospace; color: #9cc2ff; display: none; }
+  #mousez { position: absolute; left: 40%; top: -10%; font: 4px "Press Start 2P", monospace; color: #9cc2ff; display: none; }
   #mouse.sleep #mousez { display: block; animation: zzz 1s steps(4) infinite; }
-  @keyframes zzz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(12px, -16px); opacity: 0; } }
+  @keyframes zzz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(3px, -5px); opacity: 0; } }
 
   /* ---- Chapter 2, the Moon: the sign sinks; moonlit words; the grapevine cursor; the wisp; Moon Scene A ---- */
   #ucwrap.sink { animation: ucsink 1.6s steps(12) forwards; }
@@ -1241,7 +1243,16 @@ function sfxCrash() {
    DOOR -> ROAD
    ===================================================================== */
 let entering = false;
+const CHECKPOINT_IDS = ["1", "2", "3", "4a"];
+const starJump = (() => {                                 // set by the Stars: enter the story at this checkpoint
+  try { const j = JSON.parse(sessionStorage.getItem("threshold.jump") || "null"); sessionStorage.removeItem("threshold.jump"); return j && CHECKPOINT_IDS.includes(j.cp) ? j : null; } catch (e) { return null; }
+})();
 function enterDoor(fromWall) {
+  if (starJump && !entering) {                            // straight through the door to the checkpoint, with a WHOOSH
+    $("door").classList.add("open"); sfxCreak();
+    if (starJump.cp === "4a" && !progress.side) progress.side = recall("threshold.side") || starJump.side || "L";   // no vote is cast
+    setTimeout(() => warpTo(starJump.cp), 700); return;
+  }
   if (entering) return; entering = true;
   audio();                               // unlock audio during the click / keypress
   setJingle(false);
@@ -1251,6 +1262,9 @@ function enterDoor(fromWall) {
 }
 $("door").addEventListener("click", () => enterDoor(false));
 setTimeout(() => $("lab").classList.add("show"), 3000);   // ".. * the lab * .." three seconds after arrival
+setTimeout(() => { if (!starJump) return;                  // came from the Stars: say where the door now leads
+  const n = document.createElement("p"); n.id = "jumpnote"; n.textContent = `★ through the door: checkpoint ${starJump.cp} · ${CHECKPOINTS[starJump.cp].name}`;
+  $("landing").appendChild(n); }, 0);
 
 const PASSAGE_BREATHS = 8, PASSAGE_BLACK = 1.2, LOADING_BPM = 112, LOADING_BEATS = 8;
 async function passage() {
@@ -1676,8 +1690,8 @@ async function giveItem(id, label) {
   Object.assign(fly.style, { left: slot.left - base.left + (slot.width - w) / 2 + "px", top: slot.top - base.top + (slot.height - w * .75) / 2 + "px", width: w + "px" });
   v.classList.remove("show");
   await wait(950); fly.remove();
-  inventory.push(id); renderGrid();
-  $("grid").children[inventory.length - 1].classList.add("flash");
+  if (!inventory.includes(id)) inventory.push(id); renderGrid();
+  $("grid").children[inventory.indexOf(id)].classList.add("flash");
   $("invname").textContent = label; sfxClick(990);
   if (id === "note") { progress.note = true; remember("threshold.note", "1"); }
   await wait(1300);
@@ -1860,9 +1874,20 @@ function teardown() {                                            // stop whateve
   if (note.open) { note.run++; closeNote(); } $("notepop").classList.remove("show");
   $("passage").style.display = "none"; $("landing").style.display = "none"; $("sound").style.display = "none";
   snowOn = false; cv.style.display = "none"; doorArt.on = false;
+  // Chapter 2, the Moon scenes and what they started
+  ch2Started = false; clearInterval(choraPoll);
+  for (const id of ["chora", "chorabg", "dancers"]) $(id).classList.remove("show", "out"); dance.on = false;
+  $("ch2").classList.remove("show", "sun", "moon"); $("ucwrap").classList.remove("sink");
+  $("moontext").innerHTML = ""; for (const id of ["moonnext", "anext", "bnext", "circlenext", "asknext"]) $(id).classList.remove("on");
+  if (wispState) wispState.done = true; $("wisp").classList.remove("on");
+  $("scenea").classList.remove("show"); $("scenea").style.opacity = ""; $("atext").innerHTML = "";
+  $("sceneb").classList.remove("show"); $("btext").textContent = ""; $("askbox").classList.remove("show");
+  koleda.stop(.3); earthTones.stop(.3); nature.stop(); fireflies(false);
+  $("pan").style.transition = ""; $("snow2").style.transition = "";
 }
-async function skip() {
-  const target = skipTarget(); if (!target) return;
+async function skip() { const target = skipTarget(); if (target) warpTo(target); }
+async function warpTo(target) {
+  if (skipping) return;
   skipping = true;
   if (target === "crossroads") {                                  // the Chora's crossroads: the majority decides now
     sfxWhoosh(); const w = $("whoosh"); w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
@@ -1893,7 +1918,7 @@ async function skip() {
    THE BLUE MOUSE — every 13 s it runs in at the bottom-right, sleeps, sniffs or eats cheese (3 s), and runs off.
    Clicking it opens the Stars.
    ===================================================================== */
-const MOUSE_EVERY = 13, MOUSE_ACT = 3;
+const MOUSE_EVERY = 50, MOUSE_ACT = 3;
 setTimeout(() => {
   const P = { B: "#5b8de8", E: "#3f6fc9", P: "#ffb3cf", k: "#0b0b1a", n: "#ff7fa8", L: "#a9c8ff", F: "#ffb3cf", T: "#3f6fc9", w: "#d6e4ff", Y: "#ffd34a", h: "#c9971c", c: "#ffe58a" };
   const body = (top, legs) => [
@@ -1934,7 +1959,7 @@ setTimeout(() => {
   el.addEventListener("click", e => {
     e.stopPropagation();
     try { audio(); const t = ac.currentTime; blip("square", 2400, t, .05, .05, fxOut()); blip("square", 3100, t + .06, .07, .05, fxOut()); } catch (err) {}   // squeak
-    setTimeout(() => { location.href = "stars.html"; }, 180);
+    setTimeout(openStars, 180);
   });
   setInterval(visit, MOUSE_EVERY * 1000);
 }, 0);
@@ -2575,6 +2600,27 @@ function sfxBubbles(dur) {
 }
 
 /* =====================================================================
+   THE STARS, OVER THE STORY — opened by the mouse as a layer; a checkpoint double-clicked there jumps the story
+   straight to it, and items taken there go into the inventory at once. (stars.html also works on its own, by link.)
+   ===================================================================== */
+function openStars() {
+  if ($("starsframe")) return;
+  const f = document.createElement("iframe"); f.id = "starsframe"; f.src = "stars.html"; f.title = "Stars";
+  document.body.appendChild(f); setTimeout(() => f.focus(), 300);
+}
+function closeStars() { const f = $("starsframe"); if (f) f.remove(); }
+window.THRESHOLD_STARS = {
+  close: closeStars,
+  gift(id) { applyGifts(); if (ITEMS[id] && !inventory.includes(id)) { inventory.push(id); renderGrid(); } },
+  enter(cp, side) {
+    closeStars();
+    if (!CHECKPOINT_IDS.includes(cp)) return;
+    if (cp === "4a" && !progress.side) progress.side = recall("threshold.side") || side || "L";   // no vote is cast
+    skipping = false; warpTo(cp);
+  },
+};
+
+/* =====================================================================
    CHECKPOINTS — remembered players come back to the last one they reached
    ===================================================================== */
 const CHECKPOINTS = {
@@ -2592,17 +2638,18 @@ function savedCheckpoint() {
   return CHECKPOINTS[cp] ? cp : null;
 }
 function loadCheckpoint() {
+  applyGifts();
   const cp = savedCheckpoint();
   if (cp) CHECKPOINTS[cp].resume();
   else apolloScene().then(() => { radioStart(); askName().then(startRoad); });   // first time: the Lab, then the Blue Drive
 }
 function resumeAtDrive() {
-  const name = recall("threshold.player"); restoreNote();
+  const name = recall("threshold.player"); restoreNote(); applyGifts();
   radioStart();
   if (name) { player.name = name; registerPlayer(name); startRoad(); } else askName().then(startRoad);
 }
 function resumeSetup() {
-  memory.asked = memory.asked || memory.allowed; restoreNote();
+  memory.asked = memory.asked || memory.allowed; restoreNote(); applyGifts();
   player.name = recall("threshold.player") || player.name || "";
   startSnow2();
   radioScore(AFTER_CRASH_TRACK - 1);                              // Track 3, as after the crash
@@ -3332,6 +3379,13 @@ function bagSVG() {
 
 const ITEMS = { antler: { name: "ANTLER TOKEN", svg: antlerSVG } };
 const inventory = [];
+function starGifts() {                                    // items taken from the inventory in the Stars
+  try { return JSON.parse(sessionStorage.getItem("threshold.gifts") || localStorage.getItem("threshold.gifts") || "[]"); } catch (e) { return []; }
+}
+function applyGifts() {
+  for (const id of starGifts()) if (ITEMS[id] && !inventory.includes(id)) inventory.push(id);
+  if (inventory.length) renderGrid();
+}
 function renderGrid() {
   $("grid").style.gridTemplateColumns = `repeat(${INV_COLS}, auto)`;
   $("grid").innerHTML = Array.from({ length: INV_COLS * INV_ROWS }, (_, i) => {
@@ -3398,7 +3452,7 @@ async function smallVictory() {
   $("victory").classList.remove("show");
   await wait(950);
   fly.remove();
-  inventory.push("antler"); renderGrid();
+  if (!inventory.includes("antler")) inventory.push("antler"); renderGrid();
   $("grid").children[inventory.length - 1].classList.add("flash");
   $("invname").textContent = "ANTLER TOKEN";
   sfxClick(990);
@@ -4207,6 +4261,7 @@ $("grid").addEventListener("click", e => {
 
 // popup at the Chora, then into the inventory like the antler
 async function presentNote() {
+  applyGifts();
   if (inventory.includes("note") || inventory.includes("coin") || recall("threshold.noteUsed")) return;   // once: the Note is used up when the coin is taken
   $("notepopicon").innerHTML = scrollSVG();
   sfxCoin(true);
@@ -4346,7 +4401,7 @@ async function coinToInventory(wrap) {
     left: slot.left - base.left + (slot.width - w) / 2 + "px", top: slot.top - base.top + (slot.height - w) / 2 + "px", width: w + "px" });
   coin.face = await coinTurns(fly, 7, 34, final);                 // the golden coinflip, all the way in
   sfxCoin(true); fly.remove();
-  inventory.push("coin"); renderGrid(); remember("threshold.coin", coin.face);
+  if (!inventory.includes("coin")) inventory.push("coin"); renderGrid(); remember("threshold.coin", coin.face);
   $("grid").children[inventory.length - 1].classList.add("flash");
   $("invname").textContent = "GOLDEN COIN"; sfxClick(990);
   await wait(1300); closeInv();
@@ -4660,10 +4715,11 @@ async function resumeAtChora(side) {
   player.name = recall("threshold.player") || player.name || "";
   progress.side = side;
   $("bagicon").innerHTML = bagSVG(); $("hud").classList.add("on");
-  inventory.push("antler");
+  if (!inventory.includes("antler")) inventory.push("antler");
   const savedCoin = recall("threshold.coin");
   restoreNote();
-  if (savedCoin && recall("threshold.noteUsed")) { coin.face = savedCoin; inventory.push("coin"); }   // only once the Note has been resolved with Charon
+  if (savedCoin && recall("threshold.noteUsed") && !inventory.includes("coin")) { coin.face = savedCoin; inventory.push("coin"); }
+  applyGifts();   // only once the Note has been resolved with Charon
   $("gearicon").innerHTML = gearSVG(); $("setwrap").classList.add("on");
   if (recall("threshold.chat")) { $("chaticon").innerHTML = chalkboardSVG(); $("chatwrap").classList.add("on"); }
   startSnow2();

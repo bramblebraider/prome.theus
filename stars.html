@@ -43,7 +43,37 @@
   #tools button:hover, #tools a:hover { color: var(--gold); border-color: var(--gold); }
   #tip { position: fixed; z-index: 5; pointer-events: none; display: none; font-size: 19px; color: var(--gold); background: rgba(7,4,15,.85);
     border: 1px solid var(--brass-dk); padding: 2px 8px; }
-  @media (max-width: 700px) { .shutter { width: 3vw; } #legend { display: none; } #plate { left: 10px; width: calc(100vw - 20px); bottom: 70px; } #tools { right: 10px; } }
+  /* the password wall */
+  #gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(7,4,15,.94); }
+  #gate.gone { display: none; }
+  #gate form { text-align: center; padding: 26px 30px; }
+  #gate h2 { font: 400 clamp(28px, 4vw, 44px)/1 "Uncial Antiqua", serif; color: var(--gold); letter-spacing: .14em; margin-bottom: 8px; text-shadow: 0 0 10px rgba(242,193,78,.5); }
+  #gate p { color: var(--violet); margin-bottom: 14px; letter-spacing: .1em; }
+  #gate input { font: 400 13px "Press Start 2P", monospace; color: var(--cyan); background: #0b0814; border: 1px solid var(--cyan-dk); padding: 10px 12px; width: 16ch; text-align: center; outline: none; }
+  #gate .err { color: var(--rose); min-height: 1.2em; margin-top: 10px; }
+  #gate.shake form { animation: gshake .3s steps(6); }
+  @keyframes gshake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  /* the inventory of every item there is: blue until taken */
+  #inv { top: 14px; left: calc(7vw + 14px); width: 236px; }
+  #inv .hd { font: 400 11px "Press Start 2P", monospace; color: var(--gold); margin-bottom: 4px; }
+  #inv .sub2 { color: var(--dim); font-size: 16px; margin-bottom: 8px; }
+  #invgrid { display: grid; grid-template-columns: repeat(4, 48px); gap: 6px; }
+  #invgrid .slot { width: 48px; height: 48px; background: #0b0814; border: 1px solid #2b2240; display: grid; place-items: center; position: relative; }
+  #invgrid .slot svg { width: 36px; display: block; image-rendering: pixelated; }
+  #invgrid .item { cursor: pointer; }
+  #invgrid .item svg { filter: grayscale(1) brightness(.75) sepia(1) hue-rotate(185deg) saturate(4); }   /* shaded blue: not yet taken */
+  #invgrid .item:hover { border-color: var(--cyan); }
+  #invgrid .item.taken svg { filter: none; }
+  #invgrid .item.taken { border-color: var(--brass); cursor: default; }
+  #invgrid .item.spark::after { content: ""; position: absolute; inset: -6px; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,246,200,.9) 0 2px, transparent 3px) 0 0/12px 12px; animation: spark .7s steps(7) forwards; }
+  @keyframes spark { 0% { opacity: 1; transform: scale(.6) rotate(0); } 100% { opacity: 0; transform: scale(1.5) rotate(40deg); } }
+  #invname { color: var(--cyan); margin-top: 6px; min-height: 1.2em; font-size: 18px; }
+  #warp { position: fixed; inset: 0; z-index: 9; display: none; place-items: center; background: #07040f; color: var(--gold);
+    font: 400 14px "Press Start 2P", monospace; letter-spacing: .14em; }
+  #warp.on { display: grid; animation: warpin .7s steps(7) both; }
+  @keyframes warpin { from { opacity: 0; } to { opacity: 1; } }
+  @media (max-width: 700px) { .shutter { width: 3vw; } #legend { display: none; } #inv { left: 10px; top: 90px; } #plate { left: 10px; width: calc(100vw - 20px); bottom: 70px; } #tools { right: 10px; } }
 </style>
 </head>
 <body>
@@ -61,10 +91,18 @@
   <label><input type="checkbox" id="showReturn" checked> returning paths</label>
 </div>
 <div class="brass" id="plate"><h2>THE STORY, AS A SKY</h2><div class="kind">CLICK A STAR</div>
-  <p class="hint">Drag to move the telescope, scroll or pinch to zoom. Each star is a scene; lines run in the order a player meets them.</p></div>
-<div class="brass" id="tools"><button id="fit">FIT</button><button id="zin">+</button><button id="zout">−</button><a href="index.html">RETURN ▸</a></div>
+  <p class="hint">Drag to move the telescope, scroll or pinch to zoom. Each star is a scene; lines run in the order a player meets them. Double-click a checkpoint to enter the story there.</p></div>
+<div class="brass" id="tools"><button id="fit">FIT</button><button id="zin">+</button><button id="zout">−</button><a href="index.html" id="ret">RETURN ▸</a></div>
 <div id="tip"></div>
+<div class="brass" id="inv"><div class="hd">INVENTORY</div><div class="sub2">every item there is · click to take one</div>
+  <div id="invgrid"></div><div id="invname"></div></div>
+<div id="warp"></div>
+<div id="gate"><form class="brass" id="gateform" autocomplete="off" style="position:static">
+  <h2>Stars</h2><p>THE OBSERVATORY IS LOCKED</p>
+  <input id="pw" type="password" placeholder="password" aria-label="Password"><div class="err" id="gerr"></div></form></div>
 <script>
+/* opened over the story (by the mouse), the Stars talk to it directly; opened by link, they hand over through storage */
+const host = (() => { try { return window.parent !== window && window.parent.THRESHOLD_STARS ? window.parent.THRESHOLD_STARS : null; } catch (e) { return null; } })();
 /* ---- the story's structure (keep in step with index.html) ---- */
 // k: cp = checkpoint, scene, choice, cross = crossroads, side, meta, sealed
 const NODES = [
@@ -72,7 +110,7 @@ const NODES = [
   { id: "quiz", x: 0, y: -1.6, k: "sealed", t: "Quiz Wall", d: "A bolted stone wall asking WHAT IS \"CYBER\"? Built and kept, but sealed for now." },
   { id: "passage", x: 1, y: 0, k: "scene", t: "The Passage", d: "Through the door: Pan's breath eight times in the dark, 1.2 seconds of black, then 'loading...' pulsing at 112 bpm." },
   { id: "lab", x: 2, y: -1, k: "scene", t: "The Lab: Fireworld Hymn", d: "First visit only. A blossom-fire world of three shapes around a burning lotus, cycling 18 s day (orange, gold) and 12 s night (purple, silver, watery). The Orphic hymn to Apollo burns upward, silently; the Lyre theme plays." },
-  { id: "dedication", x: 3, y: -1, k: "scene", t: "Dedication", d: "Typed on black: the cyberspace is hosted on behalf of the Prague Circle of Eco-Mythologists. Three seconds' pause; the diamond; then a Small Victory: the Note, given to the player." },
+  { id: "dedication", x: 3, y: -1, down: 1, k: "scene", t: "Dedication", d: "Typed on black: the cyberspace is hosted on behalf of the Prague Circle of Eco-Mythologists. Three seconds' pause; the diamond; then a Small Victory: the Note, given to the player." },
   { id: "name", x: 4, y: -.5, k: "scene", t: "Insert Player Name", d: "The player names themselves; the name is shown above the inventory and in the vote ledger." },
   { id: "recall", x: 2.4, y: 1.7, k: "side", t: "Remembered", d: "Players who let the site remember them skip the Lab and return straight to their last checkpoint." },
   { id: "cp1", x: 5, y: 0, k: "cp", cp: "1", t: "Blue Drive", d: "Checkpoint 1. A night drive at DS resolution: pines, snow, the orange radio playing Track 1 on loop. The story rises in warm light and is read aloud; moving the mouse speeds both." },
@@ -107,8 +145,8 @@ const NODES = [
   { id: "ask", x: 28, y: 1, up: 1, k: "choice", t: "What Do You Think?", d: "A stone box swirls in with a recurrent question from class: can humanity live in harmony with nature, or, evolutionarily speaking, are we done for? Then: A) Humanity cannot coexist with nature, or B) it can. The choice blinks and chimes, and asks 'Why not?' or 'Why?'. Both the choice and the reason go into the ledger (see Numbers). 'Thanks!. To be continued...' The chalk board unlocks." },
   { id: "ch2", x: 29.2, y: 1, k: "sealed", t: "To Be Continued", d: "The labyrinth expands as we explore it." },
   // the observatory's own corner of the sky
-  { id: "mouse", x: 1.5, y: -3.2, k: "meta", t: "The Blue Mouse", d: "Every thirteen seconds, bottom-right, a tiny blue mouse runs in, sleeps, sniffs or eats cheese, and runs off. Click it to come here." },
-  { id: "stars", x: 3, y: -3.2, k: "meta", t: "Stars", d: "This observatory. Also reachable directly by link." },
+  { id: "mouse", x: 1.5, y: -3.2, k: "meta", t: "The Blue Mouse", d: "Every fifty seconds, bottom-right, a very small, half-transparent blue mouse runs in, sleeps, sniffs or eats cheese, and runs off. Click it to come here." },
+  { id: "stars", x: 3, y: -3.2, k: "meta", t: "Stars", d: "This observatory, behind its own password. Double-click a checkpoint to enter the story there; take any item from the inventory to carry it back in." },
   { id: "numbers", x: 4.5, y: -3.2, k: "meta", t: "Numbers", d: "The ledger, behind a password: every antler choice (no longer shown on the Chora's table), and every answer to the Moon Scene B question, with its A or B." },
   { id: "forget", x: 6.6, y: -3.2, k: "meta", t: "FORGET ME", d: "The red phial in SET: removes everything remembered about the player and returns them to the door." },
 ];
@@ -239,7 +277,7 @@ function draw(now) {
     if (n.k === "choice") { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 2, y); g.lineTo(x, y + r * 2); g.lineTo(x - r * 2, y); g.closePath(); g.stroke(); }
     g.fillStyle = h ? "#fff6c8" : n.k === "sealed" ? "#7d86a8" : "#cfe7ef";
     if (zoom >= .62 || h || n.k === "cp" || n.k === "cross") {     // far out, only the landmarks are named
-      const above = n.up || n.y < 0 || (n.y === 0 && Math.round(n.x) % 2 === 1 && n.k !== "cp");   // alternate along the main road
+      const above = !n.down && (n.up || n.y < 0) || (n.y === 0 && Math.round(n.x) % 2 === 1 && n.k !== "cp");   // alternate along the main road
       g.fillText(n.t, x, above ? y - r * 2.4 - (n.k === "cp" ? 22 : 8) : y + r * 2.2 + 16);
     }
     g.globalAlpha = 1;
@@ -278,6 +316,14 @@ const up = e => {
   drag = null;
 };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("dblclick", e => {
+  const n = at(e.clientX, e.clientY); if (!n || !n.cp) return;
+  sparkle(true);
+  const w = document.getElementById("warp"); w.textContent = `ENTERING · CHECKPOINT ${n.cp} · ${n.t.toUpperCase()}`; w.classList.add("on");
+  if (host) { setTimeout(() => host.enter(n.cp, mySide || null), 700); return; }        // straight into the running story
+  try { sessionStorage.setItem("threshold.jump", JSON.stringify({ cp: n.cp, side: mySide || null })); } catch (err) {}
+  setTimeout(() => { location.href = "index.html"; }, 900);
+});
 cv.addEventListener("wheel", e => {
   e.preventDefault();
   const wx = (e.clientX - W / 2) / zoom + cx, wy = (e.clientY - H / 2 - 20) / zoom + cy;
@@ -289,12 +335,70 @@ const KIND = { cp: n => "CHECKPOINT " + n.cp, scene: () => "SCENE", choice: () =
 function show(n) {
   picked = n;
   const extra = n === hereNode ? "<p style='color:#ff7fa8;margin-top:6px'>You were last here.</p>" : n.side && mySide ? `<p style='color:#c49bff;margin-top:6px'>${n.side === mySide ? "Your side." : "The other side."}</p>` : "";
-  document.getElementById("plate").innerHTML = `<h2>${esc(n.t)}</h2><div class="kind">${KIND[n.k](n)}</div><p>${esc(n.d)}</p>${extra}`;
+  const enter = n.cp ? "<p style='color:#f2c14e;margin-top:6px'>Double-click this star to enter the story here.</p>" : "";
+  document.getElementById("plate").innerHTML = `<h2>${esc(n.t)}</h2><div class="kind">${KIND[n.k](n)}</div><p>${esc(n.d)}</p>${extra}${enter}`;
 }
 document.getElementById("fit").onclick = fit;
 document.getElementById("zin").onclick = () => { zoom = Math.min(3, zoom * 1.25); };
 document.getElementById("zout").onclick = () => { zoom = Math.max(.25, zoom / 1.25); };
 addEventListener("resize", () => { resize(); });
+/* ---- every item there is (drawn as in the story); blue until taken; taken ones go back with the player ---- */
+const pix = (rows, pal) => { let r = ""; rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`; }));
+  return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${r}</svg>`; };
+function antlerSVG() {
+  const half = [["#..#..#.....", "."], ["#..#..#..#..", "."], ["##.#..#..#..", "."], [".####.##.#..", "."], ["##########..", "."], ["##########..", "."], ["#..#######..", "."],
+    ["#.....#####.", "."], [".#.......###", "#"], ["..........#.", "#"], ["...........#", "#"], ["............", "#"], ["...........#", "."]];
+  let rects = ""; half.map(([l, c]) => l + c + [...l].reverse().join("")).forEach((row, y) => [...row].forEach((c, x) => { if (c === "#") rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="-1 -1 27 15" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4fa"/><stop offset=".45" stop-color="#c9cbd6"/><stop offset=".7" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8922e"/></linearGradient></defs><g fill="url(#sg)">${rects}</g></svg>`;
+}
+const scrollSVG = () => pix([".BB..........BB.", "BbbBppppppppBbbB", "BbbBpllllllpBbbB", "BbbBppppppppBbbB", "BbbBpllllllpBbbB", "BbbBppppppppBbbB",
+  "BbbBplllllppBbbB", "BbbBppppRRppBbbB", "BbbBpppRrrRpBbbB", "BbbBppppRRppBbbB", ".BB....R..R..BB.", "......R....R...."], { B: "#5e3a1a", b: "#8a6232", p: "#e9d8a6", l: "#b89b5e", R: "#8e1c2c", r: "#c8364a" });
+const SKULLFACE = ["..oooooo..", ".oooooooo.", "oooooooooo", "oo..oo..oo", "oo..oo..oo", "oooooooooo", ".ooo..ooo.", "..oooooo..", "..o.oo.o..", ".........."];
+function coinSVG() { const rows = []; for (let y = 0; y < 16; y++) { let r = ""; for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 7.5), e = SKULLFACE[y - 3] && SKULLFACE[y - 3][x - 3];
+  r += d > 7.7 ? "." : d > 6.5 || e === "o" ? "o" : "g"; } rows.push(r); } return pix(rows, { g: "#e6c46a", o: "#e0731c" }); }
+const ALL_ITEMS = [["antler", "ANTLER TOKEN", antlerSVG], ["note", "NOTE", scrollSVG], ["coin", "GOLDEN COIN", coinSVG]];
+const gifts = (() => { try { return JSON.parse(sessionStorage.getItem("threshold.gifts") || localStorage.getItem("threshold.gifts") || "[]"); } catch (e) { return []; } })();
+function saveGifts() {
+  try { sessionStorage.setItem("threshold.gifts", JSON.stringify(gifts)); if (mem) localStorage.setItem("threshold.gifts", JSON.stringify(gifts)); } catch (e) {}
+}
+function renderInv() {
+  const grid = document.getElementById("invgrid");
+  grid.innerHTML = Array.from({ length: 8 }, (_, i) => { const it = ALL_ITEMS[i];
+    return it ? `<div class="slot item${gifts.includes(it[0]) ? " taken" : ""}" data-id="${it[0]}" title="${it[1]}">${it[2]()}</div>` : `<div class="slot"></div>`; }).join("");
+}
+document.getElementById("invgrid").addEventListener("click", e => {
+  const el = e.target.closest(".item"); if (!el || gifts.includes(el.dataset.id)) return;
+  gifts.push(el.dataset.id); saveGifts(); sparkle(); if (host) host.gift(el.dataset.id);
+  el.classList.add("taken", "spark"); setTimeout(() => el.classList.remove("spark"), 800);
+  document.getElementById("invname").textContent = `${ALL_ITEMS.find(i => i[0] === el.dataset.id)[1]} · taken`;
+});
+document.getElementById("invgrid").addEventListener("mouseover", e => { const el = e.target.closest(".item");
+  document.getElementById("invname").textContent = el ? ALL_ITEMS.find(i => i[0] === el.dataset.id)[1] + (gifts.includes(el.dataset.id) ? " · taken" : "") : ""; });
+let ac = null;
+function sparkle(big) {                                          // a sparkle: a quick run of high bell tones
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const t = ac.currentTime;
+    [2093, 2637, 3136, 3951, 4699, big ? 5274 : 0].filter(Boolean).forEach((f, k) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + k * .045); g.gain.linearRampToValueAtTime(.08, t + k * .045 + .005); g.gain.exponentialRampToValueAtTime(.0005, t + k * .045 + .5);
+      o.connect(g).connect(ac.destination); o.start(t + k * .045); o.stop(t + k * .045 + .55); });
+  } catch (e) {}
+}
+renderInv();
+document.getElementById("ret").addEventListener("click", e => { if (host) { e.preventDefault(); host.close(); } });   // back to the story where it was
+
+/* ---- the password wall ---- */
+const STARS_PASSWORD = "stars";
+(() => {
+  const gate = document.getElementById("gate"), pw = document.getElementById("pw");
+  let ok = false; try { ok = sessionStorage.getItem("threshold.starsOK") === "1"; } catch (e) {}
+  if (ok) { gate.classList.add("gone"); return; }
+  setTimeout(() => pw.focus(), 50);
+  document.getElementById("gateform").addEventListener("submit", e => {
+    e.preventDefault();
+    if (pw.value.trim().toLowerCase() === STARS_PASSWORD) { try { sessionStorage.setItem("threshold.starsOK", "1"); } catch (err) {} gate.classList.add("gone"); sparkle(); }
+    else { document.getElementById("gerr").textContent = "the sky stays clouded"; gate.classList.remove("shake"); void gate.offsetWidth; gate.classList.add("shake"); pw.value = ""; }
+  });
+})();
+
 resize();
 { const start = hereNode || byId.door; zoom = Math.min(1.1, Math.max(.75, W / 1500)); cx = (start.x + (hereNode ? 0 : 3.2)) * U; cy = .1 * U; }   // close enough to read
 if (hereNode) show(hereNode);
